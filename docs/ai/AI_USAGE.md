@@ -34,3 +34,10 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - Se le pasó un esquema de código de como se quería la página con un carrusel en medio y se le pasos la issue #33. 
   Se decidió implementar ia en este proceso debido a que no es una funcionalidad muy importante y si está bien definida la issue no hay problemas a la hora de que la ia la haga. La documentación de lo que
   hace el código de ia está en la carpeta de Front-end en el apartado Home.
+
+## Hotfix - Configuración de credenciales de la base de datos
+
+- Se solicitó externalizar la configuración de acceso a la base de datos que estaba en `src/main/resources/application.properties`.
+- Se modificó `application.properties` para importar opcionalmente el archivo local `.env` mediante `spring.config.import` y resolver `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` como variables de configuración. Se conservaron valores predeterminados equivalentes a la configuración anterior (H2 local, usuario `sa` y contraseña vacía).
+- Se creó `.env` con los valores actuales de H2 para desarrollo local. El archivo está excluido por `.gitignore` y no debe subirse al repositorio.
+- No se ejecutaron pruebas ni el build tras estos cambios.
