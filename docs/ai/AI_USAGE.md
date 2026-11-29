@@ -41,3 +41,11 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - Se modificó `application.properties` para importar opcionalmente el archivo local `.env` mediante `spring.config.import` y resolver `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` como variables de configuración. Se conservaron valores predeterminados equivalentes a la configuración anterior (H2 local, usuario `sa` y contraseña vacía).
 - Se creó `.env` con los valores actuales de H2 para desarrollo local. El archivo está excluido por `.gitignore` y no debe subirse al repositorio.
 - No se ejecutaron pruebas ni el build tras estos cambios.
+
+## Hito 2 - Pruebas y verificación
+
+### Uso de Mockito además de JUnit en las pruebas de PropertyService
+- Para probar la publicación de un inmueble (FP-01, casos CP-01 a CP-03 de `TEST_PLAN.md`) sin base de datos, el agente propuso crear dobles de `PropertyRepository` y `UserRepository` con Mockito, además de JUnit. Mockito ya viene incluido en `spring-boot-starter-test`, por lo que no se modificó el `pom.xml`.
+- **Prompt:** Se le pidió ayuda al agente para la realización de las pruebas ya que se hablaba sobre creación de dobles y no sabíamos lo que era, además de que
+las pruebas debían de ser aisladas.
+- **Respuesta del agente (resumen):** Propuso un test unitario de `PropertyService` con repositorios simulados con Mockito y una carpeta temporal (`@TempDir`) para las fotos
