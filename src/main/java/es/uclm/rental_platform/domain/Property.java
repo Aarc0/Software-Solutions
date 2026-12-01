@@ -113,12 +113,13 @@ public class Property {
     protected Property() {
     }
 
-    public Property(Owner owner, String address, String type, Double nightPrice, Integer surface) {
-        this.owner = owner;
-        this.address = address;
-        this.type = type;
-        this.nightPrice = nightPrice;
-        this.surface = surface;
+    public Property(Owner owner, String address, String type, Double nightPrice, Integer surface) 
+    {
+      this.owner = owner;
+      this.address = address;
+      this.type = type;
+      this.nightPrice = nightPrice;
+      this.surface = surface;
     }
 
     public Long getId() {

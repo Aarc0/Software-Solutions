@@ -1,0 +1,67 @@
+
+package es.uclm.rental_platform.controller;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+
+import es.uclm.rental_platform.service.PropertyService;
+import es.uclm.rental_platform.domain.Property;
+
+class PropertyControllerRedirectTest {
+
+    private PropertyService propertyService;
+    private PropertyController controller;
+
+    @BeforeEach
+    void setUp() {
+        // Creamos un servicio simulado
+        propertyService = mock(PropertyService.class);
+
+        // Creamos el controlador real
+        controller = new PropertyController(propertyService);
+    }
+
+    // CP-05: Comprobar que se muestra el formulario
+    @Test
+    void shouldShowFormWhenAccessingPublish() {
+
+        // Act
+        String resultado = controller.formulary();
+
+        // Assert
+        assertEquals("Formulary", resultado);
+    }
+
+    // CP-04: Comprobar que se redirige al home
+    @Test
+    void shouldRedirectToHomeAfterPublishingProperty() {
+
+        // Arrange
+        Property property = new Property(null, "calle 1", "piso", 50.0, 80);
+
+        // Act
+        String resultado = controller.publishProperty(property, null);
+
+        // Assert
+        assertEquals("redirect:/", resultado);
+        verify(propertyService).crear(property, null);
+    }
+
+    // CP-06: Comprobar que se muestra error cuando falla la publicación
+    @Test
+    void shouldShowErrorWhenPublishingFails() {
+
+        // Arrange
+        RuntimeException error = new RuntimeException("Error simulado");
+        
+        // Act
+        String resultado = controller.handleError(error);
+
+        // Assert
+        assertEquals("error", resultado);
+    }
+}

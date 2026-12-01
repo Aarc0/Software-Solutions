@@ -18,7 +18,7 @@ import static org.mockito.ArgumentMatchers.any; // "cualquier argumento", para n
 import org.springframework.mock.web.MockMultipartFile; // archivo subido falso: nombre, tipo y contenido
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;   
+import java.io.File;
 import java.util.List;
 
 import es.uclm.rental_platform.domain.Property; 
