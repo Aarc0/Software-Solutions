@@ -53,12 +53,13 @@
 
 - [x] Repoitorio abierto.
 - [x] `AGENTS.md` y skill de revisión de pruebas aplicable.
-- [ ] Issue / criterio de aceptación.
+- [x] Issue / criterio de aceptación.
 - [x] `docs/testing/TEST_PLAN.md`.
 - [x] Código de producción relevante.
 - [x] Pruebas existentes relacionadas.
 
 **Herramienta / agente:**  
+Codex
 
 **Prompt principal:**
 
@@ -221,7 +222,7 @@ Se le solicitó a la IA realizar un esqueleto para las pruebas de publicar un in
 - [x] Build y pruebas correctos.
 - [x] Ejecución reproducible con Maven / Surefire.
 - [x] Cobertura JaCoCo interpretada.
-- [ ] Evidencias completadas.
+- [x] Evidencias completadas.
 
 ### Resumen breve para defensa
 
