@@ -21,5 +21,9 @@ public class HomeController {
     @GetMapping("/Formulary")
     public String Formulary(){
         return "Formulary";
+
+    }@GetMapping("/listaDeseos")
+    public String listaDeseos(){
+        return "listaDeseos";
     }
 }
