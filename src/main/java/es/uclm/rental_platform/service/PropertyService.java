@@ -10,6 +10,7 @@ import java.util.Locale;
 import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.LocalDate;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import es.uclm.rental_platform.domain.Photos;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
@@ -147,6 +149,21 @@ public class PropertyService
 
     public List<Property> list(){
         return property_repo.findAll();
+    }
+
+    public List<Property> search(PropertySearchCriteria criteria) {
+        String city = criteria.getCity() == null || criteria.getCity().isBlank()
+            ? null : criteria.getCity().trim();
+        LocalDate checkIn = criteria.getCheckIn();
+        LocalDate checkOut = criteria.getCheckOut();
+        if (checkIn == null || checkOut == null) {
+            checkIn = null;
+            checkOut = null;
+        }
+        return property_repo.search(city, criteria.getMaxPrice(), criteria.getMinRooms(),
+            criteria.getMinSurface(), criteria.getPool(), criteria.getWifi(), criteria.getGarage(),
+            criteria.getTerrace(), criteria.getAirCon(), criteria.getPetsAllowed(),
+            criteria.getCanSmoke(), criteria.getOnlyGirls(), criteria.getOnlyBoys(), checkIn, checkOut);
     }
 
     public Optional<Property> findById(Long id){
