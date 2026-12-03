@@ -16,7 +16,7 @@
 - **Versión del documento:** 0.1  
 - **Responsable de mantener el plan:** Andrés Alejandro Rojas Cardona
 - **Sprint / iteración actual:**  3
-- **Última actualización:**  13/11/2026
+- **Última actualización:**  01/12/2026
 
 ---
 
@@ -57,7 +57,7 @@
 
 | ID | Funcionalidad / comportamiento | Issue o requisito relacionado | Motivo de prioridad | Estado de pruebas |
 |---|---|---|---|---|
-| FP-01 | Publicar inmueble | #11 | Flujo para controlar la persistencia y errores controlados | Pendiente |
+| FP-01 | Publicar inmueble | #11 | Flujo para controlar la persistencia, validación de fotografías y comportamiento del controlador | Parcial |
 | FP-02 |  |  |  | Pendiente / Parcial / Cubierto |
 | FP-03 |  |  |  | Pendiente / Parcial / Cubierto |
 
@@ -67,11 +67,14 @@
 
 > Los casos se diseñan primero en lenguaje natural. Después, cuando proceda, se automatizan con JUnit.
 
-| ID    | Funcionalidad     | Criterio protegido         | Tipo de caso | Entrada / situación                     | Resultado esperado | Prioridad |
+| ID | Funcionalidad | Criterio protegido | Tipo de caso | Entrada / situación | Resultado esperado | Prioridad |
 |---|---|---|---|---|---|---|
-| CP-01 | Publicar inmueble | Alta persistente           | Válido       | Inmueble con datos correctos y sin foto | Se publica el inmueble sin fotos | Alta |
-| CP-02 | Publicar inmueble | Alta persistente con fotos | Válido       | Inmueble con datos correctos y con foto | Se guarda con una foto asociada y el archivo existe | Alta |
-| CP-03 | Publicar inmueble | Error controlado           | Inválido     | Imagen con formato no permitido | Lanzar un IllegalArgumentException, no se guarda el inmueble ni ningún archivo | Alta |
+| CP-01 | Publicar inmueble | Alta persistente | Válido | Inmueble con datos correctos y sin fotos | Se publica el inmueble sin fotos | Alta |
+| CP-02 | Publicar inmueble | Alta persistente con fotos | Válido | Inmueble con datos correctos y con fotos | Se guarda el inmueble con las fotos asociadas y los archivos existen | Alta |
+| CP-03 | Publicar inmueble | Error controlado | Inválido | Imagen con formato no permitido | Se lanza una IllegalArgumentException y no se guarda el inmueble ni ningún archivo | Alta |
+| CP-04 | Redirección al home | Comportamiento funcional | Válido | Publicación de un inmueble mediante el controlador | El método devuelve `redirect:/` y se invoca el servicio de publicación | Alta |
+| CP-05 | Mostrar formulario | Acceso al formulario | Válido | Acceso al método `formulary()` | El controlador devuelve la vista `Formulary` | Media |
+| CP-06 | Gestión de errores | Tratamiento de excepciones | Inválido | Se proporciona una excepción al método `handleError()` | El controlador devuelve la vista `error` | Media |
 
 ### Convención
 
@@ -108,9 +111,12 @@
 
 | ID caso | Clase / método JUnit | Tipo | Comportamiento protegido | Estado |
 |---|---|---|---|---|
-| CP-01 | PropertyPublishServiceTest.java | Unitaria | Se añade correctamente la propiedad aunque no se agreguen fotos | Implementada |
-| CP-02 | PropertyPublishServiceTest.java | Unitaria | Se añade correctamente la propiedad añadiendo fotos             | Implementada |
-| CP-03 | PropertyPublishServiceTest.java | Unitaria | No se añade la propiedad si el formato de imagen es incorrecto  | Implementada |
+| CP-01 | PropertyPublishServiceTest.java | Unitaria | Se guarda correctamente el inmueble aunque no se agreguen fotos | Implementada |
+| CP-02 | PropertyPublishServiceTest.java | Unitaria | Se guarda correctamente el inmueble con sus fotos asociadas | Implementada |
+| CP-03 | PropertyPublishServiceTest.java | Unitaria | No se guarda el inmueble si el formato de imagen es incorrecto | Implementada |
+| CP-04 | PropertyControllerRedirectTest.java | Unitaria | El método de publicación devuelve `redirect:/` e invoca al servicio | Implementada |
+| CP-05 | PropertyControllerRedirectTest.java | Unitaria | El método `formulary()` devuelve la vista `Formulary` | Implementada |
+| CP-06 | PropertyControllerRedirectTest.java | Unitaria | El método `handleError()` devuelve la vista `error` | Implementada |
 
 ### Criterios de diseño
 
@@ -133,22 +139,22 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 ### Checklist general
 
-- [ ] Las pruebas están relacionadas con requisitos, criterios o comportamientos relevantes.
-- [ ] Existen casos válidos, inválidos y límite cuando corresponda.
-- [ ] Las aserciones comprueban resultados significativos.
-- [ ] Las pruebas pueden fallar ante defectos reales relacionados con el comportamiento protegido.
-- [ ] No existen pruebas vacías o que siempre pasen.
-- [ ] No se mezclan demasiados objetivos no relacionados en una misma prueba.
-- [ ] Se han detectado y corregido pruebas frágiles cuando ha sido necesario.
-- [ ] El equipo comprende qué protege cada prueba relevante.
-- [ ] Las pruebas pueden ejecutarse de forma reproducible con Maven.
+- [x] Las pruebas están relacionadas con requisitos, criterios o comportamientos relevantes.
+- [x] Existen casos válidos, inválidos y límite cuando corresponda.
+- [x] Las aserciones comprueban resultados significativos.
+- [x] Las pruebas pueden fallar ante defectos reales relacionados con el comportamiento protegido.
+- [x] No existen pruebas vacías o que siempre pasen.
+- [x] No se mezclan demasiados objetivos no relacionados en una misma prueba.
+- [x] Se han detectado y corregido pruebas frágiles cuando ha sido necesario.
+- [x] El equipo comprende qué protege cada prueba relevante.
+- [x] Las pruebas pueden ejecutarse de forma reproducible con Maven.
 
 ### Pruebas frágiles, débiles o poco significativas detectadas
 
 | Prueba | Problema detectado | Decisión | Estado |
 |---|---|---|---|
-|  |  | Modificar / Dividir / Eliminar / Mantener justificada | Pendiente / Resuelto |
-|  |  |  |  |
+| Esqueleto inicial de `PropertyPublishServiceTest` (CP-02) | Aserciones idénticas a CP-01: no comprobaba fotos ni archivos | Modificar | Resuelto |
+| Esqueleto inicial de CP-03 | La IA forzaba las excepciones en vez de probar el comportamiento real | Modificar | Resuelto |
 
 ---
 
@@ -157,13 +163,13 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 > Durante S6 el equipo debe introducir de forma controlada al menos un defecto para comprobar si una prueba es capaz de detectarlo.
 
 - **Prueba seleccionada:** PropertyPublishServiceTest shouldAcceptPropertyWhenProvidingPhotos (CP-02)
-- **Comportamiento protegido:** Al publicar un inmueble con una foto válida, la foto queda asociada al inmueble
+- **Comportamiento protegido:** Al publicar un inmueble con fotos válidas, las fotos quedan asociadas al inmueble
 - **Defecto introducido:** Eliminar la parte del código que se encarga de añadir las fotos 
   - > property.getPhotos().add(new Photos("/uploads/" + fileName, property));
 - **Resultado esperado:** Que el test encargado de detectar el fallo (CP-02) falle debido a que no se añadió la foto
 - **¿La prueba falló?:** Sí
 - **Corrección realizada:** Añadir la linea que se encarga de añadir las fotos a la propiedad   
-- **Resultado después de corregir:** Se espera que no falle ningún test al corregir el fallo lo que consistiría en añadir las fotos a la propiedad correspondiente.
+- **Resultado después de corregir:** Los tests pasan y `BUILD SUCCESS`.
 
 ### Evidencia de ejecución
 
@@ -173,12 +179,18 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 ```
 
 - **Resultado antes del defecto:**  
-  - [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+  - `Comando ejecutado: ./mvnw test verify`
+  - ![alt text](image.png)
+  - ![alt text](image-1.png)
 - **Resultado con el defecto:**  
-  - [ERROR] Failures:
-  - [ERROR]   PropertyPublishServiceTest.shouldAcceptPropertyWhenProvidingPhotos:86 expected: <1> but was: <0>
+  - `Comando ejecutado: ./mvnw test verify`
+  - ![alt text](image-2.png)
 - **Resultado tras la corrección:**  
-  - [INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0
+  - `Comando ejecutado: ./mvnw test verify`
+  - ![alt text](image-4.png)
+  - ![alt text](image-3.png)
+ 
+
 
 > La finalidad no es romper el proyecto sin motivo, sino demostrar que la prueba puede detectar el defecto que afirma proteger.
 
@@ -195,16 +207,16 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 ### Estado actual
 
-- [ ] El conjunto de pruebas puede ejecutarse desde Maven.
-- [ ] El build completo finaliza correctamente.
-- [ ] Los fallos existentes están identificados y documentados.
-- [ ] No existen pruebas deshabilitadas o eliminadas únicamente para obtener un build verde.
+- [x] El conjunto de pruebas puede ejecutarse desde Maven.
+- [x] El build completo finaliza correctamente.
+- [x] Los fallos existentes están identificados y documentados.
+- [x] No existen pruebas deshabilitadas o eliminadas únicamente para obtener un build verde.
 
 ### Última ejecución
 
-- **Fecha:**  
-- **Resultado:**  
-- **Incidencias:**  
+- **Fecha:**  01/12/26
+- **Resultado:**  BUILD SUCCESS
+- **Incidencias:**  Ninguna
 
 ---
 
@@ -218,38 +230,43 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 > Registrar aquí la evidencia mínima de que el conjunto de pruebas puede ejecutarse de forma reproducible fuera del IDE.
 
-- **Fecha de verificación:**  
-- **Rama / commit verificado:**  
-- **Comandos ejecutados:**
+- **Fecha de verificación:** 01/12/2026
+- **Rama / commit verificado:** test/55-automatic-verification
+- **Comandos ejecutados:** `./mvnw clean test` y `./mvnw clean verify`
 
 ```powershell
-.\mvnw.cmd test
-.\mvnw.cmd verify
+.\mvnw.cmd clean test
+.\mvnw.cmd clean verify
 ```
 
-- **Resultado de `test`:**  
-- **Resultado de `verify`:**  
-- **Número de tests ejecutados:**  
-- **Fallos o errores relevantes:**  
+- **Resultado de `test`:**  ![alt text](image-6.png)
+- **Resultado de `verify`:**  ![alt text](image-8.png)
+- **Número de tests ejecutados:**  7
+- **Fallos o errores relevantes:**  0
 - **Informe Surefire revisado:** `target/surefire-reports/`  
-- **Evidencia / enlace:**  
+- **Evidencia / enlace:** Capturas `image-6.png` (test) e `image-8.png` (verify), con el comando y `BUILD SUCCESS`. Commit verificado: [enlace al commit en GitHub](https://github.com/Aarc0/Software-Solutions/commit/e2cec5639f362469461b8d485343f06b09a69509)
 
 ### 10.2 Cobertura — S7 · JaCoCo
 
-- **Informe generado:** `target/site/jacoco/index.html`  
-- **Cobertura observada de forma global:**  
-- **Clase / paquete / comportamiento revisado:**  
+- **Informe generado:** `target/site/jacoco/index.html`
+- **Cobertura observada de forma global:**
+  - ![alt text](image-10.png)
+
+- **Clase / paquete / comportamiento revisado:**
+  - Se ha revisado el paquete `es.uclm.rental_platform.domain`, especialmente la clase `Property`, que presenta instrucciones sin cubrir.
+  - También se ha revisado la clase `PropertyController`, donde inicialmente no existían pruebas para comprobar el comportamiento de sus métodos principales.
+
 - **Zonas importantes con cobertura insuficiente:**
-  - 
-  - 
+  - Los métodos de `PropertyController` (`formulary`, `publishProperty`, `handleError`) no se ejecutaban en ninguna prueba.
+
 
 - **Ramas o casos relevantes no ejercitados:**
-  - 
-  - 
+  - Las rutas de excepción de `PropertyService` (`IOException`, `RuntimeException` y borrado de archivos), si siguen en rojo en el informe nuevo.
+
 
 - **Justificación de zonas no cubiertas cuando proceda:**
-  - 
-  - 
+  - En la clase `Property` del paquete `domain`, se mantiene parte de la cobertura sin alcanzar porque las instrucciones no cubiertas corresponden principalmente a getters y setters que no aportan un comportamiento de negocio relevante que necesitemos verificar individualmente.
+  - provocar las excepciones de `PropertyService` obligaría a forzarlas artificialmente, lo que no comprueba el comportamiento real; se deja como pendiente.
 
 > No se exige perseguir un porcentaje concreto por sí mismo. La cobertura debe interpretarse en relación con comportamientos, requisitos, casos de prueba y riesgos reales.
 
@@ -257,14 +274,22 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 > La cobertura debe provocar una decisión técnica explícita, aunque la decisión sea no añadir ninguna prueba.
 
-- **Carencia o riesgo detectado:**  
-- **Caso(s) del plan afectados:**  
-- **Decisión:** Añadir prueba / Mejorar prueba / Mantener sin cambios / Justificar no cobertura  
-- **Cambio realizado:**  
-- **Motivo:**  
-- **Resultado tras repetir `test` / `verify`:**  
-- **Relación con AI-02, si procede:**  
-- **Evidencia / enlace:**  
+- **Carencia o riesgo detectado:** No existían pruebas unitarias que comprobaran el comportamiento del controlador al publicar un inmueble y devolver la redirección al usuario.
+- **Caso(s) del plan afectados:** CP-04, CP-05 y CP-06.
+- **Decisión:** Añadir pruebas unitarias.
+- **Cambio realizado:** Se ha creado la clase `PropertyControllerRedirectTest.java`, utilizando JUnit y Mockito. Se han añadido pruebas para comprobar que:
+  - El método `publishProperty()` devuelve `redirect:/` y ejecuta el servicio de publicación.
+  - El método `formulary()` devuelve la vista `Formulary`.
+  - El método `handleError()` devuelve la vista `error`.
+- **Motivo:** Estos comportamientos forman parte de la responsabilidad del controlador y conviene comprobar que se mantienen correctamente ante futuros cambios.
+- **Resultado tras repetir `test` / `verify`:** 
+  - ![alt text](image-12.png)
+  - ![alt text](image-13.png)
+- **Relación con AI-02, si procede:** Secciones 4 y 6 de AI-02: la propuesta de la IA de cubrir las zonas de excepciones forzando errores se rechazó y se sustituyó por pruebas del controlador.
+- **Evidencia / enlace:**
+  - ![alt text](image-9.png)
+  - ![alt text](image-11.png)
+
 
 ### 10.4 Sonar — S8 · Contexto para nuevas necesidades de prueba
 
@@ -284,8 +309,7 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 | Pendiente / mejora | Motivo | Prioridad | Responsable | Estado |
 |---|---|---|---|---|
-|  |  |  |  | Pendiente |
-|  |  |  |  | Pendiente |
+| Probar flujo HTTP completo | Es necesario comprobar que se puede navegar correctamente por la interfaz | Media | [responsable] | Pendiente |
 
 El plan debe actualizarse cuando:
 
@@ -305,8 +329,13 @@ El plan debe actualizarse cuando:
 
 > Completar en 3–5 líneas y mantenerlo actualizado.
 
-- **Principales comportamientos protegidos:**  
-- **Pruebas automatizadas relevantes:**  
-- **Carencias actuales:**  
-- **Próxima prioridad de pruebas:**  
-- **Estado general:** Pendiente / En progreso / Suficiente para la iteración
+- **Principales comportamientos protegidos:** 
+  - Publicación de inmuebles, persistencia sin fotografías, asociación de fotografías, validación de formatos y comportamiento del controlador.
+- **Pruebas automatizadas relevantes:** 
+  - `PropertyPublishServiceTest` y `PropertyControllerRedirectTest`, implementadas con JUnit y Mockito.
+- **Carencias actuales:** 
+  - No se ha comprobado el flujo HTTP completo mediante pruebas de integración o de controlador.
+- **Próxima prioridad de pruebas:** 
+  - Verificar los escenarios de error y ampliar la cobertura de los comportamientos relevantes.
+- **Estado general:** 
+  - En progreso.
