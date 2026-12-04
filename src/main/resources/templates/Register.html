@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,35 +8,43 @@
 </head>
 
 <body class ="bg-gray-100">
-    <main class="mx-auto grid  max-w-3xl gap-30 px-34 pt-40 pb-16">
+    <main class="mx-auto max-w-xl px-4 py-12">
 
     <!-- Formulario -->
     <!-- action="/publish y method="post" para enviar el formulario al controller, que esta esperando el post-->
-    <form action="/Register" method="post" 
-       class="h-160 rounded-2xl bg-white p-8 shadow-lg">
+    <form th:action="@{/Register}" method="post"
+       class="rounded-2xl bg-white p-8 shadow-lg">
        
-      <div class="flex h-full flex-col gap-8">
+      <div class="flex flex-col gap-5">
         <h1 class="mb-6 text-2xl font-bold ">Registrate</h1>
+        <p th:if="${error}" th:text="${error}" class="text-sm text-red-600" role="alert"></p>
         <div>
           <label for="username" class="mb-1 block text-sm font-medium text-gray-700">Usuario</label>
-          <input id="username" name="username" type="text"   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+          <input id="username" name="username" type="text" required class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
         </div>
         <div>
           <label for="email" class="mb-1 block text-sm font-medium text-gray-700">email</label>
-          <input id="email" name="email" type="text"   class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+          <input id="email" name="email" type="email" required class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
         </div>
       <div>
         <label for="password" class= "mb-1 block text-sm font-medium text-gray-700">Contraseña</label>
-          <input id="password" name="password" type="text" class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+          <input id="password" name="password" type="password" required class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
       </div>
       <div>
-        <label for="password" class="mb-1 block text-sm font-medium text-gray-700">Repetir contraseña</label>
-          <input id="password" name="password" type="text" class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
+        <label for="confirmPassword" class="mb-1 block text-sm font-medium text-gray-700">Repetir contraseña</label>
+          <input id="confirmPassword" name="confirmPassword" type="password" required class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200" />
       </div>
-      <div>
-        <input type="checkbox" name="remember-me"> Recordarme 
-
-      </div>
+      <fieldset>
+        <legend class="mb-1 block text-sm font-medium text-gray-700">Perfiles</legend>
+        <label class="mr-4 inline-flex items-center gap-2">
+          <input type="checkbox" name="roles" value="OWNER">
+          Propietario
+        </label>
+        <label class="inline-flex items-center gap-2">
+          <input type="checkbox" name="roles" value="RENTER">
+          Inquilino
+        </label>
+      </fieldset>
       
      <button type="submit"
         class="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700">

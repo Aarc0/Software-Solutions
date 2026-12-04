@@ -33,12 +33,14 @@ public class CustomUserDetailsService implements UserDetailsService{
 
         // Authorities es la colección de roles/permisos; aquí contiene un único rol.
         List<GrantedAuthority> authorities = new ArrayList<>();
-        // Se asigna un único rol según el perfil asociado al usuario.
+        // Se asignan los roles correspondientes a todos los perfiles asociados al usuario.
         if (user.isOwner()) {
             authorities.add(new SimpleGrantedAuthority("ROLE_OWNER"));
-        } else if (user.isRenter()) {
+        }
+        if (user.isRenter()) {
             authorities.add(new SimpleGrantedAuthority("ROLE_RENTER"));
-        } else {
+        }
+        if (authorities.isEmpty()) {
             throw new UsernameNotFoundException("El usuario no tiene un perfil asignado: " + email);
         }
 
