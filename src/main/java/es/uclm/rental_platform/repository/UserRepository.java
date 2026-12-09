@@ -4,6 +4,8 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import es.uclm.rental_platform.domain.User;
 
@@ -19,6 +21,9 @@ public interface UserRepository extends JpaRepository<User,Long>
     <S extends User> S save(S entity); //INSERT / UPDATE entidad
 
     Optional<User> findByEmail(String email); //Necesario para verificar el inicio de sesion
+
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.wishlistProperties WHERE u.id = :id")
+    Optional<User> findByIdWithWishlist(@Param("id") Long id);
 
     @Override
     Optional<User> findById(Long id);

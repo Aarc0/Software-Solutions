@@ -1,11 +1,17 @@
 package es.uclm.rental_platform.domain;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
@@ -37,6 +43,14 @@ public class User {
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Renter renter;
+
+    @ManyToMany
+    @JoinTable(
+        name = "user_wishlist",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "property_id")
+    )
+    private Set<Property> wishlistProperties = new HashSet<>();
     
     // Constructor getters y setters necesarios para la capa de aplicacion (service)
     protected User(){
@@ -100,6 +114,10 @@ public class User {
 
     public Renter getRenter() {
         return renter;
+    }
+
+    public Set<Property> getWishlistProperties() {
+        return wishlistProperties;
     }
 
     public void setLastName(String lastName) {
