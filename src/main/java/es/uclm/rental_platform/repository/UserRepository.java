@@ -25,6 +25,9 @@ public interface UserRepository extends JpaRepository<User,Long>
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.wishlistProperties WHERE u.id = :id")
     Optional<User> findByIdWithWishlist(@Param("id") Long id);
 
+    @Query("SELECT u FROM User u LEFT JOIN FETCH u.wishlistProperties WHERE u.email = :email")
+    Optional<User> findByEmailWithWishlist(@Param("email") String email);
+
     @Override
     Optional<User> findById(Long id);
 

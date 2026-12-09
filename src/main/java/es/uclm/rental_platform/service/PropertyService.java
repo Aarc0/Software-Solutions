@@ -68,6 +68,11 @@ public class PropertyService
         return property_repo.save(property);
     }
 
+    public List<Property> obtenerTodas()
+    {
+        return property_repo.findAll();
+    }
+
     public Property crear(Property property, List<MultipartFile> photos)
     {
         List<MultipartFile> uploadedPhotos = photos == null

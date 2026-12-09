@@ -1,12 +1,17 @@
 package es.uclm.rental_platform.controller;
 import java.util.List;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.service.PropertyService;
+import es.uclm.rental_platform.service.UserService;
 
 @Controller 
 public class PropertyController {
@@ -23,9 +29,40 @@ public class PropertyController {
 
     //Creacion del service
     private final PropertyService propertyService;
+    private final UserService userService;
 
-    public PropertyController(PropertyService propertyService) {
+    public PropertyController(PropertyService propertyService, UserService userService) {
         this.propertyService = propertyService;
+        this.userService = userService;
+    }
+
+    @GetMapping("/properties")
+    public String listProperties(Model model, @AuthenticationPrincipal UserDetails userDetails) {
+        model.addAttribute("properties", propertyService.obtenerTodas());
+        Set<Long> wishlistIds = userDetails == null
+            ? Set.of()
+            : userService.obtenerIdsListaDeseos(userDetails.getUsername());
+        model.addAttribute("wishlistIds", wishlistIds);
+        model.addAttribute("authenticated", userDetails != null);
+        return "properties";
+    }
+
+    @PostMapping("/properties/{propertyId}/wishlist")
+    public String addToWishlist(@PathVariable Long propertyId, @AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails == null) {
+            return "redirect:/login";
+        }
+        userService.agregarAListaDeseos(userDetails.getUsername(), propertyId);
+        return "redirect:/properties";
+    }
+
+    @PostMapping("/properties/{propertyId}/wishlist/remove")
+    public String removeFromWishlist(@PathVariable Long propertyId, @AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails == null) {
+            return "redirect:/login";
+        }
+        userService.quitarDeListaDeseos(userDetails.getUsername(), propertyId);
+        return "redirect:/properties";
     }
 
     @GetMapping("/publish")

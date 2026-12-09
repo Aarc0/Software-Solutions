@@ -1,6 +1,7 @@
 package es.uclm.rental_platform.service;
 
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,6 +36,32 @@ public class UserService {
 		return Set.copyOf(user.getWishlistProperties());
 	}
 
+	@Transactional(readOnly = true)
+	public Set<Long> obtenerIdsListaDeseos(String email) {
+		User user = user_repo.findByEmailWithWishlist(email)
+			.orElseThrow(() -> new IllegalArgumentException("El usuario no existe: " + email));
+		return user.getWishlistProperties().stream()
+			.map(Property::getId)
+			.collect(Collectors.toSet());
+	}
+
+	@Transactional
+	public void agregarAListaDeseos(String email, Long propertyId) {
+		User user = buscarUsuarioConLista(email);
+		Property property = property_repo.findById(propertyId)
+			.orElseThrow(() -> new IllegalArgumentException("La propiedad no existe: " + propertyId));
+
+		user.getWishlistProperties().add(property);
+		user_repo.save(user);
+	}
+
+	@Transactional
+	public void quitarDeListaDeseos(String email, Long propertyId) {
+		User user = buscarUsuarioConLista(email);
+		user.getWishlistProperties().removeIf(property -> property.getId().equals(propertyId));
+		user_repo.save(user);
+	}
+
 	@Transactional
 	public void agregarAListaDeseos(Long userId, Long propertyId) {
 		User user = buscarUsuarioConLista(userId);
@@ -55,6 +82,11 @@ public class UserService {
 	private User buscarUsuarioConLista(Long userId) {
 		return user_repo.findByIdWithWishlist(userId)
 			.orElseThrow(() -> new IllegalArgumentException("El usuario no existe: " + userId));
+	}
+
+	private User buscarUsuarioConLista(String email) {
+		return user_repo.findByEmailWithWishlist(email)
+			.orElseThrow(() -> new IllegalArgumentException("El usuario no existe: " + email));
 	}
 
 	
