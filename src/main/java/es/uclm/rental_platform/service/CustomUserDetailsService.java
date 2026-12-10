@@ -45,8 +45,19 @@ public class CustomUserDetailsService implements UserDetailsService{
         // Devuelve a Spring Security los datos necesarios para autenticar al usuario.Devuelve un objeto de tipo userdetails
         return org.springframework.security.core.userdetails.User
                 .withUsername(user.getEmail())
-                .password(user.getPass())
+                .password(passwordForSpringSecurity(user.getPass()))
                 .authorities(authorities)
                 .build();
+    }
+
+    private String passwordForSpringSecurity(String storedPassword) {
+        if (storedPassword.startsWith("{")) {
+            return storedPassword;
+        }
+        if (storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$")) {
+            return "{bcrypt}" + storedPassword;
+        }
+        // Compatibilidad con cuentas anteriores al uso de BCrypt.
+        return "{noop}" + storedPassword;
     }
 }

@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.domain.User;
@@ -17,10 +18,12 @@ import es.uclm.rental_platform.repository.UserRepository;
 public class UserService {
 	private final UserRepository user_repo;
 	private final PropertyRepository property_repo;
+	private final PasswordEncoder passwordEncoder;
 	
-	public UserService(UserRepository user_repo, PropertyRepository property_repo){
+	public UserService(UserRepository user_repo, PropertyRepository property_repo, PasswordEncoder passwordEncoder){
 		this.user_repo = user_repo;
 		this.property_repo = property_repo;
+		this.passwordEncoder = passwordEncoder;
 	}
 
 	public User crear(String email, String pass, String name){
@@ -29,6 +32,33 @@ public class UserService {
 			throw new IllegalArgumentException("Este email ya esta registrado");
 		}
 		User user = new User(email, pass, name);
+		return user_repo.save(user);
+	}
+
+	@Transactional
+	public User registrar(String email, String rawPassword, String name, String confirmation, String profile) {
+		if (email == null || email.isBlank() || !email.contains("@")) {
+			throw new IllegalArgumentException("Introduce un email válido.");
+		}
+		if (name == null || name.isBlank()) {
+			throw new IllegalArgumentException("Introduce un nombre de usuario.");
+		}
+		if (rawPassword == null || rawPassword.isBlank()) {
+			throw new IllegalArgumentException("Introduce una contraseña.");
+		}
+		if (!rawPassword.equals(confirmation)) {
+			throw new IllegalArgumentException("Las contraseñas no coinciden.");
+		}
+		if (user_repo.existsByEmail(email.trim())) {
+			throw new IllegalArgumentException("Este email ya está registrado.");
+		}
+
+		User user = new User(email.trim(), passwordEncoder.encode(rawPassword), name.trim());
+		switch (profile == null ? "" : profile.trim().toLowerCase()) {
+			case "owner" -> user.becomeOwner();
+			case "renter" -> user.becomeRenter();
+			default -> throw new IllegalArgumentException("Selecciona si quieres registrarte como propietario o inquilino.");
+		}
 		return user_repo.save(user);
 	}
 

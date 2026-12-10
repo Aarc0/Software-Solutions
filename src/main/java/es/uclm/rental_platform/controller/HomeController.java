@@ -5,6 +5,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import es.uclm.rental_platform.service.UserService;
 
@@ -30,6 +33,23 @@ public class HomeController {
     @GetMapping("/Register")
     public String register() {
         return "Register";
+    }
+
+    @PostMapping("/Register")
+    public String register(
+            @RequestParam("name") String name,
+            @RequestParam("email") String email,
+            @RequestParam("password") String password,
+            @RequestParam("confirmPassword") String confirmPassword,
+            @RequestParam("profile") String profile,
+            RedirectAttributes redirectAttributes) {
+        try {
+            userService.registrar(email, password, name, confirmPassword, profile);
+            return "redirect:/login?registered";
+        } catch (IllegalArgumentException exception) {
+            redirectAttributes.addFlashAttribute("registrationError", exception.getMessage());
+            return "redirect:/Register";
+        }
     }
 
     @GetMapping("/Formulary")
