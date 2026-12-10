@@ -1,5 +1,7 @@
 package es.uclm.rental_platform.service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -34,6 +36,13 @@ public class UserService {
 	public Set<Property> obtenerListaDeseos(Long userId) {
 		User user = buscarUsuarioConLista(userId);
 		return Set.copyOf(user.getWishlistProperties());
+	}
+
+	@Transactional(readOnly = true)
+	public List<Property> obtenerListaDeseos(String email) {
+		User user = buscarUsuarioConLista(email);
+		user.getWishlistProperties().forEach(property -> property.getPhotos().size());
+		return new ArrayList<>(user.getWishlistProperties());
 	}
 
 	@Transactional(readOnly = true)
