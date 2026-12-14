@@ -1,4 +1,3 @@
-
 package es.uclm.rental_platform.controller;
 
 import org.junit.jupiter.api.Test;
