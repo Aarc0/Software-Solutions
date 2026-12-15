@@ -1,12 +1,22 @@
 package es.uclm.rental_platform.controller;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.ui.Model;
+
+import es.uclm.rental_platform.service.PropertyService;
 
 @Controller 
 public class HomeController {
-    
+
+    private final PropertyService propertyService;
+
+    public HomeController(PropertyService propertyService) {
+        this.propertyService = propertyService;
+    }
+
     @GetMapping("/")
-    public String home(){
+    public String home(Model model){
+        model.addAttribute("properties", propertyService.findAll());
         return "home";
     }
      @GetMapping("/login")
