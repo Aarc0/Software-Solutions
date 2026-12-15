@@ -6,25 +6,37 @@
   <title>Mi perfil - Nano Inmobiliaria</title>
   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
 </head>
-<body class="min-h-screen bg-stone-100 text-stone-800">
-  <header class="flex items-center justify-between bg-white px-6 py-4 shadow-sm">
-    <a href="/" class="font-semibold text-orange-700">Nano Inmobiliaria</a>
-    <a href="/" class="text-sm font-medium text-stone-600 hover:text-orange-700">Volver al inicio</a>
+<body class="min-h-screen bg-fixed bg-gradient-to-br from-amber-100 via-orange-100 to-stone-200 text-stone-800">
+  <!-- Luces suaves para mantener el estilo visual de la página principal. -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -top-20 -right-20 size-80 rounded-full bg-orange-300/30 blur-3xl"></div>
+    <div class="absolute top-1/2 -left-24 size-80 rounded-full bg-amber-300/30 blur-3xl"></div>
+  </div>
+
+  <header class="sticky top-0 z-20 flex items-center justify-between border-b border-amber-900/10 bg-white/70 px-6 py-4 shadow-sm backdrop-blur">
+    <a href="/" class="font-semibold text-orange-800">Nano Inmobiliaria</a>
+    <a href="/" class="text-sm font-medium text-stone-700 transition hover:text-orange-700">Volver al inicio</a>
   </header>
 
-  <main class="mx-auto max-w-4xl px-4 py-10">
-    <h1 class="font-display text-3xl font-bold">Mi perfil</h1>
+  <main class="relative z-10 mx-auto max-w-4xl px-4 py-10">
+    <p class="text-sm font-semibold uppercase tracking-[.2em] text-orange-800">Tu espacio personal</p>
+    <h1 class="mt-2 font-display text-3xl font-bold text-stone-900">Mi perfil</h1>
     <!-- El servicio entrega reservas solo a usuarios con perfil de inquilino. -->
     <section class="mt-8" aria-labelledby="bookings-title">
-      <h2 id="bookings-title" class="text-xl font-semibold">Mis reservas</h2>
+      <h2 id="bookings-title" class="text-xl font-semibold text-stone-900">Mis reservas</h2>
 
-      <p th:if="${#lists.isEmpty(bookings)}" class="mt-4 rounded-xl bg-white p-5 text-stone-600 shadow-sm">
+      <p th:if="${#lists.isEmpty(bookings)}" class="mt-4 rounded-2xl border border-amber-900/10 bg-white/75 p-5 text-stone-600 shadow-sm backdrop-blur">
         No hay reservas que mostrar.
       </p>
 
       <ul th:unless="${#lists.isEmpty(bookings)}" class="mt-4 space-y-4">
-        <li th:each="booking : ${bookings}" class="rounded-xl bg-white p-5 shadow-sm">
-          <h3 class="font-semibold" th:text="${booking.property.address}">Dirección del inmueble</h3>
+        <li th:each="booking : ${bookings}" class="rounded-2xl border border-amber-900/10 bg-white/80 p-5 shadow-sm backdrop-blur transition hover:shadow-md">
+          <!-- Si hay fotos, muestra la primera del inmueble. -->
+          <img th:if="${not #lists.isEmpty(booking.property.photos)}"
+               th:src="${booking.property.photos[0].imageUrl}"
+               th:alt="${'Foto de ' + booking.property.address}"
+               class="mb-4 aspect-video w-full rounded-xl object-cover">
+          <h3 class="font-semibold text-orange-900" th:text="${booking.property.address}">Dirección del inmueble</h3>
           <p class="mt-2 text-sm text-stone-600">
             Fechas:
             <time th:text="${booking.startDate}">Inicio</time>
@@ -32,10 +44,16 @@
             <time th:text="${booking.endDate}">Fin</time>
           </p>
           <p class="mt-2 text-sm">
-            Estado: <span th:text="${booking.active ? 'Activa' : 'Inactiva'}">Activa</span>
+            Estado:
+            <span th:text="${booking.active ? 'Activa' : 'Inactiva'}"
+                  th:classappend="${booking.active} ? ' bg-emerald-100 text-emerald-800' : ' bg-stone-200 text-stone-700'"
+                  class="inline-block rounded-full px-3 py-1 text-xs font-semibold">Activa</span>
           </p>
-          <p class="text-sm">
-            Pago: <span th:text="${booking.paid ? 'Pagada' : 'Pendiente'}">Pendiente</span>
+          <p class="mt-2 text-sm">
+            Pago:
+            <span th:text="${booking.paid ? 'Pagada' : 'Pendiente'}"
+                  th:classappend="${booking.paid} ? ' bg-sky-100 text-sky-800' : ' bg-amber-100 text-amber-900'"
+                  class="inline-block rounded-full px-3 py-1 text-xs font-semibold">Pendiente</span>
           </p>
         </li>
       </ul>

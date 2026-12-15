@@ -11,6 +11,6 @@ import es.uclm.rental_platform.domain.Booking;
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     // Recupera las reservas del usuario y carga el inmueble para mostrarlo en el perfil.
-    @EntityGraph(attributePaths = "property")
+    @EntityGraph(attributePaths = {"property", "property.photos"})
     List<Booking> findByRenter_User_EmailOrderByStartDateDesc(String email);
 }
