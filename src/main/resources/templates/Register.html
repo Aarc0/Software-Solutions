@@ -12,6 +12,8 @@
       <h1 class="text-2xl font-bold">Crear cuenta</h1>
       <p th:if="${registrationError}" th:text="${registrationError}" class="rounded-lg bg-red-100 p-3 text-sm text-red-800"></p>
       <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+      <input type="hidden" name="next" th:value="${next}" />
+      <input type="hidden" name="favoritePropertyId" th:if="${favoritePropertyId != null}" th:value="${favoritePropertyId}" />
 
       <div>
         <label for="name" class="mb-1 block text-sm font-medium text-gray-700">Nombre de usuario</label>

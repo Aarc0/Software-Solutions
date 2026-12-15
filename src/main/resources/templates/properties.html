@@ -42,7 +42,7 @@
             <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
             <button type="submit" class="text-3xl leading-none text-stone-300 hover:text-amber-500" aria-label="Añadir a la lista de deseos" title="Añadir a favoritos">☆</button>
           </form>
-          <a th:unless="${authenticated}" href="/login" class="text-3xl leading-none text-stone-300" aria-label="Inicia sesión para guardar favoritos" title="Inicia sesión para guardar favoritos">☆</a>
+          <a th:unless="${authenticated}" th:href="@{/Register(next='/listaDeseos',favoritePropertyId=${property.id})}" class="text-3xl leading-none text-stone-300" aria-label="Regístrate para guardar favoritos" title="Regístrate para guardar favoritos">☆</a>
         </div>
 
         <p class="mt-4 text-sm text-stone-600">
