@@ -34,6 +34,7 @@
   - Sonar way
   
 - **Quality Gate aplicado:**  
+  - Software&Solutions
 - **Responsable principal del Hito 3:**  
   - Andrés Alejandro Rojas Cardona
 - **Participantes y contribución de cada uno:**  
@@ -46,54 +47,83 @@
 
 ### Evidencia de partida
 
-- **Referencia en `docs/quality/QUALITY_PLAN.md`:**  
+- **Referencia en `docs/technical/quality-plan.md`:**  
+  - El plan (versión 0.3) recoge los objetivos de fiabilidad y mantenibilidad (secciones 3.1 y 3.2)
 - **Línea base Sonar utilizada:**  
+  - Análisis asociado al commit `3357619e3c27f8c5b754ac0b95bf60c664938822`, denominado `Añadido analisis con Sonar`, realizado en la rama de trabajo `test/62-Analisis-calidad-sonar`. Sonar registra la actividad del proyecto el 14/12/2026 a las 11:58. La relación exacta con el commit debe quedar confirmada en Sonar.
 - **Fecha del análisis:**  
+  - `14/12/2026 a las 11:58`.
 - **Rama / commit analizado:**  
+  - Rama documentada: `test/62-Analisis-calidad-sonar`. Commit documentado: `3357619e3c27f8c5b754ac0b95bf60c664938822`. El dashboard consultado muestra el análisis activo de `main`.
 - **Quality Profile activo:**  
+  - `Software&Solutions` para Java. Sonar también indica que el perfil recibió cambios el 15/12/2026.
 - **Reglas relevantes del Quality Profile relacionadas con el problema seleccionado:**  
+  - `Java:S112` — “Define and throw a dedicated exception instead of using a generic one”. Clasificada como Code Smell, mantenibilidad, severidad Mayor, con 20 minutos de esfuerzo estimado.
 - **Quality Gate aplicado:**  
-- **Estado del Quality Gate:** PASS / FAIL  
+  - `Software&Solutions`.
+- **Estado del Quality Gate:** FAIL  
+  - Sonar muestra tres condiciones fallidas: una sobre código nuevo y dos sobre código global.
 - **Condición(es) del Quality Gate relevantes para el análisis, si procede:**  
+  - Código nuevo: `6 New Issues > 0`, fallida.  
+  - Código global: `481 Code Smells > 5`, fallida.  
+  - Código global: `37.8% Condition Coverage < 70.0%`, fallida.
 - **Métrica, issue o deuda relevante:**  
+  - Una incidencia abierta de `Java:S112` en `SecurityConfig.java`, relacionada con declarar `throws Exception`. Etiquetas: `error-handling`, `cwe` y `cert`. El proyecto muestra aproximadamente `1.4k` líneas de código y `0.0%` de duplicación.
 - **Archivo / componente afectado:**  
+  - [`SecurityConfig.java`](../../src/main/java/es/uclm/rental_platform/config/SecurityConfig.java), línea 14, método `securityFilterChain(HttpSecurity http)`.
 
 ### Motivo de selección
 
 - **Qué problema se observa:**  
+  - El método `securityFilterChain(HttpSecurity http)` declara una excepción general `throws Exception`, que Java:S112 considera demasiado genérica y poco específica para comunicar el fallo.
 - **Por qué es relevante para el producto:**  
+  - La configuración de seguridad controla el acceso a las rutas y a la consola H2. Una firma de excepción precisa facilita localizar y tratar los errores de configuración sin alterar el comportamiento funcional previsto.
 - **Por qué se prioriza ahora:**  
+  - La incidencia está respaldada por Sonar, es abierta y está localizada en una única clase y una única línea. Permite una intervención pequeña y verificable sin ampliar el alcance funcional.
 - **Qué impacto puede tener si no se trata:**  
+  - Mantendrá una deuda de mantenibilidad y puede dificultar el diagnóstico de fallos, porque el método no comunica qué clase de excepción espera realmente durante su ejecución.
 - **Por qué su alcance es adecuado para el Hito 3:**  
+  - El cambio puede limitarse a la firma o al tratamiento de excepciones de la configuración, conservar la configuración existente y comprobarse mediante Maven y una nueva ejecución de Sonar.
 
 ### Comprensión de Quality Profile y Quality Gate
 
 > El equipo debe identificar y comprender la configuración de calidad que se está aplicando al proyecto. No es obligatorio modificar el Quality Profile ni el Quality Gate, pero sí saber interpretar su función y justificar cualquier cambio realizado.
 
 - **Quality Profile activo:**  
+  - `Software&Solutions` para Java.
 - **Lenguaje(s) al que se aplica:**  
+  - Java.
 - **Reglas relevantes activas para el problema seleccionado:**  
-- **¿Se ha revisado alguna regla concreta del perfil?:** Sí / No  
+  - `Java:S112`, incluida en el perfil aplicado al código Java analizado.
+- **¿Se ha revisado alguna regla concreta del perfil?:** 
+  - Sí  
 - **Regla(s) revisada(s) y motivo:**  
+  - Se revisó `Java:S112` para comprobar si declarar `Exception` aporta una firma demasiado genérica y si puede sustituirse sin cambiar la funcionalidad de seguridad.
 - **Quality Gate aplicado:**  
+  - `Software&Solutions`.
 - **Condición(es) principales del Quality Gate:**  
-- **Estado del Quality Gate en la línea base:** PASS / FAIL  
+  - Como máximo `0` nuevos issues; como máximo `5` Code Smells globales; cobertura de condiciones global mínima del `70.0%`.
+- **Estado del Quality Gate en la línea base:** FAIL  
+  - El dashboard muestra `Failed` con tres condiciones incumplidas en la medición consultada.
 - **¿Qué condición ha fallado, si procede?:**  
+  - Han fallado `6` nuevos issues frente al máximo `0`, `481` Code Smells frente al máximo `5` y `37.8%` de cobertura frente al mínimo `70.0%`.
 - **Interpretación del equipo:**  
-- **¿Se ha modificado el Quality Profile o el Quality Gate?:** Sí / No  
+  - El Quality Profile determina las reglas activas; el Quality Gate evalúa si el código cumple sus condiciones. Java:S112 representa una deuda de mantenibilidad concreta, pero el estado FAIL del proyecto no debe resolverse modificando reglas o umbrales para obtener artificialmente un estado verde.
+- **¿Se ha modificado el Quality Profile o el Quality Gate?:** Si  
 - **Si se ha modificado, qué se ha cambiado y por qué:**  
+  - Perfil: el 15/12/2026 se activaron reglas de mantenibilidad (complejidad de métodos, tamaño de lambdas y `switch`, `else` final, excepciones comprobadas, entre otras), después del análisis de línea base. Motivo: reforzar el objetivo 3.2 del QUALITY_PLAN (métodos y clases con responsabilidades acotadas).
 
 > **Recordatorio:** el **Quality Profile** define qué reglas se aplican al análisis; el **Quality Gate** define qué condiciones debe cumplir el resultado para considerarse aceptable. No deben modificarse únicamente para “obtener verde”.
 
 ### Comprobación de que es un buen candidato
 
-- [ ] Está respaldado por una evidencia real de calidad.
-- [ ] La causa puede localizarse y comprenderse.
-- [ ] El cambio previsto tiene un alcance acotado.
-- [ ] No exige añadir funcionalidad innecesaria.
-- [ ] Requiere una decisión técnica justificable.
-- [ ] Su efecto puede comprobarse mediante pruebas.
-- [ ] Permite comparar evidencia de calidad antes/después.
+- [x] Está respaldado por una evidencia real de calidad.
+- [x] La causa puede localizarse y comprenderse.
+- [x] El cambio previsto tiene un alcance acotado.
+- [x] No exige añadir funcionalidad innecesaria.
+- [x] Requiere una decisión técnica justificable.
+- [x] Su efecto puede comprobarse mediante pruebas.
+- [x] Permite comparar evidencia de calidad antes/después.
 
 ---
 
