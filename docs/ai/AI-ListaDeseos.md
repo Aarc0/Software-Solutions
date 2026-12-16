@@ -11,5 +11,5 @@
  - Se le ha pedido ayuda al agente en el desarrollo de código de los test para probar las funcionalidades de la lista de deseos.
  
  ### Test
-Se le ha solicitado al agente que creara diversos test para la comprobación de las funcionalidades aplicadas en la rama feat/34-Lista-Deseos. Se han creado 15 test distintos que han dado 0 fallos, 0 errores y 0 saltos. Para comprobar que los test fueran funcionales y no tuvieran errores se han probocado fallos a proposito en el código, concretamente en UserService.java donde se ha comentado la linea de user_repo.save(user);
+Se le ha solicitado al agente que creara diversos test para la comprobación de las funcionalidades aplicadas en la rama feat/34-Lista-Deseos. Se han creado 15 test distintos que han dado 0 fallos, 0 errores y 0 saltos. Para comprobar que los test fueran funcionales y no tuvieran errores se han provocado fallos a proposito en el código, concretamente en UserService.java donde se ha comentado la linea de user_repo.save(user);
 Tras esto se ha obtenido como resultado en los test 15 test ejecutados, 1 fallo, 0 errores, 0 saltos, pudiendo afirmar de esta forma que los test son funcionales y obtienen salidas realistas.
