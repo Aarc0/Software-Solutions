@@ -1,16 +1,16 @@
 package es.uclm.rental_platform.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 import java.security.Principal;
 import java.time.LocalDate;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.springframework.ui.ExtendedModelMap;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
@@ -42,6 +42,9 @@ class BookingControllerTest {
         assertEquals("payment", view);
         assertEquals(160.0, model.get("total"));
         assertEquals(property, model.get("property"));
+        assertEquals(startDate, model.get("startDate"));
+        assertEquals(endDate, model.get("endDate"));
+        assertEquals(CancelPolicy.REFUNDABLE, model.get("cancelPolicy"));
     }
 
     @Test
@@ -64,8 +67,11 @@ class BookingControllerTest {
         LocalDate startDate = LocalDate.now().plusDays(2);
         LocalDate endDate = startDate.plusDays(2);
         Principal principal = () -> "renter@test.com";
+        RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
+        ExtendedModelMap model = new ExtendedModelMap();
 
-        String view = controller.confirmPayment(1L, startDate, endDate, CancelPolicy.REFUNDABLE, principal);
+        String view = controller.confirmPayment(1L, startDate, endDate, CancelPolicy.REFUNDABLE,
+                "Ana", "4242424242424242", "2030-01", "123", principal, model, redirectAttributes);
 
         assertEquals("redirect:/perfil", view);
         verify(bookingService).confirmPaidBooking(

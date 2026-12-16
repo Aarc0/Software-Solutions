@@ -1,5 +1,6 @@
 package es.uclm.rental_platform.service;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
@@ -22,12 +23,14 @@ public class BookingService {
     private final BookingRepository bookingRepository;
     private final PropertyRepository propertyRepository;
     private final UserRepository userRepository;
+    private final Clock clock;
 
     public BookingService(BookingRepository bookingRepository,
-            PropertyRepository propertyRepository, UserRepository userRepository) {
+            PropertyRepository propertyRepository, UserRepository userRepository, Clock clock) {
         this.bookingRepository = bookingRepository;
         this.propertyRepository = propertyRepository;
         this.userRepository = userRepository;
+        this.clock = clock;
     }
 
     @Transactional(readOnly = true)
@@ -36,15 +39,36 @@ public class BookingService {
                 .orElseThrow(() -> new IllegalArgumentException("El inmueble solicitado no existe"));
     }
 
-    @Transactional(readOnly = true)
-    public double calculateTotal(Long propertyId, LocalDate startDate, LocalDate endDate) {
-        validateDates(startDate, endDate);
-        Property property = findProperty(propertyId);
+    private void validateDates(LocalDate startDate, LocalDate endDate) {
+        if (startDate == null || endDate == null) {
+            throw new IllegalArgumentException("Debes indicar las fechas de entrada y salida");
+        }
+        if (startDate.isBefore(LocalDate.now(clock))) {
+            throw new IllegalArgumentException("La fecha de entrada no puede estar en el pasado");
+        }
+        if (!endDate.isAfter(startDate)) {
+            throw new IllegalArgumentException("La fecha de salida debe ser posterior a la de entrada");
+        }
+    }
+
+    private void ensureAvailable(Long propertyId, LocalDate startDate, LocalDate endDate) {
         if (bookingRepository.existsByProperty_IdAndActiveTrueAndStartDateLessThanAndEndDateGreaterThan(
                 propertyId, endDate, startDate)) {
             throw new IllegalArgumentException("El inmueble ya está reservado para esas fechas");
         }
-        return property.getNightPrice() * ChronoUnit.DAYS.between(startDate, endDate);
+    }
+
+    public double calculateTotalForProperty(Property property, LocalDate startDate, LocalDate endDate) {
+        long nights = ChronoUnit.DAYS.between(startDate, endDate);
+        return property.getNightPrice() * nights;
+    }
+
+    @Transactional(readOnly = true)
+    public double calculateTotal(Long propertyId, LocalDate startDate, LocalDate endDate) {
+        validateDates(startDate, endDate);
+        Property property = findProperty(propertyId);
+        ensureAvailable(propertyId, startDate, endDate);
+        return calculateTotalForProperty(property, startDate, endDate);
     }
 
     @Transactional
@@ -56,6 +80,7 @@ public class BookingService {
         }
 
         Property property = findProperty(propertyId);
+        ensureAvailable(propertyId, startDate, endDate);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró el usuario autenticado"));
         Renter renter = user.getRenter();
@@ -65,21 +90,9 @@ public class BookingService {
 
         Booking booking = new Booking(property, renter, startDate, endDate);
         booking.setCancelPolicy(cancelPolicy);
-        booking.setTotalPrice(calculateTotal(propertyId, startDate, endDate));
+        booking.setTotalPrice(calculateTotalForProperty(property, startDate, endDate));
         booking.setActive(true);
         booking.setPaid(true);
         return bookingRepository.save(booking);
-    }
-
-    private void validateDates(LocalDate startDate, LocalDate endDate) {
-        if (startDate == null || endDate == null) {
-            throw new IllegalArgumentException("Debes indicar las fechas de entrada y salida");
-        }
-        if (startDate.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("La fecha de entrada no puede estar en el pasado");
-        }
-        if (!endDate.isAfter(startDate)) {
-            throw new IllegalArgumentException("La fecha de salida debe ser posterior a la de entrada");
-        }
     }
 }

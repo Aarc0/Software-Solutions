@@ -9,10 +9,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 
 import es.uclm.rental_platform.repository.UserRepository;
 
-
-@Configuration 
-public class DataInitializer 
-{
+@Configuration
+public class DataInitializer {
     private static final Pattern BCRYPT_HASH =
             Pattern.compile("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$");
 

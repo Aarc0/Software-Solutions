@@ -21,6 +21,8 @@
   <main class="relative z-10 mx-auto max-w-4xl px-4 py-10">
     <p class="text-sm font-semibold uppercase tracking-[.2em] text-orange-800">Tu espacio personal</p>
     <h1 class="mt-2 font-display text-3xl font-bold text-stone-900">Mi perfil</h1>
+    <p th:if="${bookingConfirmed}" th:text="${bookingConfirmed}"
+       class="mt-4 rounded-lg bg-emerald-100 p-3 text-sm text-emerald-800" role="status"></p>
     <!-- El servicio entrega reservas solo a usuarios con perfil de inquilino. -->
     <section class="mt-8" aria-labelledby="bookings-title">
       <h2 id="bookings-title" class="text-xl font-semibold text-stone-900">Mis reservas</h2>
