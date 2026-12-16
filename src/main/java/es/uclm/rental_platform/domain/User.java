@@ -43,7 +43,6 @@ public class User {
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Renter renter;
-
     @ManyToMany
     @JoinTable(
         name = "user_wishlist",

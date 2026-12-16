@@ -82,6 +82,7 @@ public class HomeController {
             if (request.getSession(false) != null) {
                 request.changeSessionId();
             }
+
             securityContextRepository.saveContext(context, request, response);
 
             return "redirect:" + (favoritePropertyId != null ? "/listaDeseos" : safeNext(next));
