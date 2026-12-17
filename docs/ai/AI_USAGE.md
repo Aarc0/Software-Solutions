@@ -49,3 +49,14 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - **Prompt:** Se le pidió ayuda al agente para la realización de las pruebas ya que se hablaba sobre creación de dobles y no sabíamos lo que era, además de que
 las pruebas debían de ser aisladas.
 - **Respuesta del agente (resumen):** Propuso un test unitario de `PropertyService` con repositorios simulados con Mockito y una carpeta temporal (`@TempDir`) para las fotos
+
+## Hito 3 - Mantenimiento de calidad con IA agéntica
+
+### Documentación de paquetes Java a partir de incidencias de Sonar
+
+- **Problema observado:** En SonarQube, sobre la rama `main` del proyecto `Software-Solutions`, se mostró una incidencia de mantenibilidad `java:S1228`: el paquete `es.uclm.rental_platform.repository` no tenía un archivo `package-info.java` con Javadoc. En la misma lista aparecían incidencias equivalentes para los paquetes raíz, `controller`, `service`, `config` y `domain`. La incidencia seleccionada se mostraba con severidad menor (*Minor*).
+- **Solicitud al agente:** Se preguntó qué significaba la incidencia y después se pidió crear los archivos de documentación correspondientes a todos los paquetes con el mismo aviso.
+- **Propuesta y decisión humana:** El agente explicó que `package-info.java` documenta un paquete Java y propuso crear seis archivos. El usuario revisó y aprobó ese alcance antes de la implementación.
+- **Cambios realizados:** Se añadieron `package-info.java` para `es.uclm.rental_platform` y para sus paquetes `controller`, `service`, `repository`, `domain` y `config`. Solo se incorporó documentación Javadoc; no se modificó código funcional.
+- **Verificación realizada:** `./mvnw -DskipTests compile` terminó con `BUILD SUCCESS`. No se ejecutaron tests porque el cambio solo añade documentación.
+- **Pendiente:** No se ha vuelto a ejecutar Sonar para confirmar que las seis incidencias se hayan cerrado. Tampoco se registraron en esta intervención el Quality Profile ni el Quality Gate activos; esos datos quedan pendientes de revisión humana si se completa la ficha AI-03.
