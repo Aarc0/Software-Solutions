@@ -58,8 +58,7 @@
 | ID | Funcionalidad / comportamiento | Issue o requisito relacionado | Motivo de prioridad | Estado de pruebas |
 |---|---|---|---|---|
 | FP-01 | Publicar inmueble | #11 | Flujo para controlar la persistencia, validación de fotografías y comportamiento del controlador | Parcial |
-| FP-02 |  |  |  | Pendiente / Parcial / Cubierto |
-| FP-03 |  |  |  | Pendiente / Parcial / Cubierto |
+| FP-02 | Reservar inmueble con pago simulado | #64 | Flujo crítico de selección de fechas, cálculo del total y persistencia de la reserva pagada | Parcial |
 
 ---
 
@@ -75,6 +74,12 @@
 | CP-04 | Redirección al home | Comportamiento funcional | Válido | Publicación de un inmueble mediante el controlador | El método devuelve `redirect:/` y se invoca el servicio de publicación | Alta |
 | CP-05 | Mostrar formulario | Acceso al formulario | Válido | Acceso al método `formulary()` | El controlador devuelve la vista `Formulary` | Media |
 | CP-06 | Gestión de errores | Tratamiento de excepciones | Inválido | Se proporciona una excepción al método `handleError()` | El controlador devuelve la vista `error` | Media |
+| CP-07 | Confirmar reserva | Persistencia tras pago simulado | Válido | Inquilino, inmueble existente y fechas válidas | Se guarda una reserva activa y pagada con el precio de las noches | Alta |
+| CP-08 | Validar fechas de reserva | Fechas coherentes | Inválido | La salida es igual o anterior a la entrada | Se rechaza la solicitud y no se guarda ninguna reserva | Alta |
+| CP-09 | Restringir reserva a inquilinos | Perfil habilitado | Inválido | Usuario autenticado sin perfil de inquilino | Se rechaza la reserva y no se persiste | Alta |
+| CP-10 | Paso de pago | Mostrar pago o recuperar el formulario | Válido / Inválido | Fechas válidas o salida no posterior a entrada | Se muestra el pago con total o el formulario con error legible | Alta |
+| CP-11 | Evitar reservas solapadas | Disponibilidad del inmueble | Inválido | Existe una reserva activa que coincide con las fechas solicitadas | Se rechaza el pago y no se crea otra reserva | Alta |
+| CP-12 | Autenticar usuarios de prueba | Credenciales y roles inicializados | Válido | Usuario `renter`/clave `renter` y usuario `owner`/clave `owner` | Ambos usuarios se autentican y reciben sus roles correctos | Alta |
 
 ### Convención
 
@@ -117,6 +122,12 @@
 | CP-04 | PropertyControllerRedirectTest.java | Unitaria | El método de publicación devuelve `redirect:/` e invoca al servicio | Implementada |
 | CP-05 | PropertyControllerRedirectTest.java | Unitaria | El método `formulary()` devuelve la vista `Formulary` | Implementada |
 | CP-06 | PropertyControllerRedirectTest.java | Unitaria | El método `handleError()` devuelve la vista `error` | Implementada |
+| CP-07 | BookingServiceTest.java | Unitaria | Se calcula el total y se persiste una reserva activa y pagada | Implementada |
+| CP-08 | BookingServiceTest.java | Unitaria | Se rechaza una estancia de cero noches sin persistir | Implementada |
+| CP-09 | BookingServiceTest.java | Unitaria | Se rechaza un usuario que no tiene perfil de inquilino | Implementada |
+| CP-10 | BookingControllerTest.java | Unitaria | Se muestra el paso de pago o se conserva el formulario con un error de fechas | Implementada |
+| CP-11 | BookingServiceTest.java | Unitaria | Se rechaza una estancia que coincide con otra reserva activa | Implementada |
+| CP-12 | RentalPlatformApplicationTests.java | Integración | Los dos usuarios demo se autentican con las credenciales indicadas y sus roles esperados | Implementada |
 
 ### Criterios de diseño
 

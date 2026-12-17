@@ -1,31 +1,29 @@
 package es.uclm.rental_platform.service;
 
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-
 import es.uclm.rental_platform.domain.User;
-import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
 
 @Service
 public class UserService {
-	private final UserRepository user_repo;
-	
-	public UserService(UserRepository user_repo, PropertyRepository property_repo)
-	{
-		this.user_repo = user_repo;
-	}
+    private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-	public User crear(String email, String pass, String name){
-		//en el try catch se verifica que no exista el usuario pa evitar duplicados
-		if(user_repo.existsByEmail(email)){
-			throw new IllegalArgumentException("Este email ya esta registrado");
-		}
-		User user = new User(email, pass, name);
-		return user_repo.save(user);
-	}
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+    }
 
-	
+    public User crear(String email, String pass, String name) {
+        if (userRepository.existsByEmail(email)) {
+            throw new IllegalArgumentException("Este email ya esta registrado");
+        }
+        User user = new User(email, passwordEncoder.encode(pass), name);
+        // por defecto damos perfil de inquilino para poder reservar
+        user.becomeRenter();
+        return userRepository.save(user);
+    }
 }
 	
-
