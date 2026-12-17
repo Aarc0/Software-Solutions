@@ -58,7 +58,7 @@
 | ID | Funcionalidad / comportamiento | Issue o requisito relacionado | Motivo de prioridad | Estado de pruebas |
 |---|---|---|---|---|
 | FP-01 | Publicar inmueble | #11 | Flujo para controlar la persistencia y errores controlados | Pendiente |
-| FP-02 | Listar inmuebles | #48 | Siguiente funcionalidad a implementar | Pendiente |
+| FP-02 | Listar inmuebles | #48 | Consultar datos persistidos, acceder al detalle, filtrar resultados y tratar búsquedas sin resultados | Cubierto por pruebas de integración |
 | FP-03 |  |  |  | Pendiente / Parcial / Cubierto |
 
 ---
@@ -73,9 +73,13 @@
 | CP-02 | Publicar inmueble | Alta persistente con fotos | Válido       | Inmueble con datos correctos y con foto | Se guarda con una foto asociada y el archivo existe | Alta |
 | CP-03 | Publicar inmueble | Error controlado           | Inválido     | Imagen con formato no permitido | Lanzar un IllegalArgumentException, no se guarda el inmueble ni ningún archivo | Alta |
 
-| CP-04 | Listar inmueble | Consulta de los alojamientos | Válido | El servicio devuelve una lista vacía simulada | La ruta `/List` muestra la vista `List`, añade la lista al modelo y consulta al servicio | Media |
+| CP-04 | Listar inmuebles | Consulta de los alojamientos | Válido | El servicio devuelve una lista vacía simulada | La ruta `/List` muestra la vista `List`, añade la lista al modelo y consulta al servicio con los criterios recibidos | Media |
 | CP-05 | Mostrar detalle de inmueble | Consulta de un alojamiento existente | Válido | Solicitud `GET /property/{id}` con un ID encontrado por el servicio | Se devuelve la vista `PropertyDetail` y el alojamiento queda disponible en el modelo | Media |
 | CP-06 | Mostrar detalle de inmueble | Tratamiento de un ID inexistente | Inválido | Solicitud `GET /property/{id}` con un ID que el servicio no encuentra | El controlador responde con una redirección a `/List` | Media |
+| CP-07 | Listar inmuebles | Reflejar los alojamientos persistidos | Válido | Hay inmuebles guardados en H2 y se solicita `/List` sin filtros | La vista renderizada muestra los inmuebles recuperados de la base de datos | Alta |
+| CP-08 | Navegar desde el listado al detalle | Abrir el detalle y mostrar opción de reserva | Válido | Se solicita `/List` con inmuebles persistidos y después `/property/{id}` | Cada tarjeta enlaza al ID correcto; el detalle muestra información del inmueble y el botón «Reservar» | Alta |
+| CP-09 | Filtrar listado de inmuebles | Reducir resultados según los filtros | Válido | Búsqueda con cada criterio del formulario y con fechas disponibles/reservadas | Solo se muestran inmuebles que cumplen los criterios | Alta |
+| CP-10 | Filtrar listado de inmuebles | Informar cuando no hay coincidencias | Válido sin resultados | Se solicita `/List` con un filtro que no coincide con ningún inmueble | La vista muestra el mensaje de que no hay alojamientos que coincidan | Alta |
 
 ### Convención
 
@@ -112,9 +116,13 @@
 
 | ID caso | Clase / método JUnit | Tipo | Comportamiento protegido | Estado |
 |---|---|---|---|---|
-| CP-04 | `HomeControllerTest.getListDevuelveLaVistaList` | Web / controlador | La ruta `/List` devuelve la vista `List`, añade `properties` al modelo y llama a `PropertyService.list()` | Implementada |
+| CP-04 | `HomeControllerTest.getListDevuelveLaVistaList` | Web / controlador | La ruta `/List` devuelve la vista `List`, añade `properties` al modelo y llama a `PropertyService.search(criteria)` | Implementada |
 | CP-05 | `PropertyControllerTest.getPropertyConIdExistenteDevuelveDetalleConElInmuebleEnElModelo` | Web / controlador | La ruta de detalle devuelve `PropertyDetail` y entrega en el modelo la propiedad encontrada por `PropertyService.findById(id)` | Implementada |
 | CP-06 | `PropertyControllerTest.getPropertyConIdInexistenteRedirigeAlListado` | Web / controlador | Si `PropertyService.findById(id)` devuelve `Optional.empty()`, la ruta responde con redirección a `/List` | Implementada |
+| CP-07 | `PropertyListingIntegrationTest.listadoMuestraLosAlojamientosPersistidosEnLaBaseDeDatos` | Integración / web | La búsqueda real consulta H2 y Thymeleaf renderiza los inmuebles persistidos | Implementada |
+| CP-08 | `PropertyListingIntegrationTest.cadaTarjetaEnlazaConElDetalleDelAlojamientoCorrespondiente`; `detalleMuestraInformacionDelAlojamientoYBotonReservar` | Integración / web | Los enlaces de tarjetas usan el ID del inmueble y la vista de detalle muestra información y el botón «Reservar» | Implementada |
+| CP-09 | `PropertyListingIntegrationTest.filtroReduceElListado`; `filtroDeFechasSoloIncluyeAlojamientosDisponiblesYNoReservados` | Integración / web | Cada filtro del formulario reduce resultados; las fechas consideran disponibilidad y reservas activas | Implementada (13 casos de filtros individuales y 1 de fechas) |
+| CP-10 | `PropertyListingIntegrationTest.listadoMuestraMensajeCuandoLosFiltrosNoEncuentranAlojamientos` | Integración / web | La plantilla muestra el mensaje de lista vacía cuando no hay coincidencias | Implementada |
 
 ### Criterios de diseño
 

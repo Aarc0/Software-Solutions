@@ -35,6 +35,7 @@ public class PropertyControllerTest {
             .build();
 
         // Act y Assert
+        // Act: ejecutar la petición; las andExpect encadenadas comprueban la respuesta.
         mockMvc.perform(get("/property/{id}", propertyId))
             .andExpect(status().isOk())
             .andExpect(view().name("PropertyDetail"))
@@ -58,6 +59,7 @@ public class PropertyControllerTest {
 
         // Act y Assert: solicitar el detalle y comprobar que responde redirigiendo a /List.
         // MockMvc no sigue la redirección, así que este test solo verifica la respuesta inicial.
+        // Act: ejecutar la petición; las andExpect encadenadas comprueban la redirección.
         mockMvc.perform(get("/property/{id}", propertyId))
             .andExpect(status().is3xxRedirection())
             .andExpect(redirectedUrl("/List"));
