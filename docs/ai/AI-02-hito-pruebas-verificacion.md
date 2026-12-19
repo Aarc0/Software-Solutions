@@ -28,7 +28,12 @@
 - **Responsable principal del Hito 2:**  
   - Pablo Calderón Bermejo
 - **Participantes y contribución de cada uno:**  
-  - > POR ASIGNAR
+  - Entre todos hemos realizado los distintos tests de las clases que hemos desarrollado o ayudado a desarrollar
+  - Andrés Alejandro Rojas Cardona 20%
+  - Mario Sierra Iniesta 20%
+  - Aitor Vadillo Sanchez 20%
+  - Miguel Romo Serrano 20%
+  - Pablo Calderón Bermejo 20%
 
 ---
 
