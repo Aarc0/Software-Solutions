@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.UUID;
 import java.time.LocalDate;
 
@@ -16,6 +17,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import es.uclm.rental_platform.domain.Photos;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.PropertySearchCriteria;
+import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
 
@@ -36,6 +39,14 @@ public class PropertyService
 
     public Property crear(Property property)
     {
+        return property_repo.save(property);
+    }
+
+    public Property crear(Long ownerId, String address, String type, Double nightPrice, int surface)
+    {
+        User user = user_repo.findById(ownerId)
+            .orElseThrow(() -> new IllegalArgumentException("El usuario que se ha intentado obtener no existe"));
+        Property property = new Property(user.getOwner(), address, type, nightPrice, surface);
         return property_repo.save(property);
     }
 

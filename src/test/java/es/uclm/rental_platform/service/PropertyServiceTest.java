@@ -3,12 +3,14 @@ package es.uclm.rental_platform.service;
 import java.time.LocalDate;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -17,6 +19,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 
 import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
 
@@ -66,6 +69,22 @@ class PropertyServiceTest {
         assertTrue(resultado.isEmpty());
         verify(propertyRepository).findAll();
     }
+
+    @Test
+    void crearAsociaElInmuebleAlPerfilDePropietarioDelUsuario() {
+        User user = new User("owner@example.com", "hashed", "Owner");
+        user.becomeOwner();
+        when(userRepository.findById(1L)).thenReturn(Optional.of(user));
+        when(propertyRepository.save(any(Property.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Property result = propertyService.crear(1L, "Calle Mayor", "Piso", 75.0, 60);
+
+        assertEquals(user.getOwner(), result.getOwner());
+        assertEquals("Calle Mayor", result.getAddress());
+        verify(propertyRepository).save(result);
+    }
+
     @Test
 void searchEliminaEspaciosDeLaCiudad() {
     // Arrange

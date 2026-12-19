@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.service.PropertyService;
+import es.uclm.rental_platform.service.UserService;
 
 class HomeControllerTest {
 
@@ -23,11 +24,12 @@ class HomeControllerTest {
     void getListDevuelveLaVistaList() throws Exception {
         // Arrange: preparar el servicio simulado y el controlador web.
         PropertyService propertyService = mock(PropertyService.class);
+        UserService userService = mock(UserService.class);
         when(propertyService.search(any(PropertySearchCriteria.class)))
             .thenReturn(List.of());
 
         MockMvc mockMvc = MockMvcBuilders
-            .standaloneSetup(new HomeController(propertyService))
+            .standaloneSetup(new HomeController(propertyService, userService))
             .setViewResolvers((viewName, locale) -> (model, request, response) -> { })
             .build();
 
