@@ -137,7 +137,6 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 
 | Deuda técnica | Motivo por el que se pospone | Prioridad | Acción futura |
 |---|---|---|---|
-| Login de usuario que falla al intentar iniciar sesión | Nos hemos centrado en realizar la primera funcionalidad antes que en arreglar este fallo | media | Arreglar el SecurityConfig.java | **Corregido**
 
 | Importe incorrecto de tailwind | Frontend en ampliación y cuando se termine todo el frontend se descagarán las utilidades que se usen de tailwind | baja | Descargar utilidades del tailwind |
 
@@ -147,9 +146,12 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 
 |Cobertura de condiciones del 37,3 % frente al mínimo del 75 % del Quality Gate|Las pruebas actuales cubren solo la publicación de inmuebles|Media|Ampliar pruebas por funcionalidad según TEST_PLAN.md|
 
-| Java:S1192: literales repetidos en `BookingController.java` (`property`, `cancelPolicies`, `errorMessage`, `reservation`) | Corregidos con constantes privadas; pendiente confirmación con un nuevo análisis Sonar | Media | Reejecutar Sonar y registrar fecha, rama, commit y resultado |
 
-| Java:S1192 en `DataInitializer.java` (`renter`, `owner`) | Literales extraídos a constantes privadas; pendiente confirmación con un nuevo análisis Sonar | Media | Reejecutar Sonar y registrar fecha, rama, commit y resultado |
+### Deuda Resuelta
+
+| Login de usuario que falla al intentar iniciar sesión | Nos hemos centrado en realizar la primera funcionalidad antes que en arreglar este fallo | media | Arreglar el SecurityConfig.java | **Corregido**
+
+| Java:S1192 en `BookingController.java` y `DataInitializer.java` | Corregido y confirmado como Fixed en Sonar; commit `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9`| Rama: Development | Media | Cerrado |
 
 Ejemplos posibles:
 
