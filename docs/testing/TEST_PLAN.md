@@ -16,7 +16,7 @@
 - **Versión del documento:** 0.1  
 - **Responsable de mantener el plan:** Andrés Alejandro Rojas Cardona
 - **Sprint / iteración actual:**  3
-- **Última actualización:**  13/11/2026
+- **Última actualización:**  01/12/2026
 
 ---
 
@@ -58,8 +58,8 @@
 | ID | Funcionalidad / comportamiento | Issue o requisito relacionado | Motivo de prioridad | Estado de pruebas |
 |---|---|---|---|---|
 | FP-01 | Publicar inmueble | #11 | Flujo para controlar la persistencia y errores controlados | Pendiente |
-| FP-02 | Listar inmuebles | #48 | Consultar datos persistidos, acceder al detalle, filtrar resultados y tratar búsquedas sin resultados | Cubierto parcialmente por pruebas de integración y unitarias |
-| FP-03 |  |  |  | Pendiente / Parcial / Cubierto |
+| FP-02 | Reservar inmueble con pago simulado | #64 | Flujo crítico de selección de fechas, cálculo del total y persistencia de la reserva pagada | Parcial |
+| FP-03 | Listar inmuebles | #48 | Consultar datos persistidos, acceder al detalle, filtrar resultados y tratar búsquedas sin resultados | Cubierto parcialmente por pruebas de integración y unitarias |
 
 ---
 
@@ -67,27 +67,11 @@
 
 > Los casos se diseñan primero en lenguaje natural. Después, cuando proceda, se automatizan con JUnit.
 
-| ID    | Funcionalidad     | Criterio protegido         | Tipo de caso | Entrada / situación                     | Resultado esperado | Prioridad |
+| ID | Funcionalidad | Criterio protegido | Tipo de caso | Entrada / situación | Resultado esperado | Prioridad |
 |---|---|---|---|---|---|---|
 | CP-01 | Publicar inmueble | Alta persistente           | Válido       | Inmueble con datos correctos y sin foto | Se publica el inmueble sin fotos | Alta |
 | CP-02 | Publicar inmueble | Alta persistente con fotos | Válido       | Inmueble con datos correctos y con foto | Se guarda con una foto asociada y el archivo existe | Alta |
 | CP-03 | Publicar inmueble | Error controlado           | Inválido     | Imagen con formato no permitido | Lanzar un IllegalArgumentException, no se guarda el inmueble ni ningún archivo | Alta |
-
-| CP-04 | Listar inmuebles | Consulta de los alojamientos | Válido | El servicio devuelve una lista vacía simulada | La ruta `/List` muestra la vista `List`, añade la lista al modelo y consulta al servicio con los criterios recibidos | Media |
-| CP-05 | Mostrar detalle de inmueble | Consulta de un alojamiento existente | Válido | Solicitud `GET /property/{id}` con un ID encontrado por el servicio | Se devuelve la vista `PropertyDetail` y el alojamiento queda disponible en el modelo | Media |
-| CP-06 | Mostrar detalle de inmueble | Tratamiento de un ID inexistente | Inválido | Solicitud `GET /property/{id}` con un ID que el servicio no encuentra | El controlador responde con una redirección a `/List` | Media |
-| CP-07 | Listar inmuebles | Reflejar los alojamientos persistidos | Válido | Hay inmuebles guardados en H2 y se solicita `/List` sin filtros | La vista renderizada muestra los inmuebles recuperados de la base de datos | Alta |
-| CP-08 | Navegar desde el listado al detalle | Abrir el detalle y mostrar opción de reserva | Válido | Se solicita `/List` con inmuebles persistidos y después `/property/{id}` | Cada tarjeta enlaza al ID correcto; el detalle muestra información del inmueble y el botón «Reservar» | Alta |
-| CP-09 | Filtrar listado de inmuebles | Reducir resultados según los filtros | Válido | Búsqueda con cada criterio del formulario y con fechas disponibles/reservadas | Solo se muestran inmuebles que cumplen los criterios | Alta |
-| CP-10 | Filtrar listado de inmuebles | Informar cuando no hay coincidencias | Válido sin resultados | Se solicita `/List` con un filtro que no coincide con ningún inmueble | La vista muestra el mensaje de que no hay alojamientos que coincidan | Alta |
-| CP-11 | Filtrar listado de inmuebles | Combinación simultánea de varios filtros | Válido | Se solicita `/List` con ciudad, precio, habitaciones y/o comodidades que deben cumplirse a la vez | Solo se muestran inmuebles que cumplen todos los filtros indicados | Alta |
-| CP-12 | Filtrar listado de inmuebles | Valores límite de precio, habitaciones y superficie | Límite | El valor del inmueble coincide exactamente con el máximo o mínimo solicitado | El inmueble se incluye porque cumple el límite | Alta |
-| CP-13 | Filtrar listado de inmuebles por fechas | Fecha de salida igual o anterior a la entrada | Inválido | Las fechas contienen el mismo día o la salida anterior a la entrada | Las fechas no realizan una búsqueda inválida y se trata el criterio de forma controlada | Alta |
-| CP-14 | Filtrar listado de inmuebles por fechas | Tratamiento de una sola fecha | Inválido | Solo se indica una fecha de entrada o una fecha de salida | No se aplica el filtro temporal incompleto | Alta |
-| CP-15 | Filtrar listado de inmuebles por fechas | Reserva adyacente al intervalo solicitado | Límite | Una reserva termina el día de entrada o comienza el día de salida | El límite adyacente no se considera solapamiento activo | Alta |
-| CP-16 | Filtrar listado de inmuebles | Normalización de la ciudad | Válido | Se solicita una ciudad con mayúsculas o espacios iniciales/finales | La búsqueda compara la ciudad normalizada y una ciudad formada solo por espacios se interpreta sin filtro | Media |
-| CP-17 | Mostrar detalle de inmueble | Información opcional del inmueble | Válido | Se solicita el detalle de un inmueble sin foto o sin descripción | La vista se renderiza sin error y muestra el contenido disponible | Media |
-| CP-18 | Navegar desde el detalle | Volver al listado o al home | Válido | Se abre el detalle desde `/List` y se utilizan los enlaces de navegación | Desde el detalle se puede volver a `/List` o a `/` | Media |
 
 ### Convención
 
@@ -124,22 +108,33 @@
 
 | ID caso | Clase / método JUnit | Tipo | Comportamiento protegido | Estado |
 |---|---|---|---|---|
-| CP-04 | `HomeControllerTest.getListDevuelveLaVistaList` | Web / controlador | La ruta `/List` devuelve la vista `List`, añade `properties` al modelo y llama a `PropertyService.search(criteria)` | Implementada |
-| CP-05 | `PropertyControllerTest.getPropertyConIdExistenteDevuelveDetalleConElInmuebleEnElModelo` | Web / controlador | La ruta de detalle devuelve `PropertyDetail` y entrega en el modelo la propiedad encontrada por `PropertyService.findById(id)` | Implementada |
-| CP-06 | `PropertyControllerTest.getPropertyConIdInexistenteRedirigeAlListado` | Web / controlador | Si `PropertyService.findById(id)` devuelve `Optional.empty()`, la ruta responde con redirección a `/List` | Implementada |
-| CP-07 | `PropertyListingIntegrationTest.listadoMuestraLosAlojamientosPersistidosEnLaBaseDeDatos` | Integración / web | La búsqueda real consulta H2 y Thymeleaf renderiza los inmuebles persistidos | Implementada |
-| CP-08 | `PropertyListingIntegrationTest.cadaTarjetaEnlazaConElDetalleDelAlojamientoCorrespondiente`; `detalleMuestraInformacionDelAlojamientoYBotonReservar` | Integración / web | Los enlaces de tarjetas usan el ID del inmueble y la vista de detalle muestra información y el botón «Reservar» | Implementada |
-| CP-09 | `PropertyListingIntegrationTest.filtroReduceElListado`; `filtroDeFechasSoloIncluyeAlojamientosDisponiblesYNoReservados` | Integración / web | Cada filtro del formulario reduce resultados; las fechas consideran disponibilidad y reservas activas | Implementada (13 casos de filtros individuales y 1 de fechas) |
-| CP-10 | `PropertyListingIntegrationTest.listadoMuestraMensajeCuandoLosFiltrosNoEncuentranAlojamientos` | Integración / web | La plantilla muestra el mensaje de lista vacía cuando no hay coincidencias | Implementada |
-| CP-11 | `PropertyListingIntegrationTest.filtroCombinadoSoloIncluyeAlojamientosQueCumplenTodosLosCriterios` | Integración / web | La búsqueda combina ciudad, precio máximo, habitaciones mínimas y piscina, excluyendo al inmueble que no cumple todos los criterios | Implementada |
-| CP-12 | `PropertyListingIntegrationTest.filtroAceptaValoresIgualesALosLimitesIndicados` | Integración / web | Precio, habitaciones y superficie iguales a los límites solicitados siguen cumpliendo el filtro | Implementada |
-| CP-13 | Sin prueba JUnit asociada | Unidad / integración | Proteger la entrada igual o anterior a la salida; comprobar si se ignora o rechaza según el criterio acordado | Por implementar |
-| CP-14 | `PropertyServiceTest.searchIgnoraFechasCuandoSoloExisteUna`; `PropertyServiceTest.searchIgnoraFechasCuandoSoloExisteLaSalida` | Unitaria / servicio | Cuando solo existe entrada o solo existe salida, ambas fechas se envían como `null` al repositorio | Implementada |
-| CP-15 | `PropertyListingIntegrationTest.reservaAdyacenteAlIntervaloSolicitadoNoImpideLaBusqueda` | Integración / persistencia | Una reserva que termina exactamente al comenzar el intervalo no se considera solapada | Implementada |
-| CP-16 | `PropertyServiceTest.searchEliminaEspaciosDeLaCiudad`; `PropertyServiceTest.searchInterpretaCiudadEnBlancoComoSinFiltro` | Unitaria / servicio | La ciudad se recorta y una ciudad formada solo por espacios se interpreta como ausencia de filtro | Implementada |
-| CP-17 | `PropertyListingIntegrationTest.detalleSinFotoNiDescripcionMuestraMensajesAlternativos` | Integración / web | El detalle sin foto ni descripción muestra mensajes alternativos y mantiene el botón de reserva | Implementada |
-| CP-18 | `PropertyListingIntegrationTest.detalleSinFotoNiDescripcionMuestraMensajesAlternativos` | Integración / web | El detalle contiene enlaces visibles hacia `/List` y hacia `/` | Implementada |
-
+| CP-01 | PropertyPublishServiceTest.java | Unitaria | Se guarda correctamente el inmueble aunque no se agreguen fotos | Implementada |
+| CP-02 | PropertyPublishServiceTest.java | Unitaria | Se guarda correctamente el inmueble con sus fotos asociadas | Implementada |
+| CP-03 | PropertyPublishServiceTest.java | Unitaria | No se guarda el inmueble si el formato de imagen es incorrecto | Implementada |
+| CP-04 | PropertyControllerRedirectTest.java | Unitaria | El método de publicación devuelve `redirect:/` e invoca al servicio | Implementada |
+| CP-05 | PropertyControllerRedirectTest.java | Unitaria | El método `formulary()` devuelve la vista `Formulary` | Implementada |
+| CP-06 | PropertyControllerRedirectTest.java | Unitaria | El método `handleError()` devuelve la vista `error` | Implementada |
+| CP-07 | BookingServiceTest.java | Unitaria | Se calcula el total y se persiste una reserva activa y pagada | Implementada |
+| CP-08 | BookingServiceTest.java | Unitaria | Se rechaza una estancia de cero noches sin persistir | Implementada |
+| CP-09 | BookingServiceTest.java | Unitaria | Se rechaza un usuario que no tiene perfil de inquilino | Implementada |
+| CP-10 | BookingControllerTest.java | Unitaria | Se muestra el paso de pago o se conserva el formulario con un error de fechas | Implementada |
+| CP-11 | BookingServiceTest.java | Unitaria | Se rechaza una estancia que coincide con otra reserva activa | Implementada |
+| CP-12 | RentalPlatformApplicationTests.java | Integración | Los dos usuarios demo se autentican con las credenciales indicadas y sus roles esperados | Implementada |
+| CP-13 | `HomeControllerTest.getListDevuelveLaVistaList` | Web / controlador | La ruta `/List` devuelve la vista `List`, añade `properties` al modelo y llama a `PropertyService.search(criteria)` | Implementada |
+| CP-14 | `PropertyControllerTest.getPropertyConIdExistenteDevuelveDetalleConElInmuebleEnElModelo` | Web / controlador | La ruta de detalle devuelve `PropertyDetail` y entrega en el modelo la propiedad encontrada por `PropertyService.findById(id)` | Implementada |
+| CP-15 | `PropertyControllerTest.getPropertyConIdInexistenteRedirigeAlListado` | Web / controlador | Si `PropertyService.findById(id)` devuelve `Optional.empty()`, la ruta responde con redirección a `/List` | Implementada |
+| CP-16 | `PropertyListingIntegrationTest.listadoMuestraLosAlojamientosPersistidosEnLaBaseDeDatos` | Integración / web | La búsqueda real consulta H2 y Thymeleaf renderiza los inmuebles persistidos | Implementada |
+| CP-17 | `PropertyListingIntegrationTest.cadaTarjetaEnlazaConElDetalleDelAlojamientoCorrespondiente`; `detalleMuestraInformacionDelAlojamientoYBotonReservar` | Integración / web | Los enlaces de tarjetas usan el ID del inmueble y la vista de detalle muestra información y el botón «Reservar» | Implementada |
+| CP-18 | `PropertyListingIntegrationTest.filtroReduceElListado`; `filtroDeFechasSoloIncluyeAlojamientosDisponiblesYNoReservados` | Integración / web | Cada filtro del formulario reduce resultados; las fechas consideran disponibilidad y reservas activas | Implementada (13 casos de filtros individuales y 1 de fechas) |
+| CP-19 | `PropertyListingIntegrationTest.listadoMuestraMensajeCuandoLosFiltrosNoEncuentranAlojamientos` | Integración / web | La plantilla muestra el mensaje de lista vacía cuando no hay coincidencias | Implementada |
+| CP-20 | `PropertyListingIntegrationTest.filtroCombinadoSoloIncluyeAlojamientosQueCumplenTodosLosCriterios` | Integración / web | La búsqueda combina ciudad, precio máximo, habitaciones mínimas y piscina, excluyendo al inmueble que no cumple todos los criterios | Implementada |
+| CP-21 | `PropertyListingIntegrationTest.filtroAceptaValoresIgualesALosLimitesIndicados` | Integración / web | Precio, habitaciones y superficie iguales a los límites solicitados siguen cumpliendo el filtro | Implementada |
+| CP-22 | Sin prueba JUnit asociada | Unidad / integración | Proteger la entrada igual o anterior a la salida; comprobar si se ignora o rechaza según el criterio acordado | Por implementar |
+| CP-23 | `PropertyServiceTest.searchIgnoraFechasCuandoSoloExisteUna`; `PropertyServiceTest.searchIgnoraFechasCuandoSoloExisteLaSalida` | Unitaria / servicio | Cuando solo existe entrada o solo existe salida, ambas fechas se envían como `null` al repositorio | Implementada |
+| CP-24 | `PropertyListingIntegrationTest.reservaAdyacenteAlIntervaloSolicitadoNoImpideLaBusqueda` | Integración / persistencia | Una reserva que termina exactamente al comenzar el intervalo no se considera solapada | Implementada |
+| CP-25 | `PropertyServiceTest.searchEliminaEspaciosDeLaCiudad`; `PropertyServiceTest.searchInterpretaCiudadEnBlancoComoSinFiltro` | Unitaria / servicio | La ciudad se recorta y una ciudad formada solo por espacios se interpreta como ausencia de filtro | Implementada |
+| CP-26 | `PropertyListingIntegrationTest.detalleSinFotoNiDescripcionMuestraMensajesAlternativos` | Integración / web | El detalle sin foto ni descripción muestra mensajes alternativos y mantiene el botón de reserva | Implementada |
+| CP-27 | `PropertyListingIntegrationTest.detalleSinFotoNiDescripcionMuestraMensajesAlternativos` | Integración / web | El detalle contiene enlaces visibles hacia `/List` y hacia `/` | Implementada |
 ### Criterios de diseño
 
 Las pruebas implementadas deberían, cuando resulte aplicable:
@@ -161,22 +156,22 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 ### Checklist general
 
-- [ ] Las pruebas están relacionadas con requisitos, criterios o comportamientos relevantes.
-- [ ] Existen casos válidos, inválidos y límite cuando corresponda.
-- [ ] Las aserciones comprueban resultados significativos.
-- [ ] Las pruebas pueden fallar ante defectos reales relacionados con el comportamiento protegido.
-- [ ] No existen pruebas vacías o que siempre pasen.
-- [ ] No se mezclan demasiados objetivos no relacionados en una misma prueba.
-- [ ] Se han detectado y corregido pruebas frágiles cuando ha sido necesario.
-- [ ] El equipo comprende qué protege cada prueba relevante.
-- [ ] Las pruebas pueden ejecutarse de forma reproducible con Maven.
+- [x] Las pruebas están relacionadas con requisitos, criterios o comportamientos relevantes.
+- [x] Existen casos válidos, inválidos y límite cuando corresponda.
+- [x] Las aserciones comprueban resultados significativos.
+- [x] Las pruebas pueden fallar ante defectos reales relacionados con el comportamiento protegido.
+- [x] No existen pruebas vacías o que siempre pasen.
+- [x] No se mezclan demasiados objetivos no relacionados en una misma prueba.
+- [x] Se han detectado y corregido pruebas frágiles cuando ha sido necesario.
+- [x] El equipo comprende qué protege cada prueba relevante.
+- [x] Las pruebas pueden ejecutarse de forma reproducible con Maven.
 
 ### Pruebas frágiles, débiles o poco significativas detectadas
 
 | Prueba | Problema detectado | Decisión | Estado |
 |---|---|---|---|
-|  |  | Modificar / Dividir / Eliminar / Mantener justificada | Pendiente / Resuelto |
-|  |  |  |  |
+| Esqueleto inicial de `PropertyPublishServiceTest` (CP-02) | Aserciones idénticas a CP-01: no comprobaba fotos ni archivos | Modificar | Resuelto |
+| Esqueleto inicial de CP-03 | La IA forzaba las excepciones en vez de probar el comportamiento real | Modificar | Resuelto |
 
 ---
 
@@ -184,13 +179,14 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 > Durante S6 el equipo debe introducir de forma controlada al menos un defecto para comprobar si una prueba es capaz de detectarlo.
 
-- **Prueba seleccionada:**  
-- **Comportamiento protegido:**  
-- **Defecto introducido:**  
-- **Resultado esperado:**  
-- **¿La prueba falló?:** Sí / No  
-- **Corrección realizada:**  
-- **Resultado después de corregir:**  
+- **Prueba seleccionada:** PropertyPublishServiceTest shouldAcceptPropertyWhenProvidingPhotos (CP-02)
+- **Comportamiento protegido:** Al publicar un inmueble con fotos válidas, las fotos quedan asociadas al inmueble
+- **Defecto introducido:** Eliminar la parte del código que se encarga de añadir las fotos 
+  - > property.getPhotos().add(new Photos("/uploads/" + fileName, property));
+- **Resultado esperado:** Que el test encargado de detectar el fallo (CP-02) falle debido a que no se añadió la foto
+- **¿La prueba falló?:** Sí
+- **Corrección realizada:** Añadir la linea que se encarga de añadir las fotos a la propiedad   
+- **Resultado después de corregir:** Los tests pasan y `BUILD SUCCESS`.
 
 ### Evidencia de ejecución
 
@@ -200,8 +196,18 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 ```
 
 - **Resultado antes del defecto:**  
+  - `Comando ejecutado: ./mvnw test verify`
+  - ![alt text](image.png)
+  - ![alt text](image-1.png)
 - **Resultado con el defecto:**  
+  - `Comando ejecutado: ./mvnw test verify`
+  - ![alt text](image-2.png)
 - **Resultado tras la corrección:**  
+  - `Comando ejecutado: ./mvnw test verify`
+  - ![alt text](image-4.png)
+  - ![alt text](image-3.png)
+ 
+
 
 > La finalidad no es romper el proyecto sin motivo, sino demostrar que la prueba puede detectar el defecto que afirma proteger.
 
@@ -218,16 +224,16 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 ### Estado actual
 
-- [ ] El conjunto de pruebas puede ejecutarse desde Maven.
-- [ ] El build completo finaliza correctamente.
-- [ ] Los fallos existentes están identificados y documentados.
-- [ ] No existen pruebas deshabilitadas o eliminadas únicamente para obtener un build verde.
+- [x] El conjunto de pruebas puede ejecutarse desde Maven.
+- [x] El build completo finaliza correctamente.
+- [x] Los fallos existentes están identificados y documentados.
+- [x] No existen pruebas deshabilitadas o eliminadas únicamente para obtener un build verde.
 
 ### Última ejecución
 
-- **Fecha:**  
-- **Resultado:**  
-- **Incidencias:**  
+- **Fecha:**  01/12/26
+- **Resultado:**  BUILD SUCCESS
+- **Incidencias:**  Ninguna
 
 ---
 
@@ -241,38 +247,43 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 > Registrar aquí la evidencia mínima de que el conjunto de pruebas puede ejecutarse de forma reproducible fuera del IDE.
 
-- **Fecha de verificación:*19 de diciembre de 2026*  
-- **Rama / commit verificado:*48*  
-- **Comandos ejecutados:**
+- **Fecha de verificación:** 01/12/2026
+- **Rama / commit verificado:** test/55-automatic-verification
+- **Comandos ejecutados:** `./mvnw clean test` y `./mvnw clean verify`
 
 ```powershell
-.\mvnw.cmd test
-.\mvnw.cmd verify
+.\mvnw.cmd clean test
+.\mvnw.cmd clean verify
 ```
 
-- **Resultado de `test`:**  
-- **Resultado de `verify`:**  
-- **Número de tests ejecutados:**  
-- **Fallos o errores relevantes:**  
+- **Resultado de `test`:**  ![alt text](image-6.png)
+- **Resultado de `verify`:**  ![alt text](image-8.png)
+- **Número de tests ejecutados:**  7
+- **Fallos o errores relevantes:**  0
 - **Informe Surefire revisado:** `target/surefire-reports/`  
-- **Evidencia / enlace:**  
+- **Evidencia / enlace:** Capturas `image-6.png` (test) e `image-8.png` (verify), con el comando y `BUILD SUCCESS`. Commit verificado: [enlace al commit en GitHub](https://github.com/Aarc0/Software-Solutions/commit/e2cec5639f362469461b8d485343f06b09a69509)
 
 ### 10.2 Cobertura — S7 · JaCoCo
 
-- **Informe generado:** `target/site/jacoco/index.html`  
-- **Cobertura observada de forma global:**  
-- **Clase / paquete / comportamiento revisado:**  
+- **Informe generado:** `target/site/jacoco/index.html`
+- **Cobertura observada de forma global:**
+  - ![alt text](image-10.png)
+
+- **Clase / paquete / comportamiento revisado:**
+  - Se ha revisado el paquete `es.uclm.rental_platform.domain`, especialmente la clase `Property`, que presenta instrucciones sin cubrir.
+  - También se ha revisado la clase `PropertyController`, donde inicialmente no existían pruebas para comprobar el comportamiento de sus métodos principales.
+
 - **Zonas importantes con cobertura insuficiente:**
-  - 
-  - 
+  - Los métodos de `PropertyController` (`formulary`, `publishProperty`, `handleError`) no se ejecutaban en ninguna prueba.
+
 
 - **Ramas o casos relevantes no ejercitados:**
-  - 
-  - 
+  - Las rutas de excepción de `PropertyService` (`IOException`, `RuntimeException` y borrado de archivos), si siguen en rojo en el informe nuevo.
+
 
 - **Justificación de zonas no cubiertas cuando proceda:**
-  - 
-  - 
+  - En la clase `Property` del paquete `domain`, se mantiene parte de la cobertura sin alcanzar porque las instrucciones no cubiertas corresponden principalmente a getters y setters que no aportan un comportamiento de negocio relevante que necesitemos verificar individualmente.
+  - provocar las excepciones de `PropertyService` obligaría a forzarlas artificialmente, lo que no comprueba el comportamiento real; se deja como pendiente.
 
 > No se exige perseguir un porcentaje concreto por sí mismo. La cobertura debe interpretarse en relación con comportamientos, requisitos, casos de prueba y riesgos reales.
 
@@ -280,14 +291,22 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 > La cobertura debe provocar una decisión técnica explícita, aunque la decisión sea no añadir ninguna prueba.
 
-- **Carencia o riesgo detectado:**  
-- **Caso(s) del plan afectados:**  
-- **Decisión:** Añadir prueba / Mejorar prueba / Mantener sin cambios / Justificar no cobertura  
-- **Cambio realizado:**  
-- **Motivo:**  
-- **Resultado tras repetir `test` / `verify`:**  
-- **Relación con AI-02, si procede:**  
-- **Evidencia / enlace:**  
+- **Carencia o riesgo detectado:** No existían pruebas unitarias que comprobaran el comportamiento del controlador al publicar un inmueble y devolver la redirección al usuario.
+- **Caso(s) del plan afectados:** CP-04, CP-05 y CP-06.
+- **Decisión:** Añadir pruebas unitarias.
+- **Cambio realizado:** Se ha creado la clase `PropertyControllerRedirectTest.java`, utilizando JUnit y Mockito. Se han añadido pruebas para comprobar que:
+  - El método `publishProperty()` devuelve `redirect:/` y ejecuta el servicio de publicación.
+  - El método `formulary()` devuelve la vista `Formulary`.
+  - El método `handleError()` devuelve la vista `error`.
+- **Motivo:** Estos comportamientos forman parte de la responsabilidad del controlador y conviene comprobar que se mantienen correctamente ante futuros cambios.
+- **Resultado tras repetir `test` / `verify`:** 
+  - ![alt text](image-12.png)
+  - ![alt text](image-13.png)
+- **Relación con AI-02, si procede:** Secciones 4 y 6 de AI-02: la propuesta de la IA de cubrir las zonas de excepciones forzando errores se rechazó y se sustituyó por pruebas del controlador.
+- **Evidencia / enlace:**
+  - ![alt text](image-9.png)
+  - ![alt text](image-11.png)
+
 
 ### 10.4 Sonar — S8 · Contexto para nuevas necesidades de prueba
 
@@ -307,8 +326,7 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 | Pendiente / mejora | Motivo | Prioridad | Responsable | Estado |
 |---|---|---|---|---|
-|  |  |  |  | Pendiente |
-|  |  |  |  | Pendiente |
+| Probar flujo HTTP completo | Es necesario comprobar que se puede navegar correctamente por la interfaz | Media | [responsable] | Pendiente |
 
 El plan debe actualizarse cuando:
 
@@ -328,8 +346,13 @@ El plan debe actualizarse cuando:
 
 > Completar en 3–5 líneas y mantenerlo actualizado.
 
-- **Principales comportamientos protegidos:**  
-- **Pruebas automatizadas relevantes:**  
-- **Carencias actuales:**  
-- **Próxima prioridad de pruebas:**  
-- **Estado general:** Pendiente / En progreso / Suficiente para la iteración
+- **Principales comportamientos protegidos:** 
+  - Publicación de inmuebles, persistencia sin fotografías, asociación de fotografías, validación de formatos y comportamiento del controlador.
+- **Pruebas automatizadas relevantes:** 
+  - `PropertyPublishServiceTest` y `PropertyControllerRedirectTest`, implementadas con JUnit y Mockito.
+- **Carencias actuales:** 
+  - No se ha comprobado el flujo HTTP completo mediante pruebas de integración o de controlador.
+- **Próxima prioridad de pruebas:** 
+  - Verificar los escenarios de error y ampliar la cobertura de los comportamientos relevantes.
+- **Estado general:** 
+  - En progreso.

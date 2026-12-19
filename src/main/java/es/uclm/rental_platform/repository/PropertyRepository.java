@@ -5,12 +5,12 @@ import java.util.Optional;
 import java.time.LocalDate;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.stereotype.Repository;
 
 import es.uclm.rental_platform.domain.Property;
 
-
+@Repository 
 public interface PropertyRepository extends JpaRepository<Property,Long>
 {
     @Query("""
@@ -55,6 +55,7 @@ public interface PropertyRepository extends JpaRepository<Property,Long>
     Optional<Property> findById(Long id); //Busca entidad por su ID
 
     @Override
+    @EntityGraph(attributePaths = "photos")
     List<Property> findAll();             //Lista con todas las entidades
 
     @Override
