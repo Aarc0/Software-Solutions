@@ -75,11 +75,20 @@
 | CP-05 | Mostrar formulario | Acceso al formulario | Válido | Acceso al método `formulary()` | El controlador devuelve la vista `Formulary` | Media |
 | CP-06 | Gestión de errores | Tratamiento de excepciones | Inválido | Se proporciona una excepción al método `handleError()` | El controlador devuelve la vista `error` | Media |
 | CP-07 | Confirmar reserva | Persistencia tras pago simulado | Válido | Inquilino, inmueble existente y fechas válidas | Se guarda una reserva activa y pagada con el precio de las noches | Alta |
-| CP-08 | Validar fechas de reserva | Fechas coherentes | Inválido | La salida es igual o anterior a la entrada | Se rechaza la solicitud y no se guarda ninguna reserva | Alta |
+| CP-08 | Validar fechas de reserva | Fechas coherentes | Inválido/Límite | La salida es igual o anterior a la entrada, o entrada en el pasado. Límite: Entrada hoy | Se rechaza la solicitud y no se guarda ninguna reserva | Alta |
 | CP-09 | Restringir reserva a inquilinos | Perfil habilitado | Inválido | Usuario autenticado sin perfil de inquilino | Se rechaza la reserva y no se persiste | Alta |
-| CP-10 | Paso de pago | Mostrar pago o recuperar el formulario | Válido / Inválido | Fechas válidas o salida no posterior a entrada | Se muestra el pago con total o el formulario con error legible | Alta |
+| CP-10 | Paso de pago | Mostrar pago o recuperar el formulario | Válido / Inválido | Fechas válidas, salida no posterior a entrada o fechas ocupadas| Se muestra el pago con total o el formulario con error legible | Alta |
 | CP-11 | Evitar reservas solapadas | Disponibilidad del inmueble | Inválido | Existe una reserva activa que coincide con las fechas solicitadas | Se rechaza el pago y no se crea otra reserva | Alta |
-| CP-12 | Autenticar usuarios de prueba | Credenciales y roles inicializados | Válido | Usuario `renter`/clave `renter` y usuario `owner`/clave `owner` | Ambos usuarios se autentican y reciben sus roles correctos | Alta |
+| CP-12 | Usuarios de demostración (`renter` y `owner`) | — | — | — | Descartado: son temporales, solo para desarrollo, y se retirarán. Su contraseña cifrada queda cubierta por CP-18 | — | — |
+| CP-13 | Reservar con datos inexistentes o incompletos | Error controlado | Inválido | Inmueble que no existe o política de cancelación vacía | Se rechaza la reserva y no se guarda | Media |
+| CP-14 | Confirmar pago y redirigir | Resultado visible para el usuario | Válido | Reserva válida confirmada desde el controlador | Se guarda la reserva, se devuelve `redirect:/perfil` y se prepara el aviso de confirmación | Alta |
+| CP-15 | Confirmar con fechas ya ocupadas | Error controlado sin página 500 | Inválido | Otra persona reserva esas fechas entre el paso de pago y la confirmación | Vuelve al formulario con el mensaje de error y no se guarda la reserva | Alta |
+| CP-16 | Inmueble inexistente en la web | Error controlado | Inválido | `/reservar/{id}`, `/reservar/pago` o `/reservar/confirmar` con un id que no existe | Respuesta 404 y no se guarda nada | Media |
+| CP-17 | Iniciar sesión según el perfil | Roles correctos | Válido / Inválido | Usuario con perfil de inquilino, de propietario, con ambos, sin perfil o que no existe | Inquilino recibe `ROLE_RENTER`, propietario `ROLE_OWNER` y quien tiene ambos perfiles recibe los dos; sin perfil o inexistente no puede iniciar sesión | Alta |
+| CP-18 | Cifrado de contraseñas existentes | Contraseñas nunca en texto plano | Válido | Usuario con contraseña en texto plano y usuario con contraseña ya cifrada, al arrancar la aplicación | La de texto plano se cifra y sigue coincidiendo con la contraseña original; la ya cifrada no se vuelve a cifrar | Media |
+| CP-19 | Arranque de la aplicación | Configuración válida | Válido | Cargar el contexto de Spring (necesita el archivo `.env`) | El contexto arranca sin errores | Media |
+| CP-20 | Validar formato de la tarjeta (pago simulado) | Datos de pago con formato correcto | Válido / Inválido / Límite | Titular vacío, número con menos de 13 o más de 19 dígitos o con letras, CVV de 2 dígitos, caducidad con formato incorrecto o pasada. Límites: CVV de 4 dígitos, tarjeta que caduca este mes, número con espacios | Los datos incorrectos devuelven la vista `payment` con un mensaje y no se guarda nada; los correctos continúan con la reserva | Alta |
+| CP-21 | Registro de usuarios | Alta segura | Válido / Inválido | Email nuevo y email ya registrado | El nuevo se guarda con la contraseña cifrada y perfil de inquilino; el repetido se rechaza sin guardar | Media |
 
 ### Convención
 
@@ -98,15 +107,19 @@
 
 | Dato / condición | Partición válida | Partición inválida | Casos asociados |
 |---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
+| Fechas de la reserva | Entrada desde hoy y salida posterior | Salida igual o anterior a la entrada; entrada en el pasado; fechas vacías | CP-08, CP-10 |
+| Disponibilidad del inmueble | Sin reservas activas que coincidan | Reserva activa que coincide con las fechas | CP-11, CP-15 |
+| Perfil del usuario que reserva | Perfil de inquilino | Perfil de propietario o usuario sin perfil | CP-09, CP-17 |
+| Datos de la solicitud | Inmueble existente y política indicada | Inmueble inexistente; política vacía | CP-13, CP-16 |
+| Tarjeta de pago | Titular con texto; 13-19 dígitos con o sin espacios; CVV de 3 o 4 dígitos; caducidad `AAAA-MM` no pasada | Titular vacío; menos de 13 dígitos o letras; CVV de 2 dígitos; caducidad con otro formato o pasada | CP-20 |
 
 ### Valores límite
 
 | Dato / condición | Valores límite relevantes | Comportamiento esperado | Casos asociados |
 |---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
+| Fecha de entrada | Ayer / hoy | Ayer se rechaza; hoy se acepta | CP-08 |
+| Noches de la estancia | 0 noches (salida = entrada), 1 noche, varias | 0 se rechaza; con 1 noche el total es el precio de una noche; con varias, noches x precio | CP-08, CP-10 |
+| Reservas contiguas | Salida de una el mismo día que la entrada de otra | No cuenta como solape | CP-11 |
 
 ---
 
@@ -122,12 +135,20 @@
 | CP-04 | PropertyControllerRedirectTest.java | Unitaria | El método de publicación devuelve `redirect:/` e invoca al servicio | Implementada |
 | CP-05 | PropertyControllerRedirectTest.java | Unitaria | El método `formulary()` devuelve la vista `Formulary` | Implementada |
 | CP-06 | PropertyControllerRedirectTest.java | Unitaria | El método `handleError()` devuelve la vista `error` | Implementada |
-| CP-07 | BookingServiceTest.java | Unitaria | Se calcula el total y se persiste una reserva activa y pagada | Implementada |
-| CP-08 | BookingServiceTest.java | Unitaria | Se rechaza una estancia de cero noches sin persistir | Implementada |
-| CP-09 | BookingServiceTest.java | Unitaria | Se rechaza un usuario que no tiene perfil de inquilino | Implementada |
-| CP-10 | BookingControllerTest.java | Unitaria | Se muestra el paso de pago o se conserva el formulario con un error de fechas | Implementada |
-| CP-11 | BookingServiceTest.java | Unitaria | Se rechaza una estancia que coincide con otra reserva activa | Implementada |
-| CP-12 | RentalPlatformApplicationTests.java | Integración | Los dos usuarios demo se autentican con las credenciales indicadas y sus roles esperados | Implementada |
+| CP-07 | BookingServiceTest · `confirmarReservaValidaGuardaReservaPagadaYActivaConElPrecioDeLasNoches` | Unitaria | Se guarda una reserva activa y pagada con inmueble, inquilino, fechas y precio correctos | Implementada |
+| CP-08 | BookingServiceTest · `confirmarReservaConSalidaIgualALaEntrada…`, `…SalidaAnteriorALaEntrada…`, `…EntradaEnElPasado…`, `confirmarReservaConEntradaHoyEsValido`, `calcularTotalSinFechasSeRechaza` | Unitaria | Fechas incoherentes se rechazan sin guardar; la entrada de hoy es válida | Implementanda |
+| CP-09 | BookingServiceTest · `usuarioSinPerfilDeInquilinoNoPuedeReservarYNoSeGuarda` | Unitaria | Un propietario no puede reservar | Implementada |
+| CP-10 | BookingControllerTest · `pasoDePago…` (4 pruebas) y BookingServiceTest · `calcularTotalMultiplicaPrecioPorNoches` | Unitaria | Vista `payment` con total correcto o vista `reservation` con el mensaje real de error | Implementada |
+| CP-11 | BookingServiceTest · `reservaQueSolapaConOtraActiva…` | Unitaria | Se rechaza una estancia que coincide con otra reserva activa | Implementada |
+| CP-12 | — | — | Descartado (ver sección 4) | Descartado || CP-13 | BookingServiceTest · `confirmarReservaDeUnInmuebleQueNoExiste…`, `confirmarReservaSinPoliticaDeCancelacion…` | Unitaria | Datos inexistentes o incompletos se rechazan sin guardar | Implementada |
+| CP-14 | BookingControllerTest · `confirmarReservaValidaGuardaYRedirigeAlPerfilConAviso` | Unitaria | Devuelve `redirect:/perfil`, guarda la reserva y prepara el aviso | Implementada |
+| CP-15 | BookingControllerTest · `confirmarReservaCuandoLasFechasYaSeOcuparon…` | Unitaria | Vuelve al formulario con el mensaje y sin guardar (antes terminaba en error 500) | Implementada |
+| CP-16 | BookingControllerTest · `formularioDeUnInmuebleQueNoExiste…`, `pasoDePagoDeUnInmueble…`, `confirmarReservaDeUnInmueble…` | Unitaria | Respuesta 404 y nada guardado | Implementada |
+| CP-17 | CustomUserDetailsServiceTest (6 pruebas) | Unitaria | Roles correctos según los perfiles (uno, otro o ambos); sin perfil o inexistente no inician sesión | Implementada |
+| CP-18 | DataInitializerTest · `unaContrasenaEnTextoPlano…`, `unaContrasenaYaCifrada…` | Unitaria | Se cifra lo que está en texto plano y no se vuelve a cifrar lo cifrado | Implementada |
+| CP-19 | RentalPlatformApplicationTests · `contextLoads` | Integración (humo) | La aplicación arranca con la configuración del `.env` | Implementada |
+| CP-20 | BookingControllerTest · `tarjeta…Rechaza` (6), `cvv…`, `caducidad…`, `tarjetaQueCaducaEsteMesSeAcepta`, `tarjetaConEspaciosYSinEspacios…` | Unitaria | Formato de tarjeta: lo incorrecto vuelve a `payment` con mensaje y no guarda | Implementada |
+| CP-21 | UserServiceTest (2 pruebas) | Unitaria | Contraseña cifrada y perfil de inquilino al registrarse; email repetido rechazado | Implementada |
 
 ### Criterios de diseño
 
@@ -166,6 +187,11 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 |---|---|---|---|
 | Esqueleto inicial de `PropertyPublishServiceTest` (CP-02) | Aserciones idénticas a CP-01: no comprobaba fotos ni archivos | Modificar | Resuelto |
 | Esqueleto inicial de CP-03 | La IA forzaba las excepciones en vez de probar el comportamiento real | Modificar | Resuelto |
+| `BookingServiceTest` (CP-08, CP-11): `verify(never()).save` tras `calculateTotal` | `calculateTotal` nunca guarda, así que la comprobación no podía fallar | Modificar: ahora se llama a `confirmPaidBooking`, que sí guarda | Resuelto |
+| `BookingControllerTest` (CP-10): total con el servicio simulado | El test fijaba un total en el simulado y comprobaba el mismo valor: no probaba nada del código | Modificar: se usa el `BookingService` real con repositorios simulados (2 noches x 80 € = 160 €) | Resuelto |
+| `RentalPlatformApplicationTests` (CP-12): `isAuthenticated()` | Siempre es `true` si `authenticate` no lanza excepción, y dependía de usuarios creados al arrancar | Sustituir por `CustomUserDetailsServiceTest` (CP-17) | Resuelto |
+| `RentalPlatformApplicationTests` (CP-12): roles de demo | Comprobaba datos que el propio código de arranque inserta | Eliminar: los usuarios de demo son temporales y no se prueban | Resuelto |
+| Redirección tras pagar (CP-14) | No había prueba de `redirect:/perfil` ni del camino de error al confirmar | Añadir | Resuelto |
 
 ---
 
@@ -321,6 +347,10 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 | Pendiente / mejora | Motivo | Prioridad | Responsable | Estado |
 |---|---|---|---|---|
 | Probar flujo HTTP completo | Es necesario comprobar que se puede navegar correctamente por la interfaz | Media | [responsable] | Pendiente |
+| Probar con MockMvc que `/reservar/**` solo es accesible para inquilinos | La regla está en `SecurityConfig` y ningún test la comprueba | Media | [responsable] | Pendiente |
+| Probar reservas contiguas (salida un día = entrada de otra) | Es un límite de la consulta del repositorio, que aquí está simulada | Baja | [responsable] | Pendiente |
+| Repetir `./mvnw clean verify` y actualizar la sección 9 y sección 10.1 | Los datos de ejecución (7 tests, 01/12/26) son anteriores a estas pruebas | Alta | [responsable] | Pendiente |
+| Hacer reproducible `contextLoads` sin `.env` | Falla en una máquina limpia; un `.env.example` sin secretos lo resolvería | Media | [responsable] | Pendiente |
 
 El plan debe actualizarse cuando:
 
@@ -338,14 +368,15 @@ El plan debe actualizarse cuando:
 
 ## 12. Resumen del estado de pruebas
 
-> Completar en 3–5 líneas y mantenerlo actualizado.
-
 - **Principales comportamientos protegidos:** 
   - Publicación de inmuebles, persistencia sin fotografías, asociación de fotografías, validación de formatos y comportamiento del controlador.
+  - Reservas con pago simulado: fechas, solapes, perfil de inquilino, total, redirección y errores controlados; roles al iniciar sesión y usuarios de demostración.
 - **Pruebas automatizadas relevantes:** 
   - `PropertyPublishServiceTest` y `PropertyControllerRedirectTest`, implementadas con JUnit y Mockito.
+  - `BookingServiceTest`, `BookingControllerTest`, `CustomUserDetailsServiceTest` y `DataInitializerTest`, sin Spring; solo `RentalPlatformApplicationTests` arranca el contexto.
 - **Carencias actuales:** 
-  - No se ha comprobado el flujo HTTP completo mediante pruebas de integración o de controlador.
+  - No se ha comprobado el flujo HTTP completo ni la protección de `/reservar/**` con `SecurityConfig`.
+  - Los datos de ejecución de la sección 9 y la 10.1 son anteriores a las pruebas de reservas y login.
 - **Próxima prioridad de pruebas:** 
   - Verificar los escenarios de error y ampliar la cobertura de los comportamientos relevantes.
 - **Estado general:** 
