@@ -23,13 +23,11 @@ import org.springframework.ui.ExtendedModelMap;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import es.uclm.rental_platform.domain.Property;
-import es.uclm.rental_platform.service.PropertyService;
 import es.uclm.rental_platform.service.UserService;
 
 class HomeControllerWishlistTest {
 
     private UserService userService;
-    private PropertyService propertyService;
     private AuthenticationManager authenticationManager;
     private SecurityContextRepository securityContextRepository;
     private HomeController controller;
@@ -37,11 +35,9 @@ class HomeControllerWishlistTest {
     @BeforeEach
     void setUp() {
         userService = mock(UserService.class);
-        propertyService = mock(PropertyService.class);
         authenticationManager = mock(AuthenticationManager.class);
         securityContextRepository = mock(SecurityContextRepository.class);
-        controller = new HomeController(
-                propertyService, userService, authenticationManager, securityContextRepository);
+        controller = new HomeController(userService, authenticationManager, securityContextRepository);
     }
 
     @Test

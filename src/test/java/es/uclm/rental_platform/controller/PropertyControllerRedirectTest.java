@@ -8,23 +8,20 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 import es.uclm.rental_platform.service.PropertyService;
-import es.uclm.rental_platform.service.UserService;
 import es.uclm.rental_platform.domain.Property;
 
 class PropertyControllerRedirectTest {
 
     private PropertyService propertyService;
-    private UserService userService;
     private PropertyController controller;
 
     @BeforeEach
     void setUp() {
         // Creamos un servicio simulado
         propertyService = mock(PropertyService.class);
-        userService = mock(UserService.class);
 
         // Creamos el controlador real
-        controller = new PropertyController(propertyService, userService);
+        controller = new PropertyController(propertyService);
     }
 
     // CP-05: Comprobar que se muestra el formulario
