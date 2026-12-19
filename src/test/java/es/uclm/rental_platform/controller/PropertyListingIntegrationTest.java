@@ -126,6 +126,31 @@ class PropertyListingIntegrationTest {
             .andExpect(content().string(not(containsString("Madrid, Calle Dos"))));
     }
 
+    @Test
+    void filtroCombinadoSoloIncluyeAlojamientosQueCumplenTodosLosCriterios() throws Exception {
+        // Arrange: las dos propiedades existentes ya diferencian ciudad, precio,
+        // habitaciones y comodidades.
+        mockMvc.perform(get("/List")
+                .param("city", "Toledo")
+                .param("maxPrice", "80")
+                .param("minRooms", "2")
+                .param("pool", "true"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Toledo, Calle Uno")))
+            .andExpect(content().string(not(containsString("Madrid, Calle Dos"))));
+    }
+
+    @Test
+    void filtroAceptaValoresIgualesALosLimitesIndicados() throws Exception {
+        mockMvc.perform(get("/List")
+                .param("maxPrice", "80")
+                .param("minRooms", "2")
+                .param("minSurface", "70"))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Toledo, Calle Uno")))
+            .andExpect(content().string(not(containsString("Madrid, Calle Dos"))));
+    }
+
     static Stream<Arguments> singlePropertyFilters() {
         return Stream.of(
             Arguments.of("city"),
@@ -170,6 +195,51 @@ class PropertyListingIntegrationTest {
             .andExpect(content().string(containsString("Toledo, Calle Uno")))
             .andExpect(content().string(not(containsString("Cuenca, Calle Tres"))))
             .andExpect(content().string(not(containsString("Madrid, Calle Dos"))));
+    }
+
+    @Test
+    void reservaAdyacenteAlIntervaloSolicitadoNoImpideLaBusqueda() throws Exception {
+        // Arrange: la reserva termina exactamente el día de entrada.
+        Property adjacentProperty = propertyRepository.saveAndFlush(property(
+            "Cuenca", "Calle Cuatro", 95.0, 2, 65,
+            true, true, true, true, true, true, true, true, true));
+        entityManager.persist(availability(adjacentProperty, CHECK_IN.minusDays(5), CHECK_OUT.plusDays(5)));
+
+        User renterUser = new User("adjacent@test.local", "password", "Adjacent renter");
+        renterUser.becomeRenter();
+        User savedRenterUser = userRepository.saveAndFlush(renterUser);
+        Booking booking = new Booking(
+            adjacentProperty,
+            savedRenterUser.getRenter(),
+            CHECK_IN.minusDays(3),
+            CHECK_IN);
+        booking.setCancelPolicy(CancelPolicy.REFUNDABLE);
+        booking.setActive(true);
+        entityManager.persist(booking);
+        entityManager.flush();
+
+        // Act y Assert: el límite adyacente no solapa el intervalo solicitado.
+        mockMvc.perform(get("/List")
+                .param("checkIn", CHECK_IN.toString())
+                .param("checkOut", CHECK_OUT.toString()))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Toledo, Calle Uno")))
+            .andExpect(content().string(containsString("Cuenca, Calle Cuatro")));
+    }
+
+    @Test
+    void detalleSinFotoNiDescripcionMuestraMensajesAlternativos() throws Exception {
+        // Arrange
+        matchingProperty.setDescription(null);
+        matchingProperty = propertyRepository.saveAndFlush(matchingProperty);
+
+        mockMvc.perform(get("/property/{id}", matchingProperty.getId()))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Este alojamiento no tiene fotos")))
+            .andExpect(content().string(containsString("El propietario todavía no ha añadido una descripción.")))
+            .andExpect(content().string(containsString("href=\"/List\"")))
+            .andExpect(content().string(containsString("href=\"/\"")))
+            .andExpect(content().string(containsString("Reservar")));
     }
 
     @Test

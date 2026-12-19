@@ -1,7 +1,8 @@
 package es.uclm.rental_platform.service;
 
+import java.time.LocalDate;
+import java.time.LocalDate;
 import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
@@ -11,7 +12,10 @@ import org.mockito.Mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 
+import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
@@ -62,8 +66,110 @@ class PropertyServiceTest {
         assertTrue(resultado.isEmpty());
         verify(propertyRepository).findAll();
     }
+    @Test
+void searchEliminaEspaciosDeLaCiudad() {
+    // Arrange
+    PropertySearchCriteria criteria = new PropertySearchCriteria();
+    criteria.setCity("  Toledo  ");
 
+    when(propertyRepository.search(
+        eq("Toledo"),
+        isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull()
+    )).thenReturn(List.of());
 
+    // Act
+    List<Property> resultado = propertyService.search(criteria);
 
+    // Assert
+    assertTrue(resultado.isEmpty());
+
+    verify(propertyRepository).search(
+        eq("Toledo"),
+        isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull()
+    );
+}
+@Test
+void searchInterpretaCiudadEnBlancoComoSinFiltro() {
+    // Arrange
+    PropertySearchCriteria criteria = new PropertySearchCriteria();
+    criteria.setCity("   ");
+
+    // Act
+    propertyService.search(criteria);
+
+    // Assert
+    verify(propertyRepository).search(
+        isNull(),
+        isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull()
+    );
+}
+@Test
+void searchPropagaLasDosFechasCuandoAmbasExisten() {
+    // Arrange
+    LocalDate checkIn = LocalDate.of(2027, 6, 10);
+    LocalDate checkOut = LocalDate.of(2027, 6, 15);
+    PropertySearchCriteria criteria = new PropertySearchCriteria();
+    criteria.setCheckIn(checkIn);
+    criteria.setCheckOut(checkOut);
+
+    // Act
+    propertyService.search(criteria);
+
+    // Assert
+    verify(propertyRepository).search(
+        isNull(),
+        isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(), isNull(),
+        eq(checkIn), eq(checkOut)
+    );
+}
+
+@Test
+void searchIgnoraFechasCuandoSoloExisteUna() {
+    // Arrange
+    PropertySearchCriteria criteria = new PropertySearchCriteria();
+    criteria.setCheckIn(LocalDate.of(2027, 6, 10));
+
+    // Act
+    propertyService.search(criteria);
+
+    // Assert
+    verify(propertyRepository).search(
+        isNull(),
+        isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull()
+    );
+}
+
+@Test
+void searchIgnoraFechasCuandoSoloExisteLaSalida() {
+    // Arrange
+    PropertySearchCriteria criteria = new PropertySearchCriteria();
+    criteria.setCheckOut(LocalDate.of(2027, 6, 15));
+
+    // Act
+    propertyService.search(criteria);
+
+    // Assert
+    verify(propertyRepository).search(
+        isNull(),
+        isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull()
+    );
+}
 
 }

@@ -58,7 +58,7 @@
 | ID | Funcionalidad / comportamiento | Issue o requisito relacionado | Motivo de prioridad | Estado de pruebas |
 |---|---|---|---|---|
 | FP-01 | Publicar inmueble | #11 | Flujo para controlar la persistencia y errores controlados | Pendiente |
-| FP-02 | Listar inmuebles | #48 | Consultar datos persistidos, acceder al detalle, filtrar resultados y tratar búsquedas sin resultados | Cubierto por pruebas de integración |
+| FP-02 | Listar inmuebles | #48 | Consultar datos persistidos, acceder al detalle, filtrar resultados y tratar búsquedas sin resultados | Cubierto parcialmente por pruebas de integración y unitarias |
 | FP-03 |  |  |  | Pendiente / Parcial / Cubierto |
 
 ---
@@ -80,6 +80,14 @@
 | CP-08 | Navegar desde el listado al detalle | Abrir el detalle y mostrar opción de reserva | Válido | Se solicita `/List` con inmuebles persistidos y después `/property/{id}` | Cada tarjeta enlaza al ID correcto; el detalle muestra información del inmueble y el botón «Reservar» | Alta |
 | CP-09 | Filtrar listado de inmuebles | Reducir resultados según los filtros | Válido | Búsqueda con cada criterio del formulario y con fechas disponibles/reservadas | Solo se muestran inmuebles que cumplen los criterios | Alta |
 | CP-10 | Filtrar listado de inmuebles | Informar cuando no hay coincidencias | Válido sin resultados | Se solicita `/List` con un filtro que no coincide con ningún inmueble | La vista muestra el mensaje de que no hay alojamientos que coincidan | Alta |
+| CP-11 | Filtrar listado de inmuebles | Combinación simultánea de varios filtros | Válido | Se solicita `/List` con ciudad, precio, habitaciones y/o comodidades que deben cumplirse a la vez | Solo se muestran inmuebles que cumplen todos los filtros indicados | Alta |
+| CP-12 | Filtrar listado de inmuebles | Valores límite de precio, habitaciones y superficie | Límite | El valor del inmueble coincide exactamente con el máximo o mínimo solicitado | El inmueble se incluye porque cumple el límite | Alta |
+| CP-13 | Filtrar listado de inmuebles por fechas | Fecha de salida igual o anterior a la entrada | Inválido | Las fechas contienen el mismo día o la salida anterior a la entrada | Las fechas no realizan una búsqueda inválida y se trata el criterio de forma controlada | Alta |
+| CP-14 | Filtrar listado de inmuebles por fechas | Tratamiento de una sola fecha | Inválido | Solo se indica una fecha de entrada o una fecha de salida | No se aplica el filtro temporal incompleto | Alta |
+| CP-15 | Filtrar listado de inmuebles por fechas | Reserva adyacente al intervalo solicitado | Límite | Una reserva termina el día de entrada o comienza el día de salida | El límite adyacente no se considera solapamiento activo | Alta |
+| CP-16 | Filtrar listado de inmuebles | Normalización de la ciudad | Válido | Se solicita una ciudad con mayúsculas o espacios iniciales/finales | La búsqueda compara la ciudad normalizada y una ciudad formada solo por espacios se interpreta sin filtro | Media |
+| CP-17 | Mostrar detalle de inmueble | Información opcional del inmueble | Válido | Se solicita el detalle de un inmueble sin foto o sin descripción | La vista se renderiza sin error y muestra el contenido disponible | Media |
+| CP-18 | Navegar desde el detalle | Volver al listado o al home | Válido | Se abre el detalle desde `/List` y se utilizan los enlaces de navegación | Desde el detalle se puede volver a `/List` o a `/` | Media |
 
 ### Convención
 
@@ -123,6 +131,14 @@
 | CP-08 | `PropertyListingIntegrationTest.cadaTarjetaEnlazaConElDetalleDelAlojamientoCorrespondiente`; `detalleMuestraInformacionDelAlojamientoYBotonReservar` | Integración / web | Los enlaces de tarjetas usan el ID del inmueble y la vista de detalle muestra información y el botón «Reservar» | Implementada |
 | CP-09 | `PropertyListingIntegrationTest.filtroReduceElListado`; `filtroDeFechasSoloIncluyeAlojamientosDisponiblesYNoReservados` | Integración / web | Cada filtro del formulario reduce resultados; las fechas consideran disponibilidad y reservas activas | Implementada (13 casos de filtros individuales y 1 de fechas) |
 | CP-10 | `PropertyListingIntegrationTest.listadoMuestraMensajeCuandoLosFiltrosNoEncuentranAlojamientos` | Integración / web | La plantilla muestra el mensaje de lista vacía cuando no hay coincidencias | Implementada |
+| CP-11 | `PropertyListingIntegrationTest.filtroCombinadoSoloIncluyeAlojamientosQueCumplenTodosLosCriterios` | Integración / web | La búsqueda combina ciudad, precio máximo, habitaciones mínimas y piscina, excluyendo al inmueble que no cumple todos los criterios | Implementada |
+| CP-12 | `PropertyListingIntegrationTest.filtroAceptaValoresIgualesALosLimitesIndicados` | Integración / web | Precio, habitaciones y superficie iguales a los límites solicitados siguen cumpliendo el filtro | Implementada |
+| CP-13 | Sin prueba JUnit asociada | Unidad / integración | Proteger la entrada igual o anterior a la salida; comprobar si se ignora o rechaza según el criterio acordado | Por implementar |
+| CP-14 | `PropertyServiceTest.searchIgnoraFechasCuandoSoloExisteUna`; `PropertyServiceTest.searchIgnoraFechasCuandoSoloExisteLaSalida` | Unitaria / servicio | Cuando solo existe entrada o solo existe salida, ambas fechas se envían como `null` al repositorio | Implementada |
+| CP-15 | `PropertyListingIntegrationTest.reservaAdyacenteAlIntervaloSolicitadoNoImpideLaBusqueda` | Integración / persistencia | Una reserva que termina exactamente al comenzar el intervalo no se considera solapada | Implementada |
+| CP-16 | `PropertyServiceTest.searchEliminaEspaciosDeLaCiudad`; `PropertyServiceTest.searchInterpretaCiudadEnBlancoComoSinFiltro` | Unitaria / servicio | La ciudad se recorta y una ciudad formada solo por espacios se interpreta como ausencia de filtro | Implementada |
+| CP-17 | `PropertyListingIntegrationTest.detalleSinFotoNiDescripcionMuestraMensajesAlternativos` | Integración / web | El detalle sin foto ni descripción muestra mensajes alternativos y mantiene el botón de reserva | Implementada |
+| CP-18 | `PropertyListingIntegrationTest.detalleSinFotoNiDescripcionMuestraMensajesAlternativos` | Integración / web | El detalle contiene enlaces visibles hacia `/List` y hacia `/` | Implementada |
 
 ### Criterios de diseño
 
@@ -225,8 +241,8 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 > Registrar aquí la evidencia mínima de que el conjunto de pruebas puede ejecutarse de forma reproducible fuera del IDE.
 
-- **Fecha de verificación:**  
-- **Rama / commit verificado:**  
+- **Fecha de verificación:*19 de diciembre de 2026*  
+- **Rama / commit verificado:*48*  
 - **Comandos ejecutados:**
 
 ```powershell
