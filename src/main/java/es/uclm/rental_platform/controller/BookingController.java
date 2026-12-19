@@ -22,6 +22,11 @@ import es.uclm.rental_platform.service.BookingService;
 @Controller
 public class BookingController {
 
+    private static final String PROPERTY_ATTRIBUTE = "property";
+    private static final String CANCEL_POLICIES_ATTRIBUTE = "cancelPolicies";
+    private static final String ERROR_MESSAGE_ATTRIBUTE = "errorMessage";
+    private static final String RESERVATION_VIEW = "reservation";
+
     private final BookingService bookingService;
 
     public BookingController(BookingService bookingService) {
@@ -31,12 +36,12 @@ public class BookingController {
     @GetMapping("/reservar/{propertyId}")
     public String reservationForm(@PathVariable Long propertyId, Model model) {
         try {
-            model.addAttribute("property", bookingService.findProperty(propertyId));
+            model.addAttribute(PROPERTY_ATTRIBUTE, bookingService.findProperty(propertyId));
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
-        model.addAttribute("cancelPolicies", CancelPolicy.values());
-        return "reservation";
+        model.addAttribute(CANCEL_POLICIES_ATTRIBUTE, CancelPolicy.values());
+        return RESERVATION_VIEW;
     }
 
     @PostMapping("/reservar/pago")
@@ -45,7 +50,7 @@ public class BookingController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
             @RequestParam CancelPolicy cancelPolicy, Model model) {
         try {
-            model.addAttribute("property", bookingService.findProperty(propertyId));
+            model.addAttribute(PROPERTY_ATTRIBUTE, bookingService.findProperty(propertyId));
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
@@ -55,9 +60,9 @@ public class BookingController {
         try {
             model.addAttribute("total", bookingService.calculateTotal(propertyId, startDate, endDate));
         } catch (IllegalArgumentException exception) {
-            model.addAttribute("cancelPolicies", CancelPolicy.values());
-            model.addAttribute("errorMessage", exception.getMessage());
-            return "reservation";
+            model.addAttribute(CANCEL_POLICIES_ATTRIBUTE, CancelPolicy.values());
+            model.addAttribute(ERROR_MESSAGE_ATTRIBUTE, exception.getMessage());
+            return RESERVATION_VIEW;
         }
         return "payment";
     }
@@ -78,7 +83,7 @@ public class BookingController {
         String paymentError = validatePayment(cardholder, cardNumber, expiry, cvv);
         if (paymentError != null) {
             try {
-                model.addAttribute("property", bookingService.findProperty(propertyId));
+                model.addAttribute(PROPERTY_ATTRIBUTE, bookingService.findProperty(propertyId));
             } catch (IllegalArgumentException e) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND);
             }
@@ -88,9 +93,9 @@ public class BookingController {
             try {
                 model.addAttribute("total", bookingService.calculateTotal(propertyId, startDate, endDate));
             } catch (IllegalArgumentException ex) {
-                model.addAttribute("cancelPolicies", CancelPolicy.values());
-                model.addAttribute("errorMessage", ex.getMessage());
-                return "reservation";
+                model.addAttribute(CANCEL_POLICIES_ATTRIBUTE, CancelPolicy.values());
+                model.addAttribute(ERROR_MESSAGE_ATTRIBUTE, ex.getMessage());
+                return RESERVATION_VIEW;
             }
             model.addAttribute("paymentError", paymentError);
             return "payment";
@@ -99,13 +104,13 @@ public class BookingController {
             bookingService.confirmPaidBooking(principal.getName(), propertyId, startDate, endDate, cancelPolicy);
         } catch (IllegalArgumentException exception) {
             try {
-                model.addAttribute("property", bookingService.findProperty(propertyId));
+                model.addAttribute(PROPERTY_ATTRIBUTE, bookingService.findProperty(propertyId));
             } catch (IllegalArgumentException e) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND);
             }
-            model.addAttribute("cancelPolicies", CancelPolicy.values());
-            model.addAttribute("errorMessage", exception.getMessage());
-            return "reservation";
+            model.addAttribute(CANCEL_POLICIES_ATTRIBUTE, CancelPolicy.values());
+            model.addAttribute(ERROR_MESSAGE_ATTRIBUTE, exception.getMessage());
+            return RESERVATION_VIEW;
         }
         redirectAttributes.addFlashAttribute("bookingConfirmed", "Reserva confirmada y pagada.");
         return "redirect:/perfil";

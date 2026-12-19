@@ -87,6 +87,9 @@
 
 ### Comprensión de Quality Profile y Quality Gate
 
+- **Se ha decidido quitar las reglas referentes a formato del código**
+  - Reglas **java:S1120** y **java:S1106** referentes a indentacion y posicion de "{" se han quitado del quality profile para focalizar la corrección de issues detectados por Sonar en los más relevantes ya que no consideramos tan vital los code smells que revelaban estas reglas
+
 > El equipo debe identificar y comprender la configuración de calidad que se está aplicando al proyecto. No es obligatorio modificar el Quality Profile ni el Quality Gate, pero sí saber interpretar su función y justificar cualquier cambio realizado.
 
 - **Quality Profile activo:**  

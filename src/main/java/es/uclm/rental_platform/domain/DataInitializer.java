@@ -11,6 +11,8 @@ import es.uclm.rental_platform.repository.UserRepository;
 
 @Configuration
 public class DataInitializer {
+    private static final String RENTER_TEST_CREDENTIAL = "renter";
+    private static final String OWNER_TEST_CREDENTIAL = "owner";
     private static final Pattern BCRYPT_HASH =
             Pattern.compile("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$");
 
@@ -24,16 +26,16 @@ public class DataInitializer {
                         userRepository.save(user);
                     });
 
-            User renter = userRepository.findByEmail("renter")
-                    .orElseGet(() -> new User("renter", "", "Renter de prueba"));
+            User renter = userRepository.findByEmail(RENTER_TEST_CREDENTIAL)
+                    .orElseGet(() -> new User(RENTER_TEST_CREDENTIAL, "", "Renter de prueba"));
             renter.becomeRenter();
-            renter.setPass(passwordEncoder.encode("renter"));
+            renter.setPass(passwordEncoder.encode(RENTER_TEST_CREDENTIAL));
             userRepository.save(renter);
 
-            User owner = userRepository.findByEmail("owner")
-                    .orElseGet(() -> new User("owner", "", "Owner de prueba"));
+            User owner = userRepository.findByEmail(OWNER_TEST_CREDENTIAL)
+                    .orElseGet(() -> new User(OWNER_TEST_CREDENTIAL, "", "Owner de prueba"));
             owner.becomeOwner();
-            owner.setPass(passwordEncoder.encode("owner"));
+            owner.setPass(passwordEncoder.encode(OWNER_TEST_CREDENTIAL));
             userRepository.save(owner);
         };
     }
