@@ -2,36 +2,36 @@ package es.uclm.rental_platform.config;
 
 import java.util.Map;
 
+import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
 import org.springframework.security.crypto.password.NoOpPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
 
 @Configuration
 public class SecurityConfig {
 
     @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new DelegatingPasswordEncoder("bcrypt", Map.of(
+            "bcrypt", new BCryptPasswordEncoder(),
+            "noop", NoOpPasswordEncoder.getInstance()
+        ));
+    }
+    
+    @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
         return configuration.getAuthenticationManager();
     }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new DelegatingPasswordEncoder("bcrypt", Map.of(
-            "bcrypt", new BCryptPasswordEncoder(),
-            // Solo para validar temporalmente contraseñas antiguas ya guardadas en texto plano.
-            "noop", NoOpPasswordEncoder.getInstance()
-        ));
-    }
 
     @Bean
     public SecurityContextRepository securityContextRepository() {
@@ -44,19 +44,16 @@ public class SecurityConfig {
             HttpSecurity http,
             SecurityContextRepository securityContextRepository) throws Exception {
         http
-            //auth es el configurador de reglas de acceso. El nombre es indiferente, se le entregan las reglas de la lamda expression
-            .authorizeHttpRequests(auth -> auth //lambda expresion, dice que al objeto llamado auth se le aplican las siguientes reglas. 
+            .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                     "/properties/*/wishlist",
                     "/properties/*/wishlist/remove"
                 ).authenticated()
-                .requestMatchers("/", "/error").permitAll()//Rutas permitidas a cualquiera
-                //.requestMatchers("/publish").hasRole("OWNER") //solo los que tenga el rol de owner 
-                //.requestMatchers("/publish").authenticated()//Rutas que piden que el usario este autenticado
-                .anyRequest().permitAll()//Regla general. Permite el resto de rutas
-
-                //Esto solo tiene que estar activo cuando ya se "despliegue" la app
-                //.requestMatchers("/h2-console").denyAll() 
+                .requestMatchers("/", "/error", "/login", "/Register", "/Formulary", "/css/**", "/js/**", "/uploads/**").permitAll()
+                .requestMatchers("/perfil").authenticated()
+                .requestMatchers("/reservar/**").hasRole("RENTER")
+                .requestMatchers("/publish", "/Formulary").hasRole("OWNER")
+                .anyRequest().permitAll()
             )
             //Evita exigir token csrf cuando se accede a la ruta de la bbdd
             .csrf(csrf -> csrf 
@@ -67,8 +64,13 @@ public class SecurityConfig {
                 .frameOptions(frame -> frame.sameOrigin())
             )
             .securityContext(context -> context.securityContextRepository(securityContextRepository))
-            .formLogin(form -> form.loginPage("/login").permitAll());//Habilita el login hecho por el equipo.
+            .formLogin(form -> form
+                .loginPage("/login")
+                .usernameParameter("usuarioemail")
+                .passwordParameter("contrasena")
+                .permitAll());//Habilita el login hecho por el equipo.
 
         return http.build();
     }
 }
+
