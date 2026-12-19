@@ -146,6 +146,8 @@ public class PropertyService
         if (checkIn == null || checkOut == null) {
             checkIn = null;
             checkOut = null;
+        } else if (checkOut.isBefore(checkIn)) {
+            throw new IllegalArgumentException("La fecha de salida no puede ser anterior a la de entrada.");
         }
         return property_repo.search(city, criteria.getMaxPrice(), criteria.getMinRooms(),
             criteria.getMinSurface(), criteria.getPool(), criteria.getWifi(), criteria.getGarage(),

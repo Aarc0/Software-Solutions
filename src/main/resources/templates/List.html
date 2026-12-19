@@ -88,7 +88,10 @@
         </div>
       </form>
 
-      <div th:if="${#lists.isEmpty(properties)}" class="rounded-2xl bg-white/75 px-6 py-12 text-center shadow-sm ring-1 ring-amber-900/10">
+      <p th:if="${errorMessage}" th:text="${errorMessage}"
+         class="mb-6 rounded-lg bg-red-100 p-3 text-sm text-red-800" role="alert"></p>
+
+      <div th:if="${#lists.isEmpty(properties) and errorMessage == null}" class="rounded-2xl bg-white/75 px-6 py-12 text-center shadow-sm ring-1 ring-amber-900/10">
         <span aria-hidden="true" class="text-4xl">⌂</span>
         <h3 class="mt-4 font-display text-2xl font-semibold text-stone-900">No hay alojamientos que coincidan</h3>
         <p class="mt-2 text-stone-600">Prueba a cambiar o limpiar los filtros.</p>

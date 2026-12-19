@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 import static org.mockito.ArgumentMatchers.eq;
@@ -151,6 +153,39 @@ void searchPropagaLasDosFechasCuandoAmbasExisten() {
         isNull(), isNull(), isNull(), isNull(), isNull(),
         eq(checkIn), eq(checkOut)
     );
+}
+
+@Test
+void searchPermiteFechasDeEntradaYSalidaIguales() {
+    LocalDate sameDate = LocalDate.of(2027, 6, 10);
+    PropertySearchCriteria criteria = new PropertySearchCriteria();
+    criteria.setCheckIn(sameDate);
+    criteria.setCheckOut(sameDate);
+
+    propertyService.search(criteria);
+
+    verify(propertyRepository).search(
+        isNull(),
+        isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(),
+        isNull(), isNull(), isNull(), isNull(), isNull(),
+        eq(sameDate), eq(sameDate)
+    );
+}
+
+@Test
+void searchRechazaSalidaAnteriorAEntradaSinConsultarRepositorio() {
+    PropertySearchCriteria criteria = new PropertySearchCriteria();
+    criteria.setCheckIn(LocalDate.of(2027, 6, 11));
+    criteria.setCheckOut(LocalDate.of(2027, 6, 10));
+
+    IllegalArgumentException exception = assertThrows(
+        IllegalArgumentException.class,
+        () -> propertyService.search(criteria)
+    );
+
+    assertEquals("La fecha de salida no puede ser anterior a la de entrada.", exception.getMessage());
+    verifyNoInteractions(propertyRepository);
 }
 
 @Test

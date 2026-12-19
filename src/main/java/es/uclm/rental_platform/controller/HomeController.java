@@ -1,5 +1,7 @@
 package es.uclm.rental_platform.controller;
 
+import java.util.List;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -60,7 +62,12 @@ public class HomeController {
 
     @GetMapping("/List")
     public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model){
-        model.addAttribute("properties", propertyService.search(filters));
+        try {
+            model.addAttribute("properties", propertyService.search(filters));
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("properties", List.of());
+            model.addAttribute("errorMessage", exception.getMessage());
+        }
         return "List";
     }
     

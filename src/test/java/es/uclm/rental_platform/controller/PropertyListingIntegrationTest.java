@@ -151,6 +151,29 @@ class PropertyListingIntegrationTest {
             .andExpect(content().string(not(containsString("Madrid, Calle Dos"))));
     }
 
+    @Test
+    void filtroAceptaFechasDeEntradaYSalidaIguales() throws Exception {
+        mockMvc.perform(get("/List")
+                .param("checkIn", CHECK_IN.toString())
+                .param("checkOut", CHECK_IN.toString()))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString("Toledo, Calle Uno")))
+            .andExpect(content().string(not(containsString("No hay alojamientos que coincidan"))));
+    }
+
+    @Test
+    void filtroConSalidaAnteriorMuestraErrorYConservaLasFechas() throws Exception {
+        mockMvc.perform(get("/List")
+                .param("checkIn", CHECK_OUT.toString())
+                .param("checkOut", CHECK_IN.toString()))
+            .andExpect(status().isOk())
+            .andExpect(content().string(containsString(
+                "La fecha de salida no puede ser anterior a la de entrada.")))
+            .andExpect(content().string(containsString("value=\"2027-06-15\"")))
+            .andExpect(content().string(containsString("value=\"2027-06-10\"")))
+            .andExpect(content().string(not(containsString("No hay alojamientos que coincidan"))));
+    }
+
     static Stream<Arguments> singlePropertyFilters() {
         return Stream.of(
             Arguments.of("city"),
