@@ -10,7 +10,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -20,35 +19,25 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import es.uclm.rental_platform.service.UserService;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-
-import es.uclm.rental_platform.service.PropertyService;
-import es.uclm.rental_platform.service.UserService;
 
 @Controller
 public class HomeController {
 
-    private final PropertyService propertyService;
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
 
     public HomeController(
-            PropertyService propertyService,
             UserService userService,
             AuthenticationManager authenticationManager,
             SecurityContextRepository securityContextRepository) {
         this.userService = userService;
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
-        this.propertyService = propertyService;
-
     }
 
     @GetMapping("/")
-    public String home(Model model) {
-        model.addAttribute("properties", propertyService.findAll());
+    public String home() {
         return "home";
     }
 

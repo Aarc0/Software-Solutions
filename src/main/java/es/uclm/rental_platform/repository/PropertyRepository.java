@@ -4,12 +4,10 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.EntityGraph;
-import org.springframework.stereotype.Repository;
 
 import es.uclm.rental_platform.domain.Property;
 
-@Repository 
+
 public interface PropertyRepository extends JpaRepository<Property,Long>
 {
     //Reescribo los métodos para que podamos saber de manera
@@ -22,7 +20,6 @@ public interface PropertyRepository extends JpaRepository<Property,Long>
     Optional<Property> findById(Long id); //Busca entidad por su ID
 
     @Override
-    @EntityGraph(attributePaths = "photos")
     List<Property> findAll();             //Lista con todas las entidades
 
     @Override

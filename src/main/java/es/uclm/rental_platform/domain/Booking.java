@@ -50,9 +50,6 @@ public class Booking {
     @Column(nullable = false)
     private boolean paid;
 
-    // Constructor requerido por JPA para reconstruir reservas desde la base de datos.
-    protected Booking() {
-    }
 
     public Booking(Property property,Renter renter, LocalDate startDate, LocalDate endDate)
     {

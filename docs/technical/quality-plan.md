@@ -7,10 +7,10 @@ Esta versión inicial se prepara antes de la entrega intermedia con carácter fo
 ## 1. Identificación
 
 - **Equipo / empresa:**  Software & Solutions
-- **Fecha:** 19/12/2026
-- **Versión del documento:** 0.3
+- **Fecha:** 20/10/2026
+- **Versión del documento:** 0.2
 - **Responsable de mantener el plan:** Mario Sierra Iniesta
-- **Sprint actual del equipo:** 6
+- **Sprint actual del equipo:** 2
 
 ---
 
@@ -28,9 +28,8 @@ En este momento se centra en:
 - protección de credenciales y datos sensibles;
 - preparación para las sesiones posteriores de pruebas, verificación automatizada, cobertura, Sonar y mantenimiento de la calidad.
 
-### Revisar cobertura en funcion de los Test-plan.md
 > En esta versión inicial todavía no se establecen objetivos de cobertura ni resultados de Sonar, ya que estas técnicas se introducirán en sesiones posteriores.
-> La cobertura se interpreta en relación con los requisitos verificados (ver TEST_PLAN.md), no como un porcentaje que perseguir por sí mismo.
+>
 > Esta versión se revisa en la entrega intermedia con finalidad formativa; la dimensión de **Calidad se evalúa al 100 % en la entrega final**.
 
 ---
@@ -125,8 +124,7 @@ Criterios actuales:
 | Aspecto pendiente | Tipo | Acción prevista | Responsable | Estado |
 |---|---|---|---|---|
 | README desactualizado | Documentación | Revisar instrucciones antes de la entrega | Andrés Alejandro Rojas Cardona | Realizado |
-| 2 vulnerabilidades criticas en seguridad descubiertas en sonar| Corrección | Corregir las vulnerabilidades | Mario Sierra Iniesta | Pendiente |
-| Cierre AI-02.md | Documentacion | Revisar y cerrar el archivo | Mario Sierra Iniesta | Pendiente |
+
 > El equipo debe adaptar esta tabla a los problemas, limitaciones o dependencias reales de su proyecto. No es necesario conservar ejemplos que no apliquen.
 
 ---
@@ -137,21 +135,9 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 
 | Deuda técnica | Motivo por el que se pospone | Prioridad | Acción futura |
 |---|---|---|---|
-
+| Login de usuario que falla al intentar iniciar sesión | Nos hemos centrado en realizar la primera funcionalidad antes que en arreglar este fallo | media | Arreglar el SecurityConfig.java |
 | Importe incorrecto de tailwind | Frontend en ampliación y cuando se termine todo el frontend se descagarán las utilidades que se usen de tailwind | baja | Descargar utilidades del tailwind |
 
-|java:S112 en SecurityConfig.java (línea 14): securityFilterChain(HttpSecurity http) throws Exception. Está en el mismo fichero que el fallo de login ya registrado|Candidata al Hito 3; se diagnostica en AI-03 antes de decidir|Media|Diagnóstico del equipo, decidir si se corrige o se acepta con justificación|
-
-|481 Code Smells globales frente al máximo de 5 del Quality Gate|Son demasiados para corregirlos en bloque, hay que agruparlos por regla y fichero|Media|Triaje por reglas repetidas y zonas con más deuda|
-
-|Cobertura de condiciones del 37,3 % frente al mínimo del 75 % del Quality Gate|Las pruebas actuales cubren solo la publicación de inmuebles|Media|Ampliar pruebas por funcionalidad según TEST_PLAN.md|
-
-
-### Deuda Resuelta
-
-| Login de usuario que falla al intentar iniciar sesión | Nos hemos centrado en realizar la primera funcionalidad antes que en arreglar este fallo | media | Arreglar el SecurityConfig.java | **Corregido**
-
-| Java:S1192 en `BookingController.java` y `DataInitializer.java` | Corregido y confirmado como Fixed en Sonar; commit `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9`| Rama: Development | Media | Cerrado |
 
 Ejemplos posibles:
 
@@ -188,20 +174,18 @@ Antes de considerar una issue lista para integrarse, se comprobará:
 
 | Acción | Responsable | Fecha límite | Estado |
 |---|---|---|---|
-| Comprobar `main` desde limpio |  |  | Realizado |
-| Cerrar e integrar el Hito 1 |  |  | Realizado |
-| Completar `AI-01-hito-funcional.md` |  |  | Realizado |
-| Revisar README y documentación | Mario Sierra Iniesta | 23/12/2026 | Pendiente |
-| Actualizar modelo/diagramas |  |  | Realizado |
-| Revisar problemas pendientes y deuda técnica |  | 23/12/2026 | Pendiente |
+| Comprobar `main` desde limpio |  |  | Pendiente |
+| Cerrar e integrar el Hito 1 |  |  | Pendiente |
+| Completar `AI-01-hito-funcional.md` |  |  | Pendiente |
+| Revisar README y documentación |  |  | Pendiente |
+| Actualizar modelo/diagramas |  |  | Pendiente |
+| Revisar problemas pendientes y deuda técnica |  |  | Pendiente |
 | Identificar versión intermedia |  |  | Pendiente |
-| Preparar demo |  |  | Realizado | (Aplicacion en funcionamiento)
+| Preparar demo |  |  | Pendiente |
 
 ---
 
 ## 8. Preparación para el siguiente bloque de trabajo
-
-### Revisio
 
 Antes de la Sesión 6, el equipo debería identificar:
 
@@ -236,18 +220,16 @@ Este documento debe actualizarse cuando:
 
 ### Próxima revisión prevista
 
-- **Fecha / sesión:** 22/12/26
-- **Responsable:** Mario Sierra Iniesta y Andrés Alejandro Rojas Cardona
+- **Fecha / sesión:** 06/11/26
+- **Responsable:** Andrés Alejandro Rojas Cardona
 
 ---
 
 ## 10. Resumen
 
-### Revision
-
 > En 3–5 líneas, indicar cuáles son ahora mismo los principales objetivos de calidad del equipo, qué problema o limitación considera más importante y cuál es la acción prioritaria antes de la entrega intermedia.
 
-El equipo prioriza la fiabilidad de los flujos principales, la mantenibilidad por capas y la trazabilidad de los cambios. 
-La línea base de Sonar (14/12/2026) deja el Quality Gate en FAIL: 6 incidencias nuevas, 481 Code Smells globales y 37,8 % de cobertura de condiciones. 
-La incidencia seleccionada para el Hito 3 es java:S112 en SecurityConfig.java, pendiente de diagnóstico humano y de decisión. 
-La acción prioritaria es revisar y cerrar las reglas del quality-profile para poder centrarse en corregir los issue que vayan surgiendo
+El equipo prioriza la fiabilidad de los flujos principales, la separación por capas y la trazabilidad de los cambios.
+La limitación más importante identificada es el fallo al iniciar sesión.
+Antes de la entrega intermedia, lo más importante es hacer el merge hacia la rama main.
+Después, se comprobará que la aplicación compila y que el inicio de sesión funciona correctamente.

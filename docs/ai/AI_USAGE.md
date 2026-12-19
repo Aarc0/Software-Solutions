@@ -34,29 +34,3 @@ Este documento recoge los usos relevantes de inteligencia artificial realizados 
 - Se le pasó un esquema de código de como se quería la página con un carrusel en medio y se le pasos la issue #33. 
   Se decidió implementar ia en este proceso debido a que no es una funcionalidad muy importante y si está bien definida la issue no hay problemas a la hora de que la ia la haga. La documentación de lo que
   hace el código de ia está en la carpeta de Front-end en el apartado Home.
-
-## Hotfix - Configuración de credenciales de la base de datos
-
-- Se solicitó externalizar la configuración de acceso a la base de datos que estaba en `src/main/resources/application.properties`.
-- Se modificó `application.properties` para importar opcionalmente el archivo local `.env` mediante `spring.config.import` y resolver `DB_URL`, `DB_USERNAME` y `DB_PASSWORD` como variables de configuración. Se conservaron valores predeterminados equivalentes a la configuración anterior (H2 local, usuario `sa` y contraseña vacía).
-- Se creó `.env` con los valores actuales de H2 para desarrollo local. El archivo está excluido por `.gitignore` y no debe subirse al repositorio.
-- No se ejecutaron pruebas ni el build tras estos cambios.
-
-## Hito 2 - Pruebas y verificación
-
-### Uso de Mockito además de JUnit en las pruebas de PropertyService
-- Para probar la publicación de un inmueble (FP-01, casos CP-01 a CP-03 de `TEST_PLAN.md`) sin base de datos, el agente propuso crear dobles de `PropertyRepository` y `UserRepository` con Mockito, además de JUnit. Mockito ya viene incluido en `spring-boot-starter-test`, por lo que no se modificó el `pom.xml`.
-- **Prompt:** Se le pidió ayuda al agente para la realización de las pruebas ya que se hablaba sobre creación de dobles y no sabíamos lo que era, además de que
-las pruebas debían de ser aisladas.
-- **Respuesta del agente (resumen):** Propuso un test unitario de `PropertyService` con repositorios simulados con Mockito y una carpeta temporal (`@TempDir`) para las fotos
-
-## Hito 3 - Mantenimiento de calidad con IA agéntica
-
-### Documentación de paquetes Java a partir de incidencias de Sonar
-
-- **Problema observado:** En SonarQube, sobre la rama `main` del proyecto `Software-Solutions`, se mostró una incidencia de mantenibilidad `java:S1228`: el paquete `es.uclm.rental_platform.repository` no tenía un archivo `package-info.java` con Javadoc. En la misma lista aparecían incidencias equivalentes para los paquetes raíz, `controller`, `service`, `config` y `domain`. La incidencia seleccionada se mostraba con severidad menor (*Minor*).
-- **Solicitud al agente:** Se preguntó qué significaba la incidencia y después se pidió crear los archivos de documentación correspondientes a todos los paquetes con el mismo aviso.
-- **Propuesta y decisión humana:** El agente explicó que `package-info.java` documenta un paquete Java y propuso crear seis archivos. El usuario revisó y aprobó ese alcance antes de la implementación.
-- **Cambios realizados:** Se añadieron `package-info.java` para `es.uclm.rental_platform` y para sus paquetes `controller`, `service`, `repository`, `domain` y `config`. Solo se incorporó documentación Javadoc; no se modificó código funcional.
-- **Verificación realizada:** `./mvnw -DskipTests compile` terminó con `BUILD SUCCESS`. No se ejecutaron tests porque el cambio solo añade documentación.
-- **Pendiente:** No se ha vuelto a ejecutar Sonar para confirmar que las seis incidencias se hayan cerrado. Tampoco se registraron en esta intervención el Quality Profile ni el Quality Gate activos; esos datos quedan pendientes de revisión humana si se completa la ficha AI-03.
