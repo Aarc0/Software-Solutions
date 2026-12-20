@@ -31,6 +31,8 @@ public class HomeController {
 
     private static final String PROPERTY_MODEL_ATTRIBUTE = "properties";
     private static final String WISHLIST_PATH = "/listaDeseos";
+    private static final String REGISTER_VIEW = "Register";
+    private static final String ERROR_ATTRIBUTE = "error";
 
     private final PropertyService propertyService;
     private final UserService userService;
@@ -68,7 +70,7 @@ public class HomeController {
             Model model) {
         model.addAttribute("next", safeNext(next));
         model.addAttribute("favoritePropertyId", favoritePropertyId);
-        return "Register";
+        return REGISTER_VIEW;
     }
 
     @PostMapping("/Register")
@@ -87,16 +89,16 @@ public class HomeController {
 
         if (username.isBlank() || email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            return "Register";
+            return REGISTER_VIEW;
         }
         if (!password.equals(confirmPassword)) {
-            model.addAttribute("error", "Las contraseñas no coinciden.");
-            return "Register";
+            model.addAttribute(ERROR_ATTRIBUTE, "Las contraseñas no coinciden.");
+            return REGISTER_VIEW;
         }
         if (roles == null || roles.isEmpty()
                 || roles.stream().anyMatch(role -> !"OWNER".equals(role) && !"RENTER".equals(role))) {
-            model.addAttribute("error", "Selecciona al menos un perfil válido.");
-            return "Register";
+            model.addAttribute(ERROR_ATTRIBUTE, "Selecciona al menos un perfil válido.");
+            return REGISTER_VIEW;
         }
 
         boolean owner = roles.contains("OWNER");
@@ -123,8 +125,8 @@ public class HomeController {
             securityContextRepository.saveContext(context, request, response);
             return "redirect:" + WISHLIST_PATH;
         } catch (IllegalArgumentException exception) {
-            model.addAttribute("error", exception.getMessage());
-            return "Register";
+            model.addAttribute(ERROR_ATTRIBUTE, exception.getMessage());
+            return REGISTER_VIEW;
         }
     }
 
