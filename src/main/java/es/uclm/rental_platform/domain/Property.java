@@ -131,6 +131,17 @@ public class Property {
     @Column(nullable = false)
     private boolean petsAllowed;
 
+    @Column(nullable = false)
+    private String city;
+
+    @Column(nullable = false)
+    private String street;
+
+    @Column
+    private String portal;
+
+    @Column
+    private String floor;
     // Constructor getters y setters necesarios para la capa de aplicacion (service)
     protected Property() {
     }
@@ -142,6 +153,10 @@ public class Property {
       this.type = type;
       this.nightPrice = nightPrice;
       this.surface = surface;
+    }
+
+    public Property(Owner owner, String type, Double nightPrice, Integer surface) {
+        this(owner, null, type, nightPrice, surface);
     }
 
     public Long getId() {
@@ -164,7 +179,7 @@ public class Property {
       return photos;
     }
 
-    public String getAddress(){
+    public String getAddress() {
       return address;
     }
 
@@ -298,10 +313,22 @@ public class Property {
     public boolean getPetsAllowed() {
       return petsAllowed;
     }
+    public String getCity() { return city; }
+    public void setCity(String city) { this.city = city; }
+
+    public String getStreet() { return street; }
+    public void setStreet(String street) { this.street = street; }
+
+    public String getPortal() { return portal; }
+    public void setPortal(String portal) { this.portal = portal; }
+
+    public String getFloor() { return floor; }
+    public void setFloor(String floor) { this.floor = floor; }
 
     public void setOwner(Owner owner) {
       this.owner = owner;
     }
+
 
     public void setAvailabilities(List<Availability> availabilities) {
       this.availabilities = availabilities;
@@ -315,9 +342,7 @@ public class Property {
       this.photos = photos;
     }
 
-    public void setAddress(String address) {
-      this.address = address;
-    }
+
 
     public void setType(String type) {
       this.type = type;

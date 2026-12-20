@@ -1,3 +1,7 @@
+/*
+ * Rental Platform
+ * Proyecto académico de Ingeniería del Software.
+ */
 package es.uclm.rental_platform.service;
 
 import java.time.Clock;
@@ -39,8 +43,7 @@ public class BookingService {
 
     @Transactional(readOnly = true)
     public Property findProperty(Long propertyId) {
-        return propertyRepository.findById(propertyId)
-                .orElseThrow(() -> new IllegalArgumentException("El inmueble solicitado no existe"));
+        return findPropertyFromRepository(propertyId);
     }
 
     private void validateDates(LocalDate startDate, LocalDate endDate) {

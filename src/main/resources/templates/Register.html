@@ -10,6 +10,8 @@
   <main class="mx-auto grid max-w-3xl gap-30 px-34 pt-40 pb-16">
     <form action="/Register" method="post" class="rounded-2xl bg-white p-8 shadow-lg">
       <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+      <input type="hidden" name="next" th:value="${next}" />
+      <input type="hidden" name="favoritePropertyId" th:if="${favoritePropertyId != null}" th:value="${favoritePropertyId}" />
       <div class="flex flex-col gap-6">
         <h1 class="text-2xl font-bold">Regístrate</h1>
         <p th:if="${errorMessage}" th:text="${errorMessage}" class="rounded-lg bg-red-100 p-3 text-sm text-red-800"></p>

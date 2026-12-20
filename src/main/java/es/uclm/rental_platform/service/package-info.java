@@ -1,3 +1,7 @@
+/*
+ * Rental Platform
+ * Proyecto académico de Ingeniería del Software.
+ */
 /**
  * Servicios que implementan las operaciones y reglas de negocio de la plataforma.
  *

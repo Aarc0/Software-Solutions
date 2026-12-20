@@ -1,3 +1,7 @@
+/*
+ * Rental Platform
+ * Proyecto académico de Ingeniería del Software.
+ */
 /**
  * Configuración de la aplicación web y sus componentes de infraestructura.
  *

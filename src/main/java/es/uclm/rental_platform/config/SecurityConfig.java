@@ -1,12 +1,16 @@
 package es.uclm.rental_platform.config;
 
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.context.SecurityContextRepository;
 
 @Configuration
 public class SecurityConfig {
@@ -16,15 +20,27 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
+    @Bean
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration configuration) throws Exception {
+        return configuration.getAuthenticationManager();
+    }
+
+    @Bean
+    public SecurityContextRepository securityContextRepository() {
+        return new HttpSessionSecurityContextRepository();
+    }
+
     //Ademas de esto para poder identificar correctamente a los usuarios se necesitara un UserDetailsServive
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http,
+            SecurityContextRepository securityContextRepository) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/error", "/login", "/Register", "/Formulary", "/css/**", "/js/**", "/uploads/**").permitAll()
                 .requestMatchers("/perfil").authenticated()
                 .requestMatchers("/propietario/solicitudes/**").hasRole("OWNER")
                 .requestMatchers("/properties/*/edit").hasRole("OWNER")
+                .requestMatchers("/properties/*/wishlist", "/properties/*/wishlist/remove").authenticated()
                 .requestMatchers("/reservar/**").hasRole("RENTER")
                 .requestMatchers("/publish", "/Formulary").hasRole("OWNER")
                 .anyRequest().permitAll()
@@ -37,6 +53,7 @@ public class SecurityConfig {
             .headers(headers -> headers
                 .frameOptions(frame -> frame.sameOrigin())
             )
+            .securityContext(context -> context.securityContextRepository(securityContextRepository))
             .formLogin(form -> form
                 .loginPage("/login")
                 .usernameParameter("usuarioemail")

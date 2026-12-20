@@ -72,6 +72,8 @@
   <div class="flex justify-self-end gap-2">
     <a th:if="${owner}" href="/propietario/solicitudes"
        class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Solicitudes</a>
+    <a href="/properties" class="rounded-full border border-stone-300 px-3 py-2 text-center text-xs font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inmuebles</a>
+    <a href="/listaDeseos" class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Favoritos</a>
     <!-- El perfil está protegido; si no hay sesión, Spring Security solicita el login. -->
     <a href="/perfil" class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Mi perfil</a>
     <a href="/login" class="rounded-full border border-stone-300 px-3 py-2 text-center text-xs leading-tight font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inicio de sesión</a>
@@ -92,6 +94,10 @@
       <p data-slogan>Encuentra el lugar donde quedarte</p>
       <p data-slogan>Tu próximo capítulo empieza aquí</p>
     </div>
+    <a href="/List" class="mt-6 inline-flex items-center gap-2 rounded-full bg-orange-600 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-orange-700 hover:shadow-lg sm:text-base">
+      Explorar alojamientos
+      <span aria-hidden="true">→</span>
+    </a>
   </header>
 
   <!-- Carruseles -->
