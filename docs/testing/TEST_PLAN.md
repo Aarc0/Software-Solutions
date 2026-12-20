@@ -85,6 +85,7 @@
 | CP-15 | Vista del propietario | Consultar solicitudes pendientes de sus inmuebles | Válido / Inválido | Propietario autenticado accede a sus solicitudes; email vacío en la consulta del servicio | Se listan solo solicitudes pendientes asociadas al propietario; email inválido se rechaza | Alta |
 | CP-16 | Control de acceso del propietario | Limitar acciones a solicitudes propias | Inválido | Se busca una solicitud pendiente con el ID y email de otro propietario | El servicio no devuelve la solicitud y rechaza el acceso | Alta |
 | CP-17 | Decidir solicitud de reserva | Aceptar o rechazar una solicitud pendiente propia | Válido / Inválido | Propietario acepta/rechaza una solicitud pendiente; fechas ya ocupadas al aceptar | La decisión se persiste una vez; aceptar activa sin marcar pagada, rechazar la deja inactiva; un conflicto se rechaza | Alta |
+| CP-18 | Protección de vista del propietario | Acceso por rol | Válido / Inválido | Propietario o inquilino autenticado solicita la vista de solicitudes | El propietario obtiene la vista y el inquilino recibe acceso denegado | Alta |
 
 ### Convención
 
@@ -137,7 +138,8 @@
 | CP-14 | BookingServiceTest.shouldCreateUnpaidPendingRequestForRenter; shouldRejectRequestOverlappingAnotherPendingRequest; shouldRejectPaidFlowWhenDatesOverlapPendingRequest; BookingControllerTest.shouldCreateReservationRequestAndReturnToProfile | Unitaria | Se crea la solicitud sin pago, ambos flujos rechazan solapamientos pendientes y se comunica el resultado | Implementada |
 | CP-15 | BookingServiceTest.shouldListOnlyPendingRequestsForRequestedOwner; shouldRejectBlankOwnerEmailWhenListingRequests; OwnerBookingControllerTest.shouldShowPendingRequestsForAuthenticatedOwner | Unitaria | La vista obtiene las solicitudes pendientes filtradas por el email del propietario autenticado | Implementada |
 | CP-16 | BookingServiceTest.shouldFindPendingRequestOnlyForItsOwner; shouldRejectPendingRequestOwnedBySomeoneElse | Unitaria | Una solicitud pendiente solo se encuentra si el inmueble pertenece al propietario indicado | Implementada |
-| CP-17 | BookingServiceTest.shouldAcceptOwnedPendingRequestAndMarkItActiveButUnpaid; shouldRejectOwnedPendingRequestAndKeepItInactive; shouldNotAcceptRequestWhenDatesBecameUnavailable; OwnerBookingControllerTest.shouldAcceptRequestForAuthenticatedOwner; shouldRejectRequestForAuthenticatedOwner | Unitaria | El propietario puede decidir solicitudes propias pendientes; se protege la disponibilidad y se registra el resultado | Implementada |
+| CP-17 | BookingServiceTest.shouldAcceptOwnedPendingRequestAndMarkItActiveButUnpaid; shouldRejectOwnedPendingRequestAndKeepItInactive; shouldNotAcceptRequestWhenDatesBecameUnavailable; OwnerBookingControllerTest.shouldAcceptRequestForAuthenticatedOwner; shouldRejectRequestForAuthenticatedOwner; OwnerBookingDecisionIntegrationTest.shouldPersistOwnerAcceptance; shouldPersistOwnerRejectionAndRejectDecisionByAnotherOwner | Unitaria / Integración | El propietario puede decidir solicitudes propias pendientes; se protege la disponibilidad y se persiste la decisión | Implementada |
+| CP-18 | OwnerBookingDecisionIntegrationTest.shouldAllowOwnerAndDenyRenterOnOwnerRequestsPage | Integración | La vista de solicitudes queda restringida al rol de propietario | Implementada |
 
 ### Criterios de diseño
 

@@ -1,0 +1,153 @@
+package es.uclm.rental_platform.integration;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.authentication.TestingAuthenticationToken;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import es.uclm.rental_platform.domain.Booking;
+import es.uclm.rental_platform.domain.BookingApprovalStatus;
+import es.uclm.rental_platform.domain.CancelPolicy;
+import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.User;
+import es.uclm.rental_platform.repository.BookingRepository;
+import es.uclm.rental_platform.repository.PropertyRepository;
+import es.uclm.rental_platform.repository.UserRepository;
+import es.uclm.rental_platform.service.BookingService;
+
+@SpringBootTest(properties = {
+        "spring.datasource.url=jdbc:h2:mem:owner_booking_decisions;DB_CLOSE_DELAY=-1",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.show-sql=false"
+})
+@AutoConfigureMockMvc
+@Transactional
+class OwnerBookingDecisionIntegrationTest {
+
+    @Autowired
+    private BookingService bookingService;
+
+    @Autowired
+    private BookingRepository bookingRepository;
+
+    @Autowired
+    private PropertyRepository propertyRepository;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    private User owner;
+    private User renter;
+    private Property property;
+    private Booking request;
+
+    @BeforeEach
+    void setUp() {
+        owner = new User("integration-owner@test.com", "hashed", "Owner integración");
+        owner.becomeOwner();
+        owner = userRepository.save(owner);
+
+        renter = new User("integration-renter@test.com", "hashed", "Inquilino integración");
+        renter.becomeRenter();
+        renter = userRepository.save(renter);
+
+        property = propertyRepository.save(new Property(owner.getOwner(),
+                "Dirección integración única", "piso", 80.0, 75));
+        request = new Booking(property, renter.getRenter(), LocalDate.of(2027, 1, 10),
+                LocalDate.of(2027, 1, 12), BookingApprovalStatus.PENDING);
+        request.setCancelPolicy(CancelPolicy.REFUNDABLE);
+        request.setTotalPrice(160.0);
+        request = bookingRepository.save(request);
+        entityManager.flush();
+        entityManager.clear();
+    }
+
+    @Test
+    void shouldListPendingRequestsOnlyForTheirOwner() {
+        List<Booking> requests = bookingService.findPendingRequestsForOwner(owner.getEmail());
+
+        assertEquals(1, requests.size());
+        assertEquals(request.getId(), requests.get(0).getId());
+        assertEquals(owner.getEmail(), requests.get(0).getProperty().getOwner().getUser().getEmail());
+    }
+
+    @Test
+    void shouldPersistOwnerAcceptance() {
+        Booking accepted = bookingService.acceptPendingRequest(request.getId(), owner.getEmail());
+        entityManager.flush();
+        entityManager.clear();
+
+        Booking persisted = bookingRepository.findById(request.getId()).orElseThrow();
+        assertEquals(BookingApprovalStatus.ACCEPTED, persisted.getApprovalStatus());
+        assertTrue(persisted.isActive());
+        assertFalse(persisted.isPaid());
+        assertEquals(request.getId(), accepted.getId());
+    }
+
+    @Test
+    void shouldPersistOwnerRejectionAndRejectDecisionByAnotherOwner() {
+        User otherOwner = new User("other-integration-owner@test.com", "hashed", "Otro propietario");
+        otherOwner.becomeOwner();
+        userRepository.save(otherOwner);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bookingService.rejectPendingRequest(request.getId(), otherOwner.getEmail()));
+        Booking rejected = bookingService.rejectPendingRequest(request.getId(), owner.getEmail());
+        entityManager.flush();
+        entityManager.clear();
+
+        Booking persisted = bookingRepository.findById(request.getId()).orElseThrow();
+        assertEquals(BookingApprovalStatus.REJECTED, persisted.getApprovalStatus());
+        assertFalse(persisted.isActive());
+        assertFalse(persisted.isPaid());
+        assertEquals(request.getId(), rejected.getId());
+    }
+
+    @Test
+    void shouldAllowOwnerAndDenyRenterOnOwnerRequestsPage() throws Exception {
+        mockMvc.perform(get("/propietario/solicitudes").session(sessionWithRole(owner.getEmail(), "ROLE_OWNER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("owner-booking-requests"));
+
+        mockMvc.perform(get("/propietario/solicitudes").session(sessionWithRole(renter.getEmail(), "ROLE_RENTER")))
+                .andExpect(status().isForbidden());
+    }
+
+    private MockHttpSession sessionWithRole(String email, String role) {
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(new TestingAuthenticationToken(email, "test", role));
+        MockHttpSession session = new MockHttpSession();
+        session.setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+        return session;
+    }
+}
