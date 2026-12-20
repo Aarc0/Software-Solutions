@@ -27,6 +27,9 @@ import es.uclm.rental_platform.service.UserService;
 @Controller
 public class HomeController {
 
+    private static final String PROPERTY_MODEL_ATTRIBUTE = "properties";
+    private static final String WISHLIST_PATH = "/listaDeseos";
+
     private final PropertyService propertyService;
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
@@ -48,7 +51,7 @@ public class HomeController {
 
     @GetMapping("/")
     public String home(Model model) {
-        model.addAttribute("properties", propertyService.findAll());
+        model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, propertyService.findAll());
         return "home";
     }
 
@@ -80,7 +83,7 @@ public class HomeController {
             String safeReturnPath = safeNext(next);
             if (favoritePropertyId == null) {
                 userService.crear(email, contrasena, name);
-                if (!"/listaDeseos".equals(safeReturnPath)) {
+                if (!WISHLIST_PATH.equals(safeReturnPath)) {
                     return "redirect:/login";
                 }
             } else {
@@ -96,7 +99,7 @@ public class HomeController {
                 request.changeSessionId();
             }
             securityContextRepository.saveContext(context, request, response);
-            return "redirect:" + (favoritePropertyId != null ? "/listaDeseos" : safeReturnPath);
+            return "redirect:" + (favoritePropertyId != null ? WISHLIST_PATH : safeReturnPath);
         } catch (Exception e) {
             model.addAttribute("errorMessage", "No se pudo registrar: " + e.getMessage());
             model.addAttribute("next", safeNext(next));
@@ -110,24 +113,24 @@ public class HomeController {
         return "Formulary";
     }
 
-    @GetMapping("/listaDeseos")
+    @GetMapping(WISHLIST_PATH)
     public String listaDeseos(Model model, @AuthenticationPrincipal UserDetails userDetails) {
         if (userDetails == null) {
-            return "redirect:/Register?next=/listaDeseos";
+            return "redirect:/Register?next=" + WISHLIST_PATH;
         }
-        model.addAttribute("properties", userService.obtenerListaDeseos(userDetails.getUsername()));
+        model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, userService.obtenerListaDeseos(userDetails.getUsername()));
         return "listaDeseos";
     }
 
     private String safeNext(String next) {
-        return "/listaDeseos".equals(next) ? "/listaDeseos" : "/";
+        return WISHLIST_PATH.equals(next) ? WISHLIST_PATH : "/";
     }
     @GetMapping("/List")
     public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model){
         try {
-            model.addAttribute("properties", propertyService.search(filters));
+            model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, propertyService.search(filters));
         } catch (IllegalArgumentException exception) {
-            model.addAttribute("properties", List.of());
+            model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, List.of());
             model.addAttribute("errorMessage", exception.getMessage());
         }
         return "List";

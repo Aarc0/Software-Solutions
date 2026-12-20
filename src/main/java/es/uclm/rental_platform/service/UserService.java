@@ -16,6 +16,9 @@ import es.uclm.rental_platform.repository.UserRepository;
 
 @Service
 public class UserService {
+    private static final String USER_EMAIL_REQUIRED_MESSAGE = "El email del usuario es obligatorio";
+    private static final String USER_NOT_FOUND_MESSAGE_PREFIX = "El usuario no existe: ";
+
     private final UserRepository userRepository;
     private final PropertyRepository propertyRepository;
     private final PasswordEncoder passwordEncoder;
@@ -59,20 +62,20 @@ public class UserService {
     @Transactional(readOnly = true)
     public List<Property> obtenerListaDeseos(String email) {
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("El email del usuario es obligatorio");
+            throw new IllegalArgumentException(USER_EMAIL_REQUIRED_MESSAGE);
         }
         User user = userRepository.findByEmailWithWishlist(email)
-                .orElseThrow(() -> new IllegalArgumentException("El usuario no existe: " + email));
+                .orElseThrow(() -> new IllegalArgumentException(USER_NOT_FOUND_MESSAGE_PREFIX + email));
         return List.copyOf(user.getWishlistProperties());
     }
 
     @Transactional(readOnly = true)
     public Set<Long> obtenerIdsListaDeseos(String email) {
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("El email del usuario es obligatorio");
+            throw new IllegalArgumentException(USER_EMAIL_REQUIRED_MESSAGE);
         }
         User user = userRepository.findByEmailWithWishlist(email)
-                .orElseThrow(() -> new IllegalArgumentException("El usuario no existe: " + email));
+                .orElseThrow(() -> new IllegalArgumentException(USER_NOT_FOUND_MESSAGE_PREFIX + email));
         return user.getWishlistProperties().stream()
                 .map(Property::getId)
                 .collect(Collectors.toUnmodifiableSet());
@@ -111,15 +114,15 @@ public class UserService {
             throw new IllegalArgumentException("El identificador del usuario es obligatorio");
         }
         return userRepository.findByIdWithWishlist(userId)
-                .orElseThrow(() -> new IllegalArgumentException("El usuario no existe: " + userId));
+                .orElseThrow(() -> new IllegalArgumentException(USER_NOT_FOUND_MESSAGE_PREFIX + userId));
     }
 
     private User findUserWithWishlist(String email) {
         if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException("El email del usuario es obligatorio");
+            throw new IllegalArgumentException(USER_EMAIL_REQUIRED_MESSAGE);
         }
         return userRepository.findByEmailWithWishlist(email)
-                .orElseThrow(() -> new IllegalArgumentException("El usuario no existe: " + email));
+                .orElseThrow(() -> new IllegalArgumentException(USER_NOT_FOUND_MESSAGE_PREFIX + email));
     }
 
     private Property findProperty(Long propertyId) {

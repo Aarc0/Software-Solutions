@@ -376,9 +376,12 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 
 - Problemas o incidencias que sugieren añadir o revisar pruebas:
   - java:S6809 señaló llamadas internas a métodos transaccionales en `UserService` y `BookingService`. Se revisó el flujo de alta con favorito, consulta de favoritos, cálculo de precio y confirmación de reserva.
+  - java:S1192 detectó literales repetidos en `HomeController` (clave `properties` y ruta `/listaDeseos`) y `UserService` (mensajes de email obligatorio y usuario inexistente). La corrección centraliza los textos sin cambiar sus valores.
 
 - Pruebas añadidas o modificadas como consecuencia del análisis de calidad:
   - No se añadieron pruebas nuevas. Pasaron `UserServiceTest` (2), `UserWishlistServiceTest` (8), `BookingServiceTest` (12), `BookingControllerTest` (17) y `WishlistWorkflowIntegrationTest` (7): 46 pruebas, sin fallos.
+  - Para java:S1192, pasaron `HomeControllerTest` (1), `UserServiceTest` (2), `UserWishlistServiceTest` (8) y `WishlistWorkflowIntegrationTest` (7): 18 pruebas, sin fallos. `package` también terminó correctamente con tests omitidos.
+  - Las pruebas se ejecutaron con `-Djacoco.skip=true` por incompatibilidad de JaCoCo 0.8.12 con JDK 25; queda pendiente repetir `verify` en un entorno compatible y confirmar la incidencia como Fixed en Sonar.
 
 > **La cobertura no se interpreta como un objetivo aislado.** Debe relacionarse con requisitos, casos de prueba, defectos que se pretende detectar y zonas relevantes del código.
 
