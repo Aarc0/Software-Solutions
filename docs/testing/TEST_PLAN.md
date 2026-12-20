@@ -86,6 +86,9 @@
 | CP-15 | Lista de deseos | Registro conservando el destino y la propiedad favorita | Válido | Invitado accede a favoritos o selecciona una estrella y completa el registro | Se crea la cuenta, se conserva el favorito si lo seleccionó y la sesión regresa a la lista | Alta |
 | CP-16 | Lista de deseos | Acceso y protección de acciones | Inválido | Invitado solicita la lista o envía acciones sin sesión/CSRF; se proporciona un destino externo | El invitado pasa por registro; las acciones sin CSRF se rechazan y el destino externo se descarta | Alta |
 | CP-17 | Lista de deseos | Vistas y navegación de favoritos | Válido | Lista vacía o con propiedades; visita de invitado a propiedades | Se muestra el estado correspondiente, controles de agregar/quitar y el enlace de registro con el inmueble seleccionado | Media |
+| CP-18 | Confirmar reserva | Rechazo de fechas, política o inmueble inválidos | Inválido | Fechas nulas o pasadas, política de cancelación nula o propiedad inexistente | Se rechaza la reserva y no se persiste | Alta |
+| CP-19 | Perfil | Consulta de reservas | Válido / Inválido | Usuario con perfil de inquilino, sin ese perfil o inexistente | Se devuelven las reservas del inquilino; en los demás casos se devuelve una lista vacía sin consultar reservas | Media |
+| CP-20 | Autenticación | Carga de usuario y asignación de roles | Válido / Inválido | Usuario con perfiles, sin perfiles o inexistente | Se devuelven sus credenciales y roles; usuarios sin perfil o inexistentes se rechazan | Alta |
 
 ### Convención
 
@@ -139,6 +142,9 @@
 | CP-15 | WishlistWorkflowIntegrationTest.shouldRegisterLogInAndSaveThePropertySelectedByGuest; shouldSendGuestWishlistAccessThroughRegistrationAndReturnAfterSignup | Integración | El registro conserva el destino, la propiedad seleccionada cuando existe y crea una sesión autenticada | Implementada |
 | CP-16 | WishlistWorkflowIntegrationTest.shouldRequireLoginAndCsrfForWishlistActions; shouldSendGuestWishlistAccessThroughRegistrationAndReturnAfterSignup | Integración | Las acciones sin CSRF se bloquean y los destinos externos de regreso se descartan | Implementada |
 | CP-17 | WishlistWorkflowIntegrationTest.shouldShowFavoriteControlsAndRemoveFavoriteFromTheRenderedPages; shouldLinkGuestStarToRegistrationWithTheSelectedProperty | Integración | Se renderizan las vistas con y sin favoritos, controles de acción y enlace de registro | Implementada |
+| CP-18 | BookingServiceTest.shouldRejectNullDatesWithoutSavingBooking; shouldRejectStayStartingInThePastWithoutSavingBooking; shouldRejectNullCancellationPolicyWithoutSavingBooking; shouldRejectUnknownPropertyWithoutSavingBooking | Unitaria | Se rechazan entradas inválidas de reserva sin persistir | Implementada |
+| CP-19 | ProfileServiceTest.shouldReturnBookingsForRenter; shouldReturnNoBookingsForUserWithoutRenterProfile; shouldReturnNoBookingsForUnknownUser | Unitaria | La consulta de reservas del perfil depende de que exista un usuario con perfil de inquilino | Implementada |
+| CP-20 | CustomUserDetailsServiceTest.shouldLoadUserWithBothAssignedRoles; shouldRejectUnknownUser; shouldRejectUserWithoutAssignedProfile | Unitaria | Se cargan roles de usuario y se rechazan identidades inexistentes o sin perfil | Implementada |
 
 ### Criterios de diseño
 
