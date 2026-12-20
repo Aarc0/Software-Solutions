@@ -8,8 +8,10 @@
 
 | Método | Acción |
 |---|---|
-| `crear(email, pass, name)` | Comprueba que el email no esté registrado, codifica la contraseña, asigna por defecto el perfil de inquilino y guarda el usuario. Si el email ya existe, lanza una excepción. |
-| `crearConFavorito(email, pass, name, propertyId)` | Crea el usuario y añade el inmueble indicado a su lista de deseos. Lanza una excepción si el identificador de inmueble no es válido o el inmueble no existe. |
+| `crear(email, pass, name)` | Registra un usuario con perfil de inquilino por defecto. Comprueba los datos y que el email no esté registrado, codifica la contraseña y guarda el usuario. |
+| `crear(email, pass, name, owner, renter)` | Registra el usuario con los perfiles seleccionados. Rechaza datos inválidos, emails repetidos y solicitudes sin perfil; codifica la contraseña antes de guardar. |
+| `crearConFavorito(email, pass, name, propertyId)` | Crea un usuario con perfil de inquilino y añade el inmueble indicado a su lista de deseos. Lanza una excepción si el identificador de inmueble no es válido o el inmueble no existe. |
+| `crearConFavorito(email, pass, name, propertyId, owner, renter)` | Crea el usuario con los perfiles seleccionados y añade el inmueble indicado a su lista de deseos. |
 
 El registro codifica la contraseña con el `PasswordEncoder` configurado antes de guardar el usuario.
 

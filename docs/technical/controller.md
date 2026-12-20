@@ -13,16 +13,16 @@
  | POST | `/Register` | Procesa el registro y muestra `Register` si ocurre un error |
  | GET | `/Formulary` | `Formulary` |
 
-En el registro, el formulario envía el nombre de usuario, el email y la contraseña. También puede incluir `next` y `favoritePropertyId` cuando el usuario llega desde la lista de deseos.
+En el registro, el formulario envía el nombre de usuario, el email, la contraseña, su confirmación y uno o más perfiles (`OWNER`, `RENTER`). También incluye el token CSRF y puede enviar `next` y `favoritePropertyId` cuando el usuario llega desde la lista de deseos.
 
 ## Flujo de registro
 
 1. El usuario envía el formulario a `POST /Register`.
-2. `HomeController` llama a `UserService` para crear la cuenta. Si se recibió un `favoritePropertyId`, también solicita añadir ese inmueble a la lista de deseos.
-3. Si no se solicita continuar en `/listaDeseos` ni se envía un inmueble favorito, el controlador redirige a `/login` después de crear la cuenta.
-4. Si el registro incluye un inmueble favorito o `next` es `/listaDeseos`, el controlador autentica al usuario y guarda el contexto de seguridad.
-5. Después de la autenticación, redirige a `/listaDeseos` si se incluyó un inmueble favorito; si no, usa la ruta válida indicada por `next` (por defecto, `/`).
-6. Si ocurre un error, vuelve a mostrar `Register` con un mensaje.
+2. `HomeController` valida los campos, la coincidencia de las contraseñas y los perfiles permitidos, y llama a `UserService` para crear la cuenta.
+3. `UserService` valida el email, rechaza duplicados, codifica la contraseña y guarda los perfiles elegidos.
+4. Si se recibió un `favoritePropertyId`, también añade ese inmueble a la lista de deseos. Si `next` es `/listaDeseos` o se envía un inmueble favorito, el controlador autentica al usuario y guarda el contexto de seguridad.
+5. El registro normal redirige a `/`; el flujo de lista de deseos autenticado regresa a `/listaDeseos`.
+6. Si ocurre un error de validación o el email ya está registrado, vuelve a mostrar `Register` con un mensaje.
 
 ## ProfileController
 
