@@ -417,7 +417,7 @@ El plan debe actualizarse cuando:
   - Reservas con pago simulado: fechas, solapes, perfil de inquilino, total, redirección y errores controlados; roles al iniciar sesión, registro y cifrado de contraseñas.
 - **Pruebas automatizadas relevantes:** 
   - `PropertyPublishServiceTest` y `PropertyControllerRedirectTest`, implementadas con JUnit y Mockito.
-  - `BookingServiceTest`, `BookingControllerTest`, `CustomUserDetailsServiceTest`, `UserServiceTest` y `DataInitializerTest`, sin Spring ni `@Autowired`; solo `RentalPlatformApplicationTests` arranca el contexto.
+  - `BookingServiceTest`, `BookingControllerTest`, `CustomUserDetailsServiceTest`, `UserServiceTest` y `DataInitializerTest`, sin Spring; solo `RentalPlatformApplicationTests` arranca el contexto.
 - **Carencias actuales:** 
   - No se ha comprobado el flujo HTTP completo ni la protección de `/reservar/**` con `SecurityConfig`.
   - Los datos de ejecución de la sección 9 y la 10.1 son anteriores a las pruebas de reservas y login.
