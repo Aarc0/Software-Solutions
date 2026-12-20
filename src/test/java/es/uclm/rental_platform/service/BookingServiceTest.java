@@ -201,4 +201,47 @@ class BookingServiceTest {
         assertThrows(IllegalArgumentException.class,
                 () -> bookingService.findPendingRequestForOwner(7L, "other-owner@test.com"));
     }
+
+    @Test
+    void shouldAcceptOwnedPendingRequestAndMarkItActiveButUnpaid() {
+        Booking request = new Booking(property, null, LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 22), BookingApprovalStatus.PENDING);
+        when(bookingRepository.findByIdAndProperty_Owner_User_EmailAndApprovalStatus(
+                7L, "owner@test.com", BookingApprovalStatus.PENDING)).thenReturn(Optional.of(request));
+
+        Booking accepted = bookingService.acceptPendingRequest(7L, "owner@test.com");
+
+        assertEquals(BookingApprovalStatus.ACCEPTED, accepted.getApprovalStatus());
+        assertTrue(accepted.isActive());
+        assertFalse(accepted.isPaid());
+        verify(bookingRepository).save(request);
+    }
+
+    @Test
+    void shouldRejectOwnedPendingRequestAndKeepItInactive() {
+        Booking request = new Booking(property, null, LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 22), BookingApprovalStatus.PENDING);
+        when(bookingRepository.findByIdAndProperty_Owner_User_EmailAndApprovalStatus(
+                7L, "owner@test.com", BookingApprovalStatus.PENDING)).thenReturn(Optional.of(request));
+
+        Booking rejected = bookingService.rejectPendingRequest(7L, "owner@test.com");
+
+        assertEquals(BookingApprovalStatus.REJECTED, rejected.getApprovalStatus());
+        assertFalse(rejected.isActive());
+        assertFalse(rejected.isPaid());
+        verify(bookingRepository).save(request);
+    }
+
+    @Test
+    void shouldNotAcceptRequestWhenDatesBecameUnavailable() {
+        Booking request = new Booking(property, null, LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 22), BookingApprovalStatus.PENDING);
+        when(bookingRepository.findByIdAndProperty_Owner_User_EmailAndApprovalStatus(
+                7L, "owner@test.com", BookingApprovalStatus.PENDING)).thenReturn(Optional.of(request));
+        when(bookingRepository.existsByIdNotAndProperty_IdAndActiveTrueAndStartDateLessThanAndEndDateGreaterThan(
+                7L, null, request.getEndDate(), request.getStartDate())).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class, () -> bookingService.acceptPendingRequest(7L, "owner@test.com"));
+        verify(bookingRepository, never()).save(any(Booking.class));
+    }
 }

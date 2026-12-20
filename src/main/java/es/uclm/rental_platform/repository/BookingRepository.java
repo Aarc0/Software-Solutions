@@ -31,4 +31,11 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
 
     boolean existsByProperty_IdAndApprovalStatusAndStartDateLessThanAndEndDateGreaterThan(
             Long propertyId, BookingApprovalStatus approvalStatus, LocalDate endDate, LocalDate startDate);
+
+    boolean existsByIdNotAndProperty_IdAndActiveTrueAndStartDateLessThanAndEndDateGreaterThan(
+            Long bookingId, Long propertyId, LocalDate endDate, LocalDate startDate);
+
+    boolean existsByIdNotAndProperty_IdAndApprovalStatusAndStartDateLessThanAndEndDateGreaterThan(
+            Long bookingId, Long propertyId, BookingApprovalStatus approvalStatus,
+            LocalDate endDate, LocalDate startDate);
 }

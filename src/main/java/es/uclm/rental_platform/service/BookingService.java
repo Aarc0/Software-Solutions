@@ -152,4 +152,27 @@ public class BookingService {
         return request.orElseThrow(() -> new IllegalArgumentException(
                 "La solicitud no existe o no pertenece al propietario autenticado"));
     }
+
+    @Transactional
+    public Booking acceptPendingRequest(Long bookingId, String ownerEmail) {
+        Booking request = findPendingRequestForOwner(bookingId, ownerEmail);
+        if (bookingRepository.existsByIdNotAndProperty_IdAndActiveTrueAndStartDateLessThanAndEndDateGreaterThan(
+                bookingId, request.getProperty().getId(), request.getEndDate(), request.getStartDate())
+                || bookingRepository.existsByIdNotAndProperty_IdAndApprovalStatusAndStartDateLessThanAndEndDateGreaterThan(
+                        bookingId, request.getProperty().getId(), BookingApprovalStatus.PENDING,
+                        request.getEndDate(), request.getStartDate())) {
+            throw new IllegalArgumentException("Las fechas de la solicitud ya no están disponibles");
+        }
+        request.setApprovalStatus(BookingApprovalStatus.ACCEPTED);
+        request.setActive(true);
+        return bookingRepository.save(request);
+    }
+
+    @Transactional
+    public Booking rejectPendingRequest(Long bookingId, String ownerEmail) {
+        Booking request = findPendingRequestForOwner(bookingId, ownerEmail);
+        request.setApprovalStatus(BookingApprovalStatus.REJECTED);
+        request.setActive(false);
+        return bookingRepository.save(request);
+    }
 }
