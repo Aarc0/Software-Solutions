@@ -43,7 +43,8 @@ public class BookingService {
 
     @Transactional(readOnly = true)
     public Property findProperty(Long propertyId) {
-        return findPropertyFromRepository(propertyId);
+        return propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el inmueble solicitado"));
     }
 
     private void validateDates(LocalDate startDate, LocalDate endDate) {

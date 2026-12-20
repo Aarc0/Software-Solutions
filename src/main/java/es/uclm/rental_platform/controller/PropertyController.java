@@ -79,6 +79,8 @@ public class PropertyController {
         this.propertyService.crear(property, fotos);
         logger.info("POST /publish recibido correctamente");
         return "redirect:/";
+    }
+
     @GetMapping("/properties")
     public String listProperties(Model model, @AuthenticationPrincipal UserDetails userDetails) {
         List<Property> properties = propertyService.findAll();

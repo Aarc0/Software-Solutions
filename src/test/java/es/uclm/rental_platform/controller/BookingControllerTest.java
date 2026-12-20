@@ -29,6 +29,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import es.uclm.rental_platform.domain.Booking;
 import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.ReservationMode;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.BookingRepository;
 import es.uclm.rental_platform.repository.PropertyRepository;
@@ -259,6 +260,7 @@ class BookingControllerTest {
 
     @Test
     void shouldCreateReservationRequestAndReturnToProfile() {
+        property.setReservationMode(ReservationMode.OWNER_APPROVAL);
         LocalDate startDate = LocalDate.now().plusDays(2);
         LocalDate endDate = startDate.plusDays(2);
         Principal principal = () -> "renter@test.com";
@@ -270,7 +272,6 @@ class BookingControllerTest {
 
         assertEquals("redirect:/perfil", view);
         assertEquals("Solicitud enviada al propietario para su aprobación.", redirectAttributes.getFlashAttributes().get("bookingRequested"));
-        verify(bookingService).requestBooking(principal.getName(), 1L, startDate, endDate,
-                CancelPolicy.REFUNDABLE);
+        verify(bookingRepository).save(any(Booking.class));
     }
 }

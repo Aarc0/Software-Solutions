@@ -37,6 +37,8 @@ import es.uclm.rental_platform.repository.UserRepository;
 class BookingServiceTest {
 
     private BookingRepository bookingRepository;
+    private PropertyRepository propertyRepository;
+    private UserRepository userRepository;
     private BookingService bookingService;
     private Property property;
     private User renterUser;
@@ -45,8 +47,8 @@ class BookingServiceTest {
     @BeforeEach
     void setUp() {
         bookingRepository = mock(BookingRepository.class);
-        PropertyRepository propertyRepository = mock(PropertyRepository.class);
-        UserRepository userRepository = mock(UserRepository.class);
+        propertyRepository = mock(PropertyRepository.class);
+        userRepository = mock(UserRepository.class);
         Clock fixedClock = Clock.fixed(Instant.parse("2026-12-16T10:00:00Z"), ZoneId.of("UTC"));
         today = LocalDate.now(fixedClock);
         bookingService = new BookingService(bookingRepository, propertyRepository, userRepository, fixedClock);
@@ -72,16 +74,16 @@ class BookingServiceTest {
         Booking reserva = bookingService.confirmPaidBooking("renter@test.com", 1L, entrada, salida,
                 CancelPolicy.REFUNDABLE);
 
-        assertEquals(BookingApprovalStatus.ACCEPTED, booking.getApprovalStatus());
-        assertEquals(320.0, booking.getTotalPrice());
-        assertEquals(CancelPolicy.REFUNDABLE, booking.getCancelPolicy());
-        assertTrue(booking.isActive());
-        assertTrue(booking.isPaid());
-        assertEquals(startDate, booking.getStartDate());
-        assertEquals(endDate, booking.getEndDate());
-        assertEquals(property, booking.getProperty());
-        assertEquals(user.getRenter(), booking.getRenter());
-        verify(bookingRepository).save(booking);
+        assertEquals(BookingApprovalStatus.ACCEPTED, reserva.getApprovalStatus());
+        assertEquals(320.0, reserva.getTotalPrice());
+        assertEquals(CancelPolicy.REFUNDABLE, reserva.getCancelPolicy());
+        assertTrue(reserva.isActive());
+        assertTrue(reserva.isPaid());
+        assertEquals(entrada, reserva.getStartDate());
+        assertEquals(salida, reserva.getEndDate());
+        assertEquals(property, reserva.getProperty());
+        assertEquals(renterUser.getRenter(), reserva.getRenter());
+        verify(bookingRepository).save(reserva);
     }
 
     @Test
