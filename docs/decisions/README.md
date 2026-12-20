@@ -33,3 +33,12 @@ Además de las decisiones también es buena idea que el archivo sirva para refle
  **Descripción**
  Se ha decidido cambiar la configuración del archivo application.properties ubicado en la carpeta resources para hacer que la base de datos guarde las entidades creadas, eliminando así la necesidad de tener que estar creando datos de prueba cada vez que se inicializaba la aplicación.
  Con esto ya cada vez que se apague y se encienda la aplicación los datos seguirán guardados en la carpeta [`Software-Solutions/data/DB_Persistance.mv.db`](Software-Solutions/data/DB_Persistance.mv.db).
+
+
+## Uso de mockito para testing
+
+**Estado** Aceptada
+**Fecha** 25/11/2026
+
+**Descripcion**
+Se ha decidido usar la librería de Mockito para ayudar a hacer test ya que permite simular objetos y definir el comportamiento esperado de los metodos

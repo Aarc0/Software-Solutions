@@ -1,15 +1,16 @@
 package es.uclm.rental_platform.service;
 
-import java.util.List;
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
@@ -20,74 +21,70 @@ import es.uclm.rental_platform.repository.UserRepository;
 class CustomUserDetailsServiceTest {
 
     private UserRepository userRepository;
-    private CustomUserDetailsService service;
+    private CustomUserDetailsService userDetailsService;
 
     @BeforeEach
     void setUp() {
         userRepository = mock(UserRepository.class);
-        service = new CustomUserDetailsService(userRepository);
+        userDetailsService = new CustomUserDetailsService(userRepository);
     }
 
-    private List<String> rolesDe(UserDetails detalles) {
-        return detalles.getAuthorities().stream().map(autoridad -> autoridad.getAuthority()).toList();
-    }
-
-    @Test
-    void usuarioConPerfilDeInquilinoRecibeSoloElRolRenter() {
-        User user = new User("miguel@test.com", "hash-de-miguel", "Miguel");
-        user.becomeRenter();
-        when(userRepository.findByEmail("miguel@test.com")).thenReturn(Optional.of(user));
-
-        assertEquals(List.of("ROLE_RENTER"), rolesDe(service.loadUserByUsername("miguel@test.com")));
+    private Set<String> rolesOf(UserDetails details) {
+        return details.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .collect(Collectors.toSet());
     }
 
     @Test
-    void usuarioConPerfilDePropietarioRecibeSoloElRolOwner() {
-        User user = new User("aitor@test.com", "hash-de-aitor", "Aitor");
-        user.becomeOwner();
-        when(userRepository.findByEmail("aitor@test.com")).thenReturn(Optional.of(user));
-
-        assertEquals(List.of("ROLE_OWNER"), rolesDe(service.loadUserByUsername("aitor@test.com")));
-    }
-
-    @Test
-    void usuarioConAmbosPerfilesRecibeLosDosRoles() {
-        User user = new User("mixto@test.com", "hash", "Mixto");
+    void shouldLoadUserWithBothAssignedRoles() {
+        User user = new User("both@test.com", "hashed", "Alex");
         user.becomeOwner();
         user.becomeRenter();
-        when(userRepository.findByEmail("mixto@test.com")).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
-        List<String> roles = rolesDe(service.loadUserByUsername("mixto@test.com"));
+        UserDetails details = userDetailsService.loadUserByUsername(user.getEmail());
 
-        assertEquals(2, roles.size());
-        assertTrue(roles.contains("ROLE_OWNER"));
-        assertTrue(roles.contains("ROLE_RENTER"));
+        assertEquals(user.getEmail(), details.getUsername());
+        assertEquals("hashed", details.getPassword());
+        assertEquals(Set.of("ROLE_OWNER", "ROLE_RENTER"), rolesOf(details));
     }
 
     @Test
-    void devuelveElEmailComoUsuarioYLaContrasenaGuardadaSinCambiarla() {
-        User user = new User("miguel@test.com", "hash-de-miguel", "Miguel");
+    void shouldGiveOnlyRenterRoleToUserWithRenterProfile() {
+        User user = new User("renter@test.com", "hashed", "Miguel");
         user.becomeRenter();
-        when(userRepository.findByEmail("miguel@test.com")).thenReturn(Optional.of(user));
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
-        UserDetails detalles = service.loadUserByUsername("miguel@test.com");
+        UserDetails details = userDetailsService.loadUserByUsername(user.getEmail());
 
-        assertEquals("miguel@test.com", detalles.getUsername());
-        assertEquals("hash-de-miguel", detalles.getPassword());
+        assertEquals(Set.of("ROLE_RENTER"), rolesOf(details));
     }
 
     @Test
-    void usuarioSinPerfilNoPuedeIniciarSesion() {
-        User user = new User("sin@test.com", "hash", "Sin perfil");
-        when(userRepository.findByEmail("sin@test.com")).thenReturn(Optional.of(user));
+    void shouldGiveOnlyOwnerRoleToUserWithOwnerProfile() {
+        User user = new User("owner@test.com", "hashed", "Aitor");
+        user.becomeOwner();
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
-        assertThrows(UsernameNotFoundException.class, () -> service.loadUserByUsername("sin@test.com"));
+        UserDetails details = userDetailsService.loadUserByUsername(user.getEmail());
+
+        assertEquals(Set.of("ROLE_OWNER"), rolesOf(details));
     }
 
     @Test
-    void usuarioQueNoExisteNoPuedeIniciarSesion() {
-        when(userRepository.findByEmail("nadie@test.com")).thenReturn(Optional.empty());
+    void shouldRejectUnknownUser() {
+        when(userRepository.findByEmail("missing@test.com")).thenReturn(Optional.empty());
 
-        assertThrows(UsernameNotFoundException.class, () -> service.loadUserByUsername("nadie@test.com"));
+        assertThrows(UsernameNotFoundException.class,
+                () -> userDetailsService.loadUserByUsername("missing@test.com"));
+    }
+
+    @Test
+    void shouldRejectUserWithoutAssignedProfile() {
+        User user = new User("unassigned@test.com", "hashed", "Sam");
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+
+        assertThrows(UsernameNotFoundException.class,
+                () -> userDetailsService.loadUserByUsername(user.getEmail()));
     }
 }
