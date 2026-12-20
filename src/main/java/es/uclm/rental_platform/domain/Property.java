@@ -49,6 +49,20 @@ public class Property {
     @Column(name = "type", nullable = false)
     private String type;
 
+    // Components used by the property publication form from the wishlist branch.
+    // Nullable columns keep properties already stored in the database compatible.
+    @Column
+    private String city;
+
+    @Column
+    private String street;
+
+    @Column
+    private String portal;
+
+    @Column
+    private String floor;
+
     // Kept nullable in the schema so existing rows without a mode can be treated as DIRECT.
     @Enumerated(EnumType.STRING)
     @Column(name = "reservation_mode")
@@ -152,6 +166,38 @@ public class Property {
 
     public String getAddress(){
       return address;
+    }
+
+    public String getCity() {
+      return city;
+    }
+
+    public void setCity(String city) {
+      this.city = city;
+    }
+
+    public String getStreet() {
+      return street;
+    }
+
+    public void setStreet(String street) {
+      this.street = street;
+    }
+
+    public String getPortal() {
+      return portal;
+    }
+
+    public void setPortal(String portal) {
+      this.portal = portal;
+    }
+
+    public String getFloor() {
+      return floor;
+    }
+
+    public void setFloor(String floor) {
+      this.floor = floor;
     }
 
     public String getType(){
@@ -365,8 +411,30 @@ public class Property {
     @PrePersist
     @PreUpdate
     private void normalizeReservationMode() {
+      buildAddressFromComponents();
       if (reservationMode == null) {
         reservationMode = ReservationMode.DIRECT;
+      }
+    }
+
+    private void buildAddressFromComponents() {
+      StringBuilder composedAddress = new StringBuilder();
+      appendAddressPart(composedAddress, city);
+      appendAddressPart(composedAddress, street);
+      appendAddressPart(composedAddress, portal == null || portal.isBlank() ? null : "Portal " + portal.trim());
+      appendAddressPart(composedAddress, floor == null || floor.isBlank() ? null : "Piso " + floor.trim());
+
+      if (!composedAddress.isEmpty()) {
+        address = composedAddress.toString();
+      }
+    }
+
+    private void appendAddressPart(StringBuilder addressBuilder, String part) {
+      if (part != null && !part.isBlank()) {
+        if (!addressBuilder.isEmpty()) {
+          addressBuilder.append(", ");
+        }
+        addressBuilder.append(part.trim());
       }
     }
 
