@@ -53,14 +53,12 @@ public class SecurityConfig {
             .headers(headers -> headers
                 .frameOptions(frame -> frame.sameOrigin())
             )
-            .formLogin(form -> form.loginPage("/login").permitAll()).rememberMe(Customizer.withDefaults());//Habilita el login hecho por el equipo.
-                
             .securityContext(context -> context.securityContextRepository(securityContextRepository))
             .formLogin(form -> form
                 .loginPage("/login")
                 .usernameParameter("usuarioemail")
                 .passwordParameter("contrasena")
-                .permitAll());//Habilita el login hecho por el equipo.
+                .permitAll())
             .rememberMe(Customizer.withDefaults()); // Habilita el "recordarme"
 
         return http.build();

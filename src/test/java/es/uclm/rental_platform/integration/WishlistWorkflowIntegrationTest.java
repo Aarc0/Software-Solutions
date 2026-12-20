@@ -99,9 +99,11 @@ class WishlistWorkflowIntegrationTest {
         MvcResult registration = mockMvc.perform(post("/Register")
                         .session(registrationForm.session())
                         .param("_csrf", registrationForm.token())
-                        .param("usuarioemail", "Ana")
+                        .param("username", "Ana")
                         .param("email", "new-renter@example.com")
-                        .param("contrasena", "secure-password")
+                        .param("password", "secure-password")
+                        .param("confirmPassword", "secure-password")
+                        .param("roles", "RENTER")
                         .param("next", "/listaDeseos")
                         .param("favoritePropertyId", property.getId().toString()))
                 .andExpect(status().is3xxRedirection())
@@ -193,9 +195,11 @@ class WishlistWorkflowIntegrationTest {
         MvcResult registration = mockMvc.perform(post("/Register")
                         .session(registrationForm.session())
                         .param("_csrf", registrationForm.token())
-                        .param("usuarioemail", "List Visitor")
+                        .param("username", "List Visitor")
                         .param("email", "list-visitor@example.com")
-                        .param("contrasena", "list-visitor-secret")
+                        .param("password", "list-visitor-secret")
+                        .param("confirmPassword", "list-visitor-secret")
+                        .param("roles", "RENTER")
                         .param("next", "/listaDeseos"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/listaDeseos"))
@@ -222,17 +226,19 @@ class WishlistWorkflowIntegrationTest {
     }
 
     @Test
-    void shouldKeepExistingRegistrationFlowWhenNoFavoriteWasSelected() throws Exception {
+    void shouldReturnToHomeAfterRegularRegistration() throws Exception {
         CsrfForm form = loadCsrfForm("/Register");
 
         mockMvc.perform(post("/Register")
                         .session(form.session())
                         .param("_csrf", form.token())
-                        .param("usuarioemail", "Regular User")
+                        .param("username", "Regular User")
                         .param("email", "regular-user@example.com")
-                        .param("contrasena", "regular-secret"))
+                        .param("password", "regular-secret")
+                        .param("confirmPassword", "regular-secret")
+                        .param("roles", "RENTER"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+                .andExpect(redirectedUrl("/"));
 
         assertTrue(userRepository.findByEmail("regular-user@example.com").isPresent());
     }
@@ -242,9 +248,11 @@ class WishlistWorkflowIntegrationTest {
         MvcResult result = mockMvc.perform(post("/Register")
                         .session(form.session())
                         .param("_csrf", form.token())
-                        .param("usuarioemail", "Wishlist User")
+                        .param("username", "Wishlist User")
                         .param("email", "wishlist-user@example.com")
-                        .param("contrasena", "wishlist-secret")
+                        .param("password", "wishlist-secret")
+                        .param("confirmPassword", "wishlist-secret")
+                        .param("roles", "RENTER")
                         .param("next", "/listaDeseos")
                         .param("favoritePropertyId", property.getId().toString()))
                 .andExpect(status().is3xxRedirection())

@@ -2,26 +2,21 @@ package es.uclm.rental_platform.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
+import java.util.regex.Pattern;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import java.util.List;
-
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import java.util.List;
-
-import es.uclm.rental_platform.service.UserService;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -35,6 +30,7 @@ public class HomeController {
 
     private static final String PROPERTY_MODEL_ATTRIBUTE = "properties";
     private static final String WISHLIST_PATH = "/listaDeseos";
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     private final PropertyService propertyService;
     private final UserService userService;
@@ -75,48 +71,66 @@ public class HomeController {
         return "Register";
     }
 
-public String register(@RequestParam String usuarioemail,
-        @RequestParam String email,
-        @RequestParam String contrasena,
-        @RequestParam(name = "next", required = false) String next,
-        @RequestParam(name = "favoritePropertyId", required = false) Long favoritePropertyId,
-        HttpServletRequest request,
-        HttpServletResponse response,
-        Model model) {
-    try {
-        String name = (usuarioemail != null && !usuarioemail.isBlank())
-                ? usuarioemail
-                : "Usuario";
-        String safeReturnPath = safeNext(next);
-
-        if (favoritePropertyId == null) {
-            userService.crear(email, contrasena, name);
-            if (!WISHLIST_PATH.equals(safeReturnPath)) {
-                return "redirect:/login";
-            }
-        } else {
-            userService.crearConFavorito(email, contrasena, name, favoritePropertyId);
-        }
-
-        Authentication authentication = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(email, contrasena));
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
-
-        if (request.getSession(false) != null) {
-            request.changeSessionId();
-        }
-
-        securityContextRepository.saveContext(context, request, response);
-        return "redirect:" + (favoritePropertyId != null ? WISHLIST_PATH : safeReturnPath);
-    } catch (Exception e) {
-        model.addAttribute("errorMessage", "No se pudo registrar: " + e.getMessage());
+    @PostMapping("/Register")
+    public String register(@RequestParam String username,
+            @RequestParam String email,
+            @RequestParam String password,
+            @RequestParam String confirmPassword,
+            @RequestParam(required = false) List<String> roles,
+            @RequestParam(name = "next", required = false) String next,
+            @RequestParam(name = "favoritePropertyId", required = false) Long favoritePropertyId,
+            HttpServletRequest request,
+            HttpServletResponse response,
+            Model model) {
         model.addAttribute("next", safeNext(next));
         model.addAttribute("favoritePropertyId", favoritePropertyId);
-        return "Register";
+
+        if (username.isBlank() || email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            return "Register";
+        }
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            return "Register";
+        }
+        if (!password.equals(confirmPassword)) {
+            model.addAttribute("error", "Las contraseñas no coinciden.");
+            return "Register";
+        }
+        if (roles == null || roles.isEmpty()
+                || roles.stream().anyMatch(role -> !"OWNER".equals(role) && !"RENTER".equals(role))) {
+            model.addAttribute("error", "Selecciona al menos un perfil válido.");
+            return "Register";
+        }
+
+        boolean owner = roles.contains("OWNER");
+        boolean renter = roles.contains("RENTER");
+        boolean continueToWishlist = WISHLIST_PATH.equals(safeNext(next));
+        try {
+            if (favoritePropertyId == null) {
+                userService.crear(email, password, username, owner, renter);
+                if (!continueToWishlist) {
+                    return "redirect:/";
+                }
+            } else {
+                userService.crearConFavorito(email, password, username, favoritePropertyId, owner, renter);
+            }
+
+            Authentication authentication = authenticationManager.authenticate(
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, password));
+            SecurityContext context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(authentication);
+            SecurityContextHolder.setContext(context);
+            if (request.getSession(false) != null) {
+                request.changeSessionId();
+            }
+            securityContextRepository.saveContext(context, request, response);
+            return "redirect:" + WISHLIST_PATH;
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("error", exception.getMessage());
+            return "Register";
+        }
     }
-}
 
     @GetMapping("/Formulary")
     public String formulary() {

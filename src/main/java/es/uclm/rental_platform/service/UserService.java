@@ -1,6 +1,7 @@
 package es.uclm.rental_platform.service;
 
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -18,6 +19,7 @@ import es.uclm.rental_platform.repository.UserRepository;
 public class UserService {
     private static final String USER_EMAIL_REQUIRED_MESSAGE = "El email del usuario es obligatorio";
     private static final String USER_NOT_FOUND_MESSAGE_PREFIX = "El usuario no existe: ";
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     private final UserRepository userRepository;
     private final PropertyRepository propertyRepository;
@@ -37,12 +39,24 @@ public class UserService {
     }
 
     public User crear(String email, String pass, String name) {
+        return crear(email, pass, name, false, true);
+    }
+
+    public User crear(String email, String pass, String name, boolean owner, boolean renter) {
+        validateRegistration(email, pass, name);
+        if (!owner && !renter) {
+            throw new IllegalArgumentException("El usuario debe tener al menos un perfil");
+        }
         if (userRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("Este email ya esta registrado");
         }
         User user = new User(email, passwordEncoder.encode(pass), name);
-        // por defecto damos perfil de inquilino para poder reservar
-        user.becomeRenter();
+        if (owner) {
+            user.becomeOwner();
+        }
+        if (renter) {
+            user.becomeRenter();
+        }
         return userRepository.save(user);
     }
 
@@ -52,6 +66,30 @@ public class UserService {
         User user = crear(email, pass, name);
         addFavorite(user, propertyId);
         return user;
+    }
+
+    @Transactional
+    public User crearConFavorito(String email, String pass, String name, Long propertyId,
+            boolean owner, boolean renter) {
+        validatePropertyId(propertyId);
+        User user = crear(email, pass, name, owner, renter);
+        addFavorite(user, propertyId);
+        return user;
+    }
+
+    private void validateRegistration(String email, String pass, String name) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException(USER_EMAIL_REQUIRED_MESSAGE);
+        }
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            throw new IllegalArgumentException("El email no tiene un formato válido");
+        }
+        if (pass == null || pass.isBlank()) {
+            throw new IllegalArgumentException("La contraseña es obligatoria");
+        }
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("El nombre de usuario es obligatorio");
+        }
     }
 
     @Transactional(readOnly = true)

@@ -61,12 +61,12 @@ class RegistrationControllerMvcTest {
     }
 
     @Test
-    void shouldRegisterUserWithBothSelectedProfilesAndRedirectToLogin() throws Exception {
+    void shouldRegisterUserWithBothSelectedProfilesAndRedirectToHome() throws Exception {
         // Arrange y act: se envía el formulario con ambos perfiles y un token CSRF válido.
         mockMvc.perform(validRegistration()
                         .param("roles", "OWNER", "RENTER"))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(view().name("redirect:/login"));
+                .andExpect(view().name("redirect:/"));
 
         verify(userService).crear("ana@example.com", "clave", "Ana", true, true);
     }
@@ -149,8 +149,10 @@ class RegistrationControllerMvcTest {
     @Test
     void shouldRejectMalformedEmailBeforeCallingService() throws Exception {
         // El formato debe validarse en el servidor, no depender solo de type="email" en el HTML.
-        mockMvc.perform(validRegistration()
-                        .param("email", "no-es-un-correo")
+        Map<String, String> parameters = validParameters();
+        parameters.put("email", "no-es-un-correo");
+
+        mockMvc.perform(registration(parameters)
                         .param("roles", "RENTER"))
                 .andExpect(status().isBadRequest());
 
