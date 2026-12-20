@@ -1,50 +1,46 @@
 package es.uclm.rental_platform.domain;
 
+import java.util.regex.Pattern;
+
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import es.uclm.rental_platform.repository.UserRepository;
-import es.uclm.rental_platform.repository.PropertyRepository;
 
+@Configuration
+public class DataInitializer {
+    private static final String RENTER_TEST_CREDENTIAL = "renter";
+    private static final String OWNER_TEST_CREDENTIAL = "owner";
+    private static final Pattern BCRYPT_HASH =
+            Pattern.compile("^\\$2[aby]\\$\\d{2}\\$[./A-Za-z0-9]{53}$");
 
-@Configuration 
-public class DataInitializer 
-{
-    @Bean 
-    CommandLineRunner init(UserRepository userRepository, PropertyRepository propertyRepository)
-    { // Creación de dato de prueba mediante el commandLineRuner
+    @Bean
+    CommandLineRunner init(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
-            User u1 = new User("p1@test.com", "pass", "ana");
-            u1.becomeOwner();
-            userRepository.save(u1);
+            userRepository.findAll().stream()
+                    .filter(user -> !isBcryptHash(user.getPass()))
+                    .forEach(user -> {
+                        user.setPass(passwordEncoder.encode(user.getPass()));
+                        userRepository.save(user);
+                    });
 
-            User u2 = new User("p2@test.com","pass","ricardo");
-            u2.becomeOwner();
-            userRepository.save(u2);
+            User renter = userRepository.findByEmail(RENTER_TEST_CREDENTIAL)
+                    .orElseGet(() -> new User(RENTER_TEST_CREDENTIAL, "", "Renter de prueba"));
+            renter.becomeRenter();
+            renter.setPass(passwordEncoder.encode(RENTER_TEST_CREDENTIAL));
+            userRepository.save(renter);
 
-            User u3 = new User("p3@test.com", "pass", "miguel");
-            u3.becomeRenter();
-            userRepository.save(u3);
-
-            User u4 = new User("p4@test.com","pass","marios");
-            u4.becomeRenter();
-            userRepository.save(u4);
-
-            Property p1 = new Property(u1.getOwner(),"Calle constitucion", "storage_room",(double)2,  75);
-            propertyRepository.save(p1);
-
-            Property p2 = new Property(u1.getOwner(),"Calle hidalgo", "flat", (double)4,  187);
-            propertyRepository.save(p2);
-
-            Property p3 = new Property(u2.getOwner(),"Calle carlos III", "office", (double)6,  200);
-            propertyRepository.save(p3);
-
-            Property p4 = new Property(u2.getOwner(),"Calle aguacate", "local_or_warehouse", (double)8,  1465);
-            propertyRepository.save(p4);
-
-            
-
+            User owner = userRepository.findByEmail(OWNER_TEST_CREDENTIAL)
+                    .orElseGet(() -> new User(OWNER_TEST_CREDENTIAL, "", "Owner de prueba"));
+            owner.becomeOwner();
+            owner.setPass(passwordEncoder.encode(OWNER_TEST_CREDENTIAL));
+            userRepository.save(owner);
         };
+    }
+
+    private boolean isBcryptHash(String password) {
+        return password != null && BCRYPT_HASH.matcher(password).matches();
     }
 }
