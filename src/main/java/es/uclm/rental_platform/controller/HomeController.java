@@ -1,20 +1,20 @@
 package es.uclm.rental_platform.controller;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import java.util.List;
-
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +23,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.service.PropertyService;
 import es.uclm.rental_platform.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 public class HomeController {
@@ -123,7 +125,18 @@ public class HomeController {
         return "/listaDeseos".equals(next) ? "/listaDeseos" : "/";
     }
     @GetMapping("/List")
-    public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model){
+    public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model,
+            Authentication authentication){
+        boolean authenticated = authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
+        // Solo un inquilino puede añadir favoritos; un invitado es dirigido al registro (que crea un inquilino).
+        boolean renter = authenticated && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_RENTER".equals(authority.getAuthority()));
+        model.addAttribute("authenticated", authenticated);
+        model.addAttribute("canWishlist", renter);
+        model.addAttribute("wishlistIds", renter
+                ? userService.obtenerIdsListaDeseos(authentication.getName())
+                : Set.of());
         try {
             model.addAttribute("properties", propertyService.search(filters));
         } catch (IllegalArgumentException exception) {

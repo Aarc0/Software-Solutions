@@ -1,37 +1,42 @@
 package es.uclm.rental_platform.integration;
 
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
-
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.PersistenceContext;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.mock.web.MockHttpSession;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
-import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.domain.Photos;
+import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
 import es.uclm.rental_platform.service.UserService;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 /** End-to-end checks for wishlist persistence, navigation, registration and request security. */
 @SpringBootTest(properties = {
@@ -128,9 +133,9 @@ class WishlistWorkflowIntegrationTest {
         propertyRepository.saveAndFlush(property);
         MockHttpSession authenticatedSession = registerWithFavorite(property);
 
-        MvcResult markedPage = mockMvc.perform(get("/properties").session(authenticatedSession))
+        MvcResult markedPage = mockMvc.perform(get("/List").session(authenticatedSession))
                 .andExpect(status().isOk())
-                .andExpect(view().name("properties"))
+                .andExpect(view().name("List"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("wishlist/remove")))
                 .andReturn();
         CsrfForm removeForm = csrfFormFrom(markedPage);
@@ -139,16 +144,17 @@ class WishlistWorkflowIntegrationTest {
                         .session(authenticatedSession)
                         .param("_csrf", removeForm.token()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/properties"));
+                .andExpect(redirectedUrl("/List"));
 
         mockMvc.perform(get("/listaDeseos").session(authenticatedSession))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Todavía no has guardado propiedades")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Todavía no has guardado propiedades")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/List\"")));
 
         assertFalse(userService.obtenerListaDeseos("wishlist-user@example.com").stream()
                 .anyMatch(savedProperty -> savedProperty.getId().equals(property.getId())));
 
-        MvcResult unmarkedPage = mockMvc.perform(get("/properties").session(authenticatedSession))
+        MvcResult unmarkedPage = mockMvc.perform(get("/List").session(authenticatedSession))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("wishlist-test.jpg")))
                 .andReturn();
@@ -157,7 +163,7 @@ class WishlistWorkflowIntegrationTest {
                         .session(authenticatedSession)
                         .param("_csrf", addForm.token()))
                 .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/properties"));
+                .andExpect(redirectedUrl("/List"));
 
         mockMvc.perform(get("/listaDeseos").session(authenticatedSession))
                 .andExpect(status().isOk())
@@ -215,10 +221,35 @@ class WishlistWorkflowIntegrationTest {
     void shouldLinkGuestStarToRegistrationWithTheSelectedProperty() throws Exception {
         Property property = saveProperty("Calle Registro 8");
 
-        mockMvc.perform(get("/properties"))
+        mockMvc.perform(get("/List"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "/Register?next=/listaDeseos&amp;favoritePropertyId=" + property.getId())));
+    }
+
+    @Test
+    void shouldNotOfferOrAllowFavoritesToUsersWithoutTheRenterRole() throws Exception {
+        Property property = saveProperty("Calle Propietario 9");
+        User owner = new User("owner-only@example.com", passwordEncoder.encode("owner-secret"), "Owner");
+        owner.becomeOwner();
+        userRepository.saveAndFlush(owner);
+
+        CsrfForm form = loadCsrfForm("/Register");
+        SecurityContext context = SecurityContextHolder.createEmptyContext();
+        context.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(
+                "owner-only@example.com", null, List.of(new SimpleGrantedAuthority("ROLE_OWNER"))));
+        form.session().setAttribute(HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context);
+
+        mockMvc.perform(get("/List").session(form.session()))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Calle Propietario 9")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("/wishlist"))))
+                .andExpect(content().string(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString("favoritePropertyId"))));
+
+        mockMvc.perform(post("/properties/{id}/wishlist", property.getId())
+                        .session(form.session())
+                        .param("_csrf", form.token()))
+                .andExpect(status().isForbidden());
     }
 
     @Test

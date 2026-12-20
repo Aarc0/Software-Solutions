@@ -1,10 +1,10 @@
 package es.uclm.rental_platform.config;
 
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -38,7 +38,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/error", "/login", "/Register", "/Formulary", "/css/**", "/js/**", "/uploads/**").permitAll()
                 .requestMatchers("/perfil").authenticated()
-                .requestMatchers("/properties/*/wishlist", "/properties/*/wishlist/remove").authenticated()
+                .requestMatchers("/properties/*/wishlist", "/properties/*/wishlist/remove").hasRole("RENTER")
                 .requestMatchers("/reservar/**").hasRole("RENTER")
                 .requestMatchers("/publish", "/Formulary").hasRole("OWNER")
                 .anyRequest().permitAll()
