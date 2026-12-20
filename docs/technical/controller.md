@@ -12,6 +12,15 @@
  | GET | `/Register` | `Register` |
  | GET | `/Formulary` | `Formulary` |
 
+## ProfileController
+
+- Gestiona la página del perfil y muestra las reservas del usuario autenticado.
+- Obtiene el email del usuario autenticado y solicita sus reservas a `ProfileService`.
+
+| Método | Ruta | Vista | Acceso |
+|---|---|---|---|
+| GET | `/perfil` | `profile` | Usuario autenticado |
+
 ## PropertyController
 
 - Gestiona la publicación de inmuebles y se comunica con PropertyService para la creación del inmueble

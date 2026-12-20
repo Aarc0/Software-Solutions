@@ -38,3 +38,14 @@ Las imágenes se guardan en la ruta definida por `app.upload.dir`. En la base de
 3. Crea un objeto `Photos` por cada archivo y lo asocia a la propiedad usando la ruta web `/uploads/<nombre>`.
 4. `PropertyRepository` guarda la propiedad y sus fotos asociadas.
 5. Si ocurre un error durante el guardado, se intenta eliminar los archivos que ya se habían guardado y se propaga la excepción.
+
+## ProfileService
+
+- Consulta las reservas asociadas al usuario autenticado mediante `BookingRepository`.
+- Solo devuelve reservas cuando el usuario tiene perfil de inquilino. Si el usuario no existe o no tiene ese perfil, devuelve una lista vacía.
+
+| Método | Acción |
+|---|---|
+| `findBookingsForUser(email)` | Recupera las reservas del usuario ordenadas por fecha de inicio descendente. La consulta carga el inmueble y sus fotos para mostrarlos en el perfil. |
+
+La vista `profile` muestra la dirección y las fechas de cada reserva, sus estados activa/inactiva y pagada/pendiente, y la primera foto del inmueble cuando está disponible. Si no hay reservas, muestra un mensaje indicando que no hay reservas que mostrar.
