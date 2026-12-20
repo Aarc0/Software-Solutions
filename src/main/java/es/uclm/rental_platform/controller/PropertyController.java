@@ -1,7 +1,11 @@
 package es.uclm.rental_platform.controller;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Controller;
@@ -17,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.service.PropertyService;
+import es.uclm.rental_platform.service.UserService;
 
 @Controller 
 public class PropertyController {
@@ -26,9 +31,18 @@ public class PropertyController {
 
     //Creacion del service
     private final PropertyService propertyService;
+    private final UserService userService;
 
+    @Autowired
+    public PropertyController(PropertyService propertyService, UserService userService) {
+        this.propertyService = propertyService;
+        this.userService = userService;
+    }
+
+    /** Retained for existing controller callers that only publish properties. */
     public PropertyController(PropertyService propertyService) {
         this.propertyService = propertyService;
+        this.userService = null;
     }
 
     @GetMapping("/publish")
@@ -56,6 +70,36 @@ public class PropertyController {
         this.propertyService.crear(property, fotos);
         logger.info("POST /publish recibido correctamente");
         return "redirect:/"; //Redirige al home.html
+    }
+
+    @GetMapping("/properties")
+    public String listProperties(Model model, @AuthenticationPrincipal UserDetails userDetails) {
+        List<Property> properties = propertyService.findAll();
+        Set<Long> wishlistIds = userDetails == null
+                ? Set.of()
+                : userService.obtenerIdsListaDeseos(userDetails.getUsername());
+        model.addAttribute("properties", properties);
+        model.addAttribute("wishlistIds", wishlistIds);
+        model.addAttribute("authenticated", userDetails != null);
+        return "properties";
+    }
+
+    @PostMapping("/properties/{id}/wishlist")
+    public String addToWishlist(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails == null) {
+            return "redirect:/login";
+        }
+        userService.agregarAListaDeseos(userDetails.getUsername(), id);
+        return "redirect:/properties";
+    }
+
+    @PostMapping("/properties/{id}/wishlist/remove")
+    public String removeFromWishlist(@PathVariable Long id, @AuthenticationPrincipal UserDetails userDetails) {
+        if (userDetails == null) {
+            return "redirect:/login";
+        }
+        userService.quitarDeListaDeseos(userDetails.getUsername(), id);
+        return "redirect:/properties";
     }
 
     //Adicion de exceptionHandler para controlar errores. Muy general

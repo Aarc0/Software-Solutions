@@ -107,4 +107,37 @@ class BookingServiceTest {
 
         verify(bookingRepository, never()).save(any(Booking.class));
     }
+
+    @Test
+    void shouldRejectNullDatesWithoutSavingBooking() {
+        assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
+                "renter@test.com", 1L, null, LocalDate.of(2026, 12, 20), CancelPolicy.REFUNDABLE));
+        verify(bookingRepository, never()).save(any(Booking.class));
+    }
+
+    @Test
+    void shouldRejectStayStartingInThePastWithoutSavingBooking() {
+        assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
+                "renter@test.com", 1L, LocalDate.of(2026, 12, 15), LocalDate.of(2026, 12, 20),
+                CancelPolicy.REFUNDABLE));
+        verify(bookingRepository, never()).save(any(Booking.class));
+    }
+
+    @Test
+    void shouldRejectNullCancellationPolicyWithoutSavingBooking() {
+        LocalDate startDate = LocalDate.of(2026, 12, 20);
+        assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
+                "renter@test.com", 1L, startDate, startDate.plusDays(1), null));
+        verify(bookingRepository, never()).save(any(Booking.class));
+    }
+
+    @Test
+    void shouldRejectUnknownPropertyWithoutSavingBooking() {
+        when(propertyRepository.findById(99L)).thenReturn(Optional.empty());
+        LocalDate startDate = LocalDate.of(2026, 12, 20);
+
+        assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
+                "renter@test.com", 99L, startDate, startDate.plusDays(1), CancelPolicy.REFUNDABLE));
+        verify(bookingRepository, never()).save(any(Booking.class));
+    }
 }
