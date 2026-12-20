@@ -375,12 +375,10 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 ### 10.4 Sonar — S8 · Contexto para nuevas necesidades de prueba
 
 - Problemas o incidencias que sugieren añadir o revisar pruebas:
-  - 
-  - 
+  - java:S6809 señaló llamadas internas a métodos transaccionales en `UserService` y `BookingService`. Se revisó el flujo de alta con favorito, consulta de favoritos, cálculo de precio y confirmación de reserva.
 
 - Pruebas añadidas o modificadas como consecuencia del análisis de calidad:
-  - 
-  - 
+  - No se añadieron pruebas nuevas. Pasaron `UserServiceTest` (2), `UserWishlistServiceTest` (8), `BookingServiceTest` (12), `BookingControllerTest` (17) y `WishlistWorkflowIntegrationTest` (7): 46 pruebas, sin fallos.
 
 > **La cobertura no se interpreta como un objetivo aislado.** Debe relacionarse con requisitos, casos de prueba, defectos que se pretende detectar y zonas relevantes del código.
 

@@ -15,6 +15,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import es.uclm.rental_platform.domain.User;
+import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
 
 /** Registro de usuarios: email repetido, contraseña cifrada y perfil por defecto. */
@@ -28,7 +29,7 @@ class UserServiceTest {
     void setUp() {
         userRepository = mock(UserRepository.class);
         passwordEncoder = new BCryptPasswordEncoder();
-        service = new UserService(userRepository, passwordEncoder);
+        service = new UserService(userRepository, mock(PropertyRepository.class), passwordEncoder);
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 

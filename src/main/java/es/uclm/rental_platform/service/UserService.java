@@ -28,7 +28,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** Retained for callers that only use the pre-existing user registration behavior. */
+    /** Retained for callers that only use user registration. */
     public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this(userRepository, null, passwordEncoder);
     }
@@ -47,7 +47,7 @@ public class UserService {
     public User crearConFavorito(String email, String pass, String name, Long propertyId) {
         validatePropertyId(propertyId);
         User user = crear(email, pass, name);
-        agregarAListaDeseos(user.getEmail(), propertyId);
+        addFavorite(user, propertyId);
         return user;
     }
 
@@ -68,7 +68,12 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public Set<Long> obtenerIdsListaDeseos(String email) {
-        return obtenerListaDeseos(email).stream()
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("El email del usuario es obligatorio");
+        }
+        User user = userRepository.findByEmailWithWishlist(email)
+                .orElseThrow(() -> new IllegalArgumentException("El usuario no existe: " + email));
+        return user.getWishlistProperties().stream()
                 .map(Property::getId)
                 .collect(Collectors.toUnmodifiableSet());
     }
@@ -76,17 +81,13 @@ public class UserService {
     @Transactional
     public void agregarAListaDeseos(Long userId, Long propertyId) {
         User user = findUserWithWishlist(userId);
-        Property property = findProperty(propertyId);
-        user.addWishlistProperty(property);
-        userRepository.save(user);
+        addFavorite(user, propertyId);
     }
 
     @Transactional
     public void agregarAListaDeseos(String email, Long propertyId) {
         User user = findUserWithWishlist(email);
-        Property property = findProperty(propertyId);
-        user.addWishlistProperty(property);
-        userRepository.save(user);
+        addFavorite(user, propertyId);
     }
 
     @Transactional
@@ -128,6 +129,12 @@ public class UserService {
         }
         return propertyRepository.findById(propertyId)
                 .orElseThrow(() -> new IllegalArgumentException("La propiedad no existe: " + propertyId));
+    }
+
+    private void addFavorite(User user, Long propertyId) {
+        Property property = findProperty(propertyId);
+        user.addWishlistProperty(property);
+        userRepository.save(user);
     }
 
     private void validatePropertyId(Long propertyId) {
