@@ -2,6 +2,17 @@
 
 - Clases encargadas de implementar la lógica de negocio y coordinar las operaciones entre los repositorios.
 
+## UserService
+
+- Gestiona el registro de usuarios y las operaciones de la lista de deseos mediante `UserRepository` y `PropertyRepository`.
+
+| Método | Acción |
+|---|---|
+| `crear(email, pass, name)` | Comprueba que el email no esté registrado, codifica la contraseña, asigna por defecto el perfil de inquilino y guarda el usuario. Si el email ya existe, lanza una excepción. |
+| `crearConFavorito(email, pass, name, propertyId)` | Crea el usuario y añade el inmueble indicado a su lista de deseos. Lanza una excepción si el identificador de inmueble no es válido o el inmueble no existe. |
+
+El registro codifica la contraseña con el `PasswordEncoder` configurado antes de guardar el usuario.
+
 ## PropertyService
 
 - Gestiona la creación de propiedades y utiliza `PropertyRepository` para guardarlas y `UserRepository` para buscar al propietario.
@@ -48,4 +59,4 @@ Las imágenes se guardan en la ruta definida por `app.upload.dir`. En la base de
 |---|---|
 | `findBookingsForUser(email)` | Recupera las reservas del usuario ordenadas por fecha de inicio descendente. La consulta carga el inmueble y sus fotos para mostrarlos en el perfil. |
 
-La vista `profile` muestra la dirección y las fechas de cada reserva, sus estados activa/inactiva y pagada/pendiente, y la primera foto del inmueble cuando está disponible. Si no hay reservas, muestra un mensaje indicando que no hay reservas que mostrar.
+Si el usuario no existe o no tiene perfil de inquilino, el servicio devuelve una lista vacía.

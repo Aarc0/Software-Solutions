@@ -10,7 +10,19 @@
  | GET | `/` | `home` |
  | GET | `/login` | `login` |
  | GET | `/Register` | `Register` |
+ | POST | `/Register` | Procesa el registro y muestra `Register` si ocurre un error |
  | GET | `/Formulary` | `Formulary` |
+
+En el registro, el formulario envía el nombre de usuario, el email y la contraseña. También puede incluir `next` y `favoritePropertyId` cuando el usuario llega desde la lista de deseos.
+
+## Flujo de registro
+
+1. El usuario envía el formulario a `POST /Register`.
+2. `HomeController` llama a `UserService` para crear la cuenta. Si se recibió un `favoritePropertyId`, también solicita añadir ese inmueble a la lista de deseos.
+3. Si no se solicita continuar en `/listaDeseos` ni se envía un inmueble favorito, el controlador redirige a `/login` después de crear la cuenta.
+4. Si el registro incluye un inmueble favorito o `next` es `/listaDeseos`, el controlador autentica al usuario y guarda el contexto de seguridad.
+5. Después de la autenticación, redirige a `/listaDeseos` si se incluyó un inmueble favorito; si no, usa la ruta válida indicada por `next` (por defecto, `/`).
+6. Si ocurre un error, vuelve a mostrar `Register` con un mensaje.
 
 ## ProfileController
 
@@ -20,6 +32,8 @@
 | Método | Ruta | Vista | Acceso |
 |---|---|---|---|
 | GET | `/perfil` | `profile` | Usuario autenticado |
+
+La vista muestra las reservas del usuario junto con la dirección y las fechas, el estado activa/inactiva, el pago pagado/pendiente y la primera foto disponible del inmueble. Si no hay reservas, muestra un mensaje indicando que no hay reservas que mostrar.
 
 ## PropertyController
 
