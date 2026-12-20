@@ -51,6 +51,7 @@ class RegistrationControllerMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(view().name("Register"))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"email\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"email\" type=\"text\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"confirmPassword\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"password\" type=\"password\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"_csrf\"")))
@@ -58,6 +59,31 @@ class RegistrationControllerMvcTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("value=\"RENTER\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("remember-me"))));
+    }
+
+    @Test
+    void shouldRenderLoginWithEmailAsTheOnlyIdentifier() throws Exception {
+        mockMvc.perform(get("/login"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<label for=\"usuarioemail\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(">Email</label>")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Usuario o Email"))));
+    }
+
+    @Test
+    void shouldAuthenticateUsingTheRegisteredEmail() throws Exception {
+        mockMvc.perform(login("renter", "renter"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/"));
+    }
+
+    @Test
+    void shouldNotAuthenticateUsingTheDisplayName() throws Exception {
+        mockMvc.perform(login("Renter de prueba", "renter"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .redirectedUrl("/login?error"));
     }
 
     @Test
@@ -147,16 +173,16 @@ class RegistrationControllerMvcTest {
     }
 
     @Test
-    void shouldRejectMalformedEmailBeforeCallingService() throws Exception {
-        // El formato debe validarse en el servidor, no depender solo de type="email" en el HTML.
+    void shouldAllowEmailValueWithoutStandardFormat() throws Exception {
         Map<String, String> parameters = validParameters();
-        parameters.put("email", "no-es-un-correo");
+        parameters.put("email", "valor sin formato");
 
         mockMvc.perform(registration(parameters)
                         .param("roles", "RENTER"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().is3xxRedirection())
+                .andExpect(view().name("redirect:/"));
 
-        verifyNoInteractions(userService);
+        verify(userService).crear("valor sin formato", "clave", "Ana", false, true);
     }
 
     @Test
@@ -179,6 +205,21 @@ class RegistrationControllerMvcTest {
 
     private MockHttpServletRequestBuilder validRegistration() throws Exception {
         return registration(validParameters());
+    }
+
+    private MockHttpServletRequestBuilder login(String email, String password) throws Exception {
+        MvcResult formResult = mockMvc.perform(get("/login")).andReturn();
+        Matcher csrfField = CSRF_FIELD.matcher(formResult.getResponse().getContentAsString());
+        if (!csrfField.find()) {
+            throw new AssertionError("El formulario de login no contiene el campo CSRF");
+        }
+
+        MockHttpSession session = (MockHttpSession) formResult.getRequest().getSession(false);
+        return post("/login")
+                .session(session)
+                .param("_csrf", csrfField.group(1))
+                .param("usuarioemail", email)
+                .param("contrasena", password);
     }
 
     private MockHttpServletRequestBuilder registration(Map<String, String> parameters) throws Exception {

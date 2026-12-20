@@ -232,7 +232,6 @@ class WishlistWorkflowIntegrationTest {
     }
 
     @Test
-    @Test
     void shouldNotOfferOrAllowFavoritesToUsersWithoutTheRenterRole() throws Exception {
         Property property = saveProperty("Calle Propietario 9");
         User owner = new User("owner-only@example.com", passwordEncoder.encode("owner-secret"), "Owner");
@@ -259,7 +258,6 @@ class WishlistWorkflowIntegrationTest {
 
     @Test
     void shouldReturnToHomeAfterRegularRegistration() throws Exception {
-        CsrfForm form = loadCsrfForm("/Register");
         CsrfForm form = loadCsrfForm("/Register");
 
         mockMvc.perform(post("/Register")

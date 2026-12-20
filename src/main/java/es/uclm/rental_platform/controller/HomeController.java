@@ -1,10 +1,9 @@
 package es.uclm.rental_platform.controller;
 
-import java.util.List;
-import java.util.Set;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import java.util.regex.Pattern;
+import java.util.List;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -26,15 +25,12 @@ import org.springframework.web.bind.annotation.RequestParam;
 import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.service.PropertyService;
 import es.uclm.rental_platform.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 public class HomeController {
 
     private static final String PROPERTY_MODEL_ATTRIBUTE = "properties";
     private static final String WISHLIST_PATH = "/listaDeseos";
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     private final PropertyService propertyService;
     private final UserService userService;
@@ -90,10 +86,6 @@ public class HomeController {
         model.addAttribute("favoritePropertyId", favoritePropertyId);
 
         if (username.isBlank() || email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            return "Register";
-        }
-        if (!EMAIL_PATTERN.matcher(email).matches()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return "Register";
         }
