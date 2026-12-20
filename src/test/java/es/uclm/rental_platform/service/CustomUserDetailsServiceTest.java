@@ -2,6 +2,7 @@ package es.uclm.rental_platform.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
@@ -16,6 +17,7 @@ import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.UserRepository;
 
+/** Comprueba que cada usuario recibe los roles que le corresponden según sus perfiles. */
 class CustomUserDetailsServiceTest {
 
     private UserRepository userRepository;
@@ -23,8 +25,14 @@ class CustomUserDetailsServiceTest {
 
     @BeforeEach
     void setUp() {
-        userRepository = org.mockito.Mockito.mock(UserRepository.class);
+        userRepository = mock(UserRepository.class);
         userDetailsService = new CustomUserDetailsService(userRepository);
+    }
+
+    private Set<String> rolesOf(UserDetails details) {
+        return details.getAuthorities().stream()
+                .map(authority -> authority.getAuthority())
+                .collect(Collectors.toSet());
     }
 
     @Test
@@ -35,13 +43,32 @@ class CustomUserDetailsServiceTest {
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
 
         UserDetails details = userDetailsService.loadUserByUsername(user.getEmail());
-        Set<String> roles = details.getAuthorities().stream()
-                .map(authority -> authority.getAuthority())
-                .collect(Collectors.toSet());
 
         assertEquals(user.getEmail(), details.getUsername());
         assertEquals("hashed", details.getPassword());
-        assertEquals(Set.of("ROLE_OWNER", "ROLE_RENTER"), roles);
+        assertEquals(Set.of("ROLE_OWNER", "ROLE_RENTER"), rolesOf(details));
+    }
+
+    @Test
+    void shouldGiveOnlyRenterRoleToUserWithRenterProfile() {
+        User user = new User("renter@test.com", "hashed", "Miguel");
+        user.becomeRenter();
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+
+        UserDetails details = userDetailsService.loadUserByUsername(user.getEmail());
+
+        assertEquals(Set.of("ROLE_RENTER"), rolesOf(details));
+    }
+
+    @Test
+    void shouldGiveOnlyOwnerRoleToUserWithOwnerProfile() {
+        User user = new User("owner@test.com", "hashed", "Aitor");
+        user.becomeOwner();
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+
+        UserDetails details = userDetailsService.loadUserByUsername(user.getEmail());
+
+        assertEquals(Set.of("ROLE_OWNER"), rolesOf(details));
     }
 
     @Test
