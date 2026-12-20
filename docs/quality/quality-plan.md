@@ -146,6 +146,9 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 
 |Cobertura de condiciones del 37,3 % frente al mínimo del 75 % del Quality Gate|Las pruebas actuales cubren solo la publicación de inmuebles|Media|Ampliar pruebas por funcionalidad según TEST_PLAN.md|
 
+| Credenciales de prueba en `DataInitializer.java` | Se acepta para este proyecto porque el equipo ha decidido que esta clase de inicialización temporal no se integrará ni desplegará en producción. Si cambia esa decisión, las credenciales deberán retirarse o limitarse al perfil de desarrollo antes del despliegue | Alta | Mantener la clase fuera de la integración/despliegue de producción y revisar antes de cualquier cambio de alcance |
+| Complejidad ciclomática de `HomeController.register` (12; umbral 10) | Se acepta porque el equipo considera que, para el tamaño y alcance actual del proyecto, el método sigue siendo comprensible y no concentra una complejidad que justifique dividirlo ahora | Baja | Revisar si se añaden más validaciones o ramas al flujo de registro |
+
 
 ### Deuda Resuelta
 
@@ -156,7 +159,7 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 | Java:S6809 en `UserService.java` y `BookingService.java` | Se eliminaron las llamadas internas a métodos `@Transactional`: las operaciones reutilizan helpers privados dentro de la transacción existente. Se mantienen los métodos públicos y los límites transaccionales necesarios. Tests afectados e integración de favoritos ejecutados; pendiente confirmar `Fixed` en Sonar | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar en Sonar |
 
 | Java:S4248 en `BookingController.java` | Los patrones para quitar espacios y validar número de tarjeta, CVV y caducidad se compilan una vez y se reutilizan, conservando las validaciones | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar `Fixed` en Sonar |
-| Java:S1075 en `HomeController.java` | Se acepta como falso positivo: `/listaDeseos` es una ruta interna estable de la aplicación, no una URL externa dependiente del entorno. Se conserva como constante para el mapeo y las redirecciones; las vistas usan la misma ruta fija sin configuración adicional | — | Baja | Justificado; pendiente registrar la aceptación en Sonar |
+| Java:S1075 en `HomeController.java` | Se justifica como falso positivo: `/listaDeseos` es una ruta interna estable de la aplicación, no una URL externa dependiente del entorno. Se conserva como constante para el mapeo y las redirecciones; las vistas usan la misma ruta fija sin configuración adicional | — | Baja | Justificación documentada; Sonar permanece en `Confirmed` porque la interfaz no ofrece otro estado |
 
 Ejemplos posibles:
 
