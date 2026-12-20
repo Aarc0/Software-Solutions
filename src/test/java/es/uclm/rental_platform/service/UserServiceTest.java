@@ -85,11 +85,20 @@ class UserServiceTest {
     }
 
     @Test
-    void shouldRejectMalformedEmailWithoutSavingUser() {
-        assertThrows(IllegalArgumentException.class,
-                () -> service.crear("no-es-un-correo", "clave", "Ana", false, true));
+    void shouldAcceptAnyNonBlankEmailValue() {
+        User createdUser = service.crear("valor sin formato", "clave", "Ana", false, true);
 
-        verify(userRepository, never()).existsByEmail("no-es-un-correo");
+        assertEquals("valor sin formato", createdUser.getEmail());
+        verify(userRepository).existsByEmail("valor sin formato");
+        verify(userRepository).save(createdUser);
+    }
+
+    @Test
+    void shouldRejectBlankEmailWithoutCheckingForDuplicates() {
+        assertThrows(IllegalArgumentException.class,
+                () -> service.crear("   ", "clave", "Ana", false, true));
+
+        verify(userRepository, never()).existsByEmail("   ");
         verify(userRepository, never()).save(any(User.class));
     }
 

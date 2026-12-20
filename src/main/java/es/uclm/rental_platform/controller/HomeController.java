@@ -3,9 +3,10 @@ package es.uclm.rental_platform.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
-import java.util.regex.Pattern;
+import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -30,7 +31,6 @@ public class HomeController {
 
     private static final String PROPERTY_MODEL_ATTRIBUTE = "properties";
     private static final String WISHLIST_PATH = "/listaDeseos";
-    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     private final PropertyService propertyService;
     private final UserService userService;
@@ -86,10 +86,6 @@ public class HomeController {
         model.addAttribute("favoritePropertyId", favoritePropertyId);
 
         if (username.isBlank() || email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
-            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
-            return "Register";
-        }
-        if (!EMAIL_PATTERN.matcher(email).matches()) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return "Register";
         }
@@ -150,7 +146,18 @@ public class HomeController {
         return WISHLIST_PATH.equals(next) ? WISHLIST_PATH : "/";
     }
     @GetMapping("/List")
-    public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model){
+    public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model,
+            Authentication authentication){
+        boolean authenticated = authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
+        // Solo un inquilino puede añadir favoritos; un invitado es dirigido al registro (que crea un inquilino).
+        boolean renter = authenticated && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_RENTER".equals(authority.getAuthority()));
+        model.addAttribute("authenticated", authenticated);
+        model.addAttribute("canWishlist", renter);
+        model.addAttribute("wishlistIds", renter
+                ? userService.obtenerIdsListaDeseos(authentication.getName())
+                : Set.of());
         try {
             model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, propertyService.search(filters));
         } catch (IllegalArgumentException exception) {
