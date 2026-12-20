@@ -1,11 +1,15 @@
 package es.uclm.rental_platform.controller;
 
+import java.util.List;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.service.PropertyService;
 import es.uclm.rental_platform.service.UserService;
 
@@ -55,4 +59,16 @@ public class HomeController {
     public String formulary() {
         return "Formulary";
     }
+
+    @GetMapping("/List")
+    public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model){
+        try {
+            model.addAttribute("properties", propertyService.search(filters));
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("properties", List.of());
+            model.addAttribute("errorMessage", exception.getMessage());
+        }
+        return "List";
+    }
+    
 }
