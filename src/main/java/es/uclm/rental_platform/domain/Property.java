@@ -293,6 +293,7 @@ public class Property {
       this.owner = owner;
     }
 
+
     public void setAvailabilities(List<Availability> availabilities) {
       this.availabilities = availabilities;
     }
