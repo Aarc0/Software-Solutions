@@ -30,6 +30,7 @@ public class BookingController {
     private static final String PROPERTY_ATTRIBUTE = "property";
     private static final String CANCEL_POLICIES_ATTRIBUTE = "cancelPolicies";
     private static final String ERROR_MESSAGE_ATTRIBUTE = "errorMessage";
+    private static final int MIN_CARDHOLDER_LENGTH = 2;
     private static final String RESERVATION_VIEW = "reservation";
     /** Patrones reutilizables para validar y normalizar los datos de tarjeta. */
     private static final Pattern WHITESPACE_PATTERN = Pattern.compile("\\s+");
@@ -127,7 +128,8 @@ public class BookingController {
     }
 
     private String validatePayment(String cardholder, String cardNumber, String expiry, String cvv) {
-        if (cardholder == null || cardholder.trim().length() < 2) {
+        if (cardholder == null || cardholder.trim().length() < MIN_CARDHOLDER_LENGTH) 
+        {
             return "El titular es obligatorio.";
         }
         if (cardNumber == null) {
