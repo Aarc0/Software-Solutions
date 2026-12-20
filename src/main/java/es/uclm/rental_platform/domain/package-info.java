@@ -1,3 +1,7 @@
+/*
+ * Rental Platform
+ * Proyecto académico de Ingeniería del Software.
+ */
 /**
  * Entidades y tipos que representan el dominio de alquiler de alojamientos.
  *

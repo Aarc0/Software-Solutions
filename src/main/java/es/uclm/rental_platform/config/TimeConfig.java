@@ -1,3 +1,7 @@
+/*
+ * Rental Platform
+ * Proyecto académico de Ingeniería del Software.
+ */
 package es.uclm.rental_platform.config;
 
 import java.time.Clock;

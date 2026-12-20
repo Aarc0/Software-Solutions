@@ -1,3 +1,7 @@
+/*
+ * Rental Platform
+ * Proyecto académico de Ingeniería del Software.
+ */
 /**
  * Controladores web que gestionan las peticiones HTTP de la plataforma.
  *

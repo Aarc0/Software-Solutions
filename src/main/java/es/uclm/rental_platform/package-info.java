@@ -1,3 +1,7 @@
+/*
+ * Rental Platform
+ * Proyecto académico de Ingeniería del Software.
+ */
 /**
  * Aplicación de gestión de alquileres de alojamientos.
  *

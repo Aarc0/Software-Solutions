@@ -24,7 +24,7 @@ Además de las decisiones también es buena idea que el archivo sirva para refle
  **Fecha:** 5/10/2026
 
  **Descripcion**
- Se ha decidido subir al repositorio una clase que inicializa una serie de datos de prueba en la base de datos, de esta manera todos los integrantes tienen la misma información por defecto. De esta manera se pueden testear ciertas funcionalidades. La documentación de la clase `DataInitializer` se encuentra en [`docs/technical/domain.md`](docs/technical/domain.md).
+ Se ha decidido subir al repositorio una clase que inicializa una serie de datos de prueba en la base de datos, de esta manera todos los integrantes tienen la misma información por defecto. De esta manera se pueden testear ciertas funcionalidades. La documentación de la clase `DataInitializer` se encuentra en [docs/technical/domain.md](../technical/domain.md)
 
  ## Persistencia en la base de datos
  **Estado** Aceptada
@@ -42,3 +42,11 @@ Además de las decisiones también es buena idea que el archivo sirva para refle
 
 **Descripcion**
 Se ha decidido usar la librería de Mockito para ayudar a hacer test ya que permite simular objetos y definir el comportamiento esperado de los metodos
+
+## Reflejada la eliminación de reglas
+
+**Estado** Aceptada
+**Fecha** 18/12/2026
+
+**Descripción**
+Se ha decidido dejar reflejado si se elmina alguna regla del quality-profile que resalten issues en el código en el archivo [AI-03-hito-mantenimiento-calidad.md](../ai/AI-03-hito-mantenimiento-calidad.md)
