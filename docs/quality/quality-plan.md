@@ -152,6 +152,10 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 | Login de usuario que falla al intentar iniciar sesión | Nos hemos centrado en realizar la primera funcionalidad antes que en arreglar este fallo | media | Arreglar el SecurityConfig.java | **Corregido**
 
 | Java:S1192 en `BookingController.java` y `DataInitializer.java` | Corregido y confirmado como Fixed en Sonar; commit `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9`| Rama: Development | Media | Cerrado |
+| Java:S1192 en `HomeController.java` y `UserService.java` | Se centralizaron en constantes los literales repetidos de la clave del modelo, la ruta de favoritos y los mensajes de validación/usuario inexistente. Los valores visibles y las rutas se conservan; verificación local completada, pendiente confirmar `Fixed` en Sonar | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar en Sonar |
+| Java:S6809 en `UserService.java` y `BookingService.java` | Se eliminaron las llamadas internas a métodos `@Transactional`: las operaciones reutilizan helpers privados dentro de la transacción existente. Se mantienen los métodos públicos y los límites transaccionales necesarios. Tests afectados e integración de favoritos ejecutados; pendiente confirmar `Fixed` en Sonar | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar en Sonar |
+
+| Java:S4248 en `BookingController.java` | Los patrones para quitar espacios y validar número de tarjeta, CVV y caducidad se compilan una vez y se reutilizan, conservando las validaciones | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar `Fixed` en Sonar |
 
 Ejemplos posibles:
 

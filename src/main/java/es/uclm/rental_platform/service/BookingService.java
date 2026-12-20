@@ -39,8 +39,7 @@ public class BookingService {
 
     @Transactional(readOnly = true)
     public Property findProperty(Long propertyId) {
-        return propertyRepository.findById(propertyId)
-                .orElseThrow(() -> new IllegalArgumentException("El inmueble solicitado no existe"));
+        return findPropertyFromRepository(propertyId);
     }
 
     private void validateDates(LocalDate startDate, LocalDate endDate) {
@@ -70,7 +69,7 @@ public class BookingService {
     @Transactional(readOnly = true)
     public double calculateTotal(Long propertyId, LocalDate startDate, LocalDate endDate) {
         validateDates(startDate, endDate);
-        Property property = findProperty(propertyId);
+        Property property = findPropertyFromRepository(propertyId);
         ensureAvailable(propertyId, startDate, endDate);
         return calculateTotalForProperty(property, startDate, endDate);
     }
@@ -83,7 +82,7 @@ public class BookingService {
             throw new IllegalArgumentException("Debes seleccionar una política de cancelación");
         }
 
-        Property property = findProperty(propertyId);
+        Property property = findPropertyFromRepository(propertyId);
         ensureAvailable(propertyId, startDate, endDate);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró el usuario autenticado"));
@@ -98,5 +97,10 @@ public class BookingService {
         booking.setActive(true);
         booking.setPaid(true);
         return bookingRepository.save(booking);
+    }
+
+    private Property findPropertyFromRepository(Long propertyId) {
+        return propertyRepository.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException("El inmueble solicitado no existe"));
     }
 }

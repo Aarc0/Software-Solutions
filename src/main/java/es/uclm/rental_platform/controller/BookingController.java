@@ -7,6 +7,7 @@ package es.uclm.rental_platform.controller;
 import java.security.Principal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.regex.Pattern;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
@@ -30,6 +31,11 @@ public class BookingController {
     private static final String CANCEL_POLICIES_ATTRIBUTE = "cancelPolicies";
     private static final String ERROR_MESSAGE_ATTRIBUTE = "errorMessage";
     private static final String RESERVATION_VIEW = "reservation";
+    /** Patrones reutilizables para validar y normalizar los datos de tarjeta. */
+    private static final Pattern WHITESPACE_PATTERN = Pattern.compile("\\s+");
+    private static final Pattern CARD_NUMBER_PATTERN = Pattern.compile("\\d{13,19}");
+    private static final Pattern CVV_PATTERN = Pattern.compile("\\d{3,4}");
+    private static final Pattern EXPIRY_PATTERN = Pattern.compile("\\d{4}-\\d{2}");
 
     private final BookingService bookingService;
 
@@ -127,14 +133,14 @@ public class BookingController {
         if (cardNumber == null) {
             return "El numero de tarjeta es obligatorio.";
         }
-        String digits = cardNumber.replaceAll("\\s+", "");
-        if (!digits.matches("\\d{13,19}")) {
+        String digits = WHITESPACE_PATTERN.matcher(cardNumber).replaceAll("");
+        if (!CARD_NUMBER_PATTERN.matcher(digits).matches()) {
             return "El numero de tarjeta debe tener entre 13 y 19 digitos.";
         }
-        if (cvv == null || !cvv.matches("\\d{3,4}")) {
+        if (cvv == null || !CVV_PATTERN.matcher(cvv).matches()) {
             return "El CVV debe tener 3 o 4 digitos.";
         }
-        if (expiry == null || !expiry.matches("\\d{4}-\\d{2}")) {
+        if (expiry == null || !EXPIRY_PATTERN.matcher(expiry).matches()) {
             return "La caducidad no es valida.";
         }
         try {

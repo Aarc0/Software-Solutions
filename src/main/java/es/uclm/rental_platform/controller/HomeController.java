@@ -2,6 +2,9 @@ package es.uclm.rental_platform.controller;
 
 import java.util.List;
 import java.util.Set;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.util.regex.Pattern;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AnonymousAuthenticationToken;
@@ -29,6 +32,10 @@ import jakarta.servlet.http.HttpServletResponse;
 @Controller
 public class HomeController {
 
+    private static final String PROPERTY_MODEL_ATTRIBUTE = "properties";
+    private static final String WISHLIST_PATH = "/listaDeseos";
+    private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+
     private final PropertyService propertyService;
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
@@ -50,7 +57,7 @@ public class HomeController {
 
     @GetMapping("/")
     public String home(Model model) {
-        model.addAttribute("properties", propertyService.findAll());
+        model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, propertyService.findAll());
         return "home";
     }
 
@@ -69,28 +76,52 @@ public class HomeController {
     }
 
     @PostMapping("/Register")
-    public String register(@RequestParam String usuarioemail,
+    public String register(@RequestParam String username,
             @RequestParam String email,
-            @RequestParam String contrasena,
+            @RequestParam String password,
+            @RequestParam String confirmPassword,
+            @RequestParam(required = false) List<String> roles,
             @RequestParam(name = "next", required = false) String next,
             @RequestParam(name = "favoritePropertyId", required = false) Long favoritePropertyId,
             HttpServletRequest request,
             HttpServletResponse response,
             Model model) {
+        model.addAttribute("next", safeNext(next));
+        model.addAttribute("favoritePropertyId", favoritePropertyId);
+
+        if (username.isBlank() || email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            return "Register";
+        }
+        if (!EMAIL_PATTERN.matcher(email).matches()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            return "Register";
+        }
+        if (!password.equals(confirmPassword)) {
+            model.addAttribute("error", "Las contraseñas no coinciden.");
+            return "Register";
+        }
+        if (roles == null || roles.isEmpty()
+                || roles.stream().anyMatch(role -> !"OWNER".equals(role) && !"RENTER".equals(role))) {
+            model.addAttribute("error", "Selecciona al menos un perfil válido.");
+            return "Register";
+        }
+
+        boolean owner = roles.contains("OWNER");
+        boolean renter = roles.contains("RENTER");
+        boolean continueToWishlist = WISHLIST_PATH.equals(safeNext(next));
         try {
-            String name = (usuarioemail != null && !usuarioemail.isBlank()) ? usuarioemail : "Usuario";
-            String safeReturnPath = safeNext(next);
             if (favoritePropertyId == null) {
-                userService.crear(email, contrasena, name);
-                if (!"/listaDeseos".equals(safeReturnPath)) {
-                    return "redirect:/login";
+                userService.crear(email, password, username, owner, renter);
+                if (!continueToWishlist) {
+                    return "redirect:/";
                 }
             } else {
-                userService.crearConFavorito(email, contrasena, name, favoritePropertyId);
+                userService.crearConFavorito(email, password, username, favoritePropertyId, owner, renter);
             }
 
             Authentication authentication = authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(email, contrasena));
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, password));
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
             SecurityContextHolder.setContext(context);
@@ -98,11 +129,9 @@ public class HomeController {
                 request.changeSessionId();
             }
             securityContextRepository.saveContext(context, request, response);
-            return "redirect:" + (favoritePropertyId != null ? "/listaDeseos" : safeReturnPath);
-        } catch (Exception e) {
-            model.addAttribute("errorMessage", "No se pudo registrar: " + e.getMessage());
-            model.addAttribute("next", safeNext(next));
-            model.addAttribute("favoritePropertyId", favoritePropertyId);
+            return "redirect:" + WISHLIST_PATH;
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("error", exception.getMessage());
             return "Register";
         }
     }
@@ -112,17 +141,17 @@ public class HomeController {
         return "Formulary";
     }
 
-    @GetMapping("/listaDeseos")
+    @GetMapping(WISHLIST_PATH)
     public String listaDeseos(Model model, @AuthenticationPrincipal UserDetails userDetails) {
         if (userDetails == null) {
-            return "redirect:/Register?next=/listaDeseos";
+            return "redirect:/Register?next=" + WISHLIST_PATH;
         }
-        model.addAttribute("properties", userService.obtenerListaDeseos(userDetails.getUsername()));
+        model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, userService.obtenerListaDeseos(userDetails.getUsername()));
         return "listaDeseos";
     }
 
     private String safeNext(String next) {
-        return "/listaDeseos".equals(next) ? "/listaDeseos" : "/";
+        return WISHLIST_PATH.equals(next) ? WISHLIST_PATH : "/";
     }
     @GetMapping("/List")
     public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model,
@@ -138,9 +167,9 @@ public class HomeController {
                 ? userService.obtenerIdsListaDeseos(authentication.getName())
                 : Set.of());
         try {
-            model.addAttribute("properties", propertyService.search(filters));
+            model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, propertyService.search(filters));
         } catch (IllegalArgumentException exception) {
-            model.addAttribute("properties", List.of());
+            model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, List.of());
             model.addAttribute("errorMessage", exception.getMessage());
         }
         return "List";

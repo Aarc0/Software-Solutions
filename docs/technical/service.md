@@ -2,6 +2,19 @@
 
 - Clases encargadas de implementar la lógica de negocio y coordinar las operaciones entre los repositorios.
 
+## UserService
+
+- Gestiona el registro de usuarios y las operaciones de la lista de deseos mediante `UserRepository` y `PropertyRepository`.
+
+| Método | Acción |
+|---|---|
+| `crear(email, pass, name)` | Registra un usuario con perfil de inquilino por defecto. Comprueba los datos y que el email no esté registrado, codifica la contraseña y guarda el usuario. |
+| `crear(email, pass, name, owner, renter)` | Registra el usuario con los perfiles seleccionados. Rechaza datos inválidos, emails repetidos y solicitudes sin perfil; codifica la contraseña antes de guardar. |
+| `crearConFavorito(email, pass, name, propertyId)` | Crea un usuario con perfil de inquilino y añade el inmueble indicado a su lista de deseos. Lanza una excepción si el identificador de inmueble no es válido o el inmueble no existe. |
+| `crearConFavorito(email, pass, name, propertyId, owner, renter)` | Crea el usuario con los perfiles seleccionados y añade el inmueble indicado a su lista de deseos. |
+
+El registro codifica la contraseña con el `PasswordEncoder` configurado antes de guardar el usuario.
+
 ## PropertyService
 
 - Gestiona la creación de propiedades y utiliza `PropertyRepository` para guardarlas y `UserRepository` para buscar al propietario.
@@ -38,3 +51,14 @@ Las imágenes se guardan en la ruta definida por `app.upload.dir`. En la base de
 3. Crea un objeto `Photos` por cada archivo y lo asocia a la propiedad usando la ruta web `/uploads/<nombre>`.
 4. `PropertyRepository` guarda la propiedad y sus fotos asociadas.
 5. Si ocurre un error durante el guardado, se intenta eliminar los archivos que ya se habían guardado y se propaga la excepción.
+
+## ProfileService
+
+- Consulta las reservas asociadas al usuario autenticado mediante `BookingRepository`.
+- Solo devuelve reservas cuando el usuario tiene perfil de inquilino. Si el usuario no existe o no tiene ese perfil, devuelve una lista vacía.
+
+| Método | Acción |
+|---|---|
+| `findBookingsForUser(email)` | Recupera las reservas del usuario ordenadas por fecha de inicio descendente. La consulta carga el inmueble y sus fotos para mostrarlos en el perfil. |
+
+Si el usuario no existe o no tiene perfil de inquilino, el servicio devuelve una lista vacía.

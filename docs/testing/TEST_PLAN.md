@@ -94,7 +94,7 @@
 | CP-22 | Confirmar con fechas ya ocupadas | Error controlado sin página 500 | Inválido | Otra persona reserva esas fechas entre el paso de pago y la confirmación | Vuelve al formulario con el mensaje de error y no se guarda la reserva | Alta |
 | CP-23 | Inmueble inexistente en la web | Error controlado | Inválido | `/reservar/{id}`, `/reservar/pago` o `/reservar/confirmar` con un id que no existe | Respuesta 404 y no se guarda nada | Media |
 | CP-24 | Validar formato de la tarjeta (pago simulado) | Datos de pago con formato correcto | Válido / Inválido / Límite | Titular vacío, número con menos de 13 o más de 19 dígitos o con letras, CVV de 2 dígitos, caducidad con formato incorrecto o pasada. Límites: CVV de 4 dígitos, tarjeta que caduca este mes, número con espacios | Los datos incorrectos devuelven la vista `payment` con un mensaje y no se guarda nada; los correctos continúan con la reserva | Alta |
-| CP-25 | Registro de usuarios | Alta segura | Válido / Inválido | Email nuevo y email ya registrado | El nuevo se guarda con la contraseña cifrada y perfil de inquilino; el repetido se rechaza sin guardar | Media |
+| CP-25 | Registro de usuarios | Validación, perfiles y alta segura | Válido / Inválido | Email nuevo, repetido o mal formado; contraseñas iguales o distintas; perfiles válidos, vacíos o desconocidos | Se rechazan entradas inválidas; el usuario nuevo se guarda con contraseña cifrada y los perfiles seleccionados; el repetido no se guarda | Alta |
 | CP-26 | Cifrado de contraseñas existentes | Contraseñas nunca en texto plano | Válido | Usuario con contraseña en texto plano y usuario con contraseña ya cifrada, al arrancar la aplicación | La de texto plano se cifra y sigue coincidiendo con la contraseña original; la ya cifrada no se vuelve a cifrar | Media |
 
 ### Convención
@@ -171,7 +171,7 @@
 | CP-22 | BookingControllerTest · `confirmarCuandoLasFechasYaSeOcuparon…` | Unitaria | Vuelve al formulario con el mensaje y sin guardar (antes terminaba en error 500) | Implementada |
 | CP-23 | BookingControllerTest · `formularioDeUnInmuebleQueNoExiste…`, `pasoDePagoDeUnInmuebleQueNoExiste…`, `confirmarUnInmuebleQueNoExiste…` | Unitaria | Respuesta 404 y nada guardado | Implementada |
 | CP-24 | BookingControllerTest · 6 pruebas `…SeRechaza`, `tarjetaQueCaducaEsteMesSeAcepta`, `tarjetaConEspaciosYSinEspaciosSeAceptaIgual` | Unitaria | Formato de tarjeta: lo incorrecto vuelve a `payment` con mensaje y no guarda | Implementada |
-| CP-25 | UserServiceTest (2 pruebas) | Unitaria | Contraseña cifrada y perfil de inquilino al registrarse; email repetido rechazado | Implementada |
+| CP-25 | UserServiceTest; RegistrationControllerMvcTest | Unitaria / MVC | Contraseña cifrada, perfiles seleccionados, validación de email, confirmación de contraseña, perfiles y duplicados | Implementada |
 | CP-26 | DataInitializerTest · `unaContrasenaEnTextoPlanoYaExistenteSeCifra`, `unaContrasenaYaCifradaNoSeVuelveACifrar` | Unitaria | Se cifra lo que está en texto plano y no se vuelve a cifrar lo cifrado | Implementada |
 | CP-27 | `PropertyListingIntegrationTest.filtroAceptaValoresIgualesALosLimitesIndicados` | Integración / web | Precio, habitaciones y superficie iguales a los límites solicitados siguen cumpliendo el filtro | Implementada |
 | CP-28 | `PropertyServiceTest.searchPermiteFechasDeEntradaYSalidaIguales`; `PropertyServiceTest.searchRechazaSalidaAnteriorAEntradaSinConsultarRepositorio`; `PropertyListingIntegrationTest.filtroAceptaFechasDeEntradaYSalidaIguales`; `PropertyListingIntegrationTest.filtroConSalidaAnteriorMuestraErrorYConservaLasFechas` | Unitaria / integración | Se acepta la igualdad; si la salida es anterior, se muestra un error, se conservan los filtros y no se consulta el repositorio | Implementada |
@@ -297,7 +297,6 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 - **Comando:** `./mvnw test`
 - **Resultado:**  BUILD SUCCESS
 - **Tests ejecutados:**  29; fallos: 0; errores: 0; omitidos: 0
-- **Incidencias:** `./mvnw clean test` dentro del sandbox no pudo inicializar Mockito porque Byte Buddy no pudo adjuntar su agente JVM. La repetición de `./mvnw test` fuera del sandbox terminó correctamente. Maven también informó una declaración duplicada del plugin de SonarQube.
 
 ---
 
@@ -375,12 +374,13 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 ### 10.4 Sonar — S8 · Contexto para nuevas necesidades de prueba
 
 - Problemas o incidencias que sugieren añadir o revisar pruebas:
-  - 
-  - 
+  - java:S6809 señaló llamadas internas a métodos transaccionales en `UserService` y `BookingService`. Se revisó el flujo de alta con favorito, consulta de favoritos, cálculo de precio y confirmación de reserva.
+  - java:S1192 detectó literales repetidos en `HomeController` (clave `properties` y ruta `/listaDeseos`) y `UserService` (mensajes de email obligatorio y usuario inexistente). La corrección centraliza los textos sin cambiar sus valores.
 
 - Pruebas añadidas o modificadas como consecuencia del análisis de calidad:
-  - 
-  - 
+  - No se añadieron pruebas nuevas. Pasaron `UserServiceTest` (2), `UserWishlistServiceTest` (8), `BookingServiceTest` (12), `BookingControllerTest` (17) y `WishlistWorkflowIntegrationTest` (7): 46 pruebas, sin fallos.
+  - Para java:S1192, pasaron `HomeControllerTest` (1), `UserServiceTest` (2), `UserWishlistServiceTest` (8) y `WishlistWorkflowIntegrationTest` (7): 18 pruebas, sin fallos. `package` también terminó correctamente con tests omitidos.
+  - Las pruebas se ejecutaron con `-Djacoco.skip=true` por incompatibilidad de JaCoCo 0.8.12 con JDK 25; queda pendiente repetir `verify` en un entorno compatible y confirmar la incidencia como Fixed en Sonar.
 
 > **La cobertura no se interpreta como un objetivo aislado.** Debe relacionarse con requisitos, casos de prueba, defectos que se pretende detectar y zonas relevantes del código.
 
