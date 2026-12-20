@@ -59,6 +59,7 @@
 |---|---|---|---|---|
 | FP-01 | Publicar inmueble | #11 | Flujo para controlar la persistencia, validación de fotografías y comportamiento del controlador | Parcial |
 | FP-02 | Reservar inmueble con pago simulado | #64 | Flujo crítico de selección de fechas, cálculo del total y persistencia de la reserva pagada | Parcial |
+| FP-03 | Solicitud de reserva y decisión del propietario | #71 | Solicitud pendiente, control de propiedad y decisión persistida sin romper el pago existente | Implementada |
 
 ---
 
@@ -135,10 +136,10 @@
 | CP-11 | BookingServiceTest.java | Unitaria | Se rechaza una estancia que coincide con otra reserva activa | Implementada |
 | CP-12 | RentalPlatformApplicationTests.java | Integración | Los dos usuarios demo se autentican con las credenciales indicadas y sus roles esperados | Implementada |
 | CP-13 | BookingApprovalStatusTest.shouldKeepExistingBookingConstructorAccepted; shouldAllowCreatingBookingWithPendingApproval; shouldRejectNullApprovalStatus | Unitaria | El estado de aprobación se añade preservando el comportamiento actual de creación de reservas | Implementada |
-| CP-14 | BookingServiceTest.shouldCreateUnpaidPendingRequestForRenter; shouldRejectRequestOverlappingAnotherPendingRequest; shouldRejectPaidFlowWhenDatesOverlapPendingRequest; BookingControllerTest.shouldCreateReservationRequestAndReturnToProfile | Unitaria | Se crea la solicitud sin pago, ambos flujos rechazan solapamientos pendientes y se comunica el resultado | Implementada |
+| CP-14 | BookingServiceTest.shouldCreateUnpaidPendingRequestForRenter; shouldRejectRequestOverlappingAnotherPendingRequest; shouldRejectPaidFlowWhenDatesOverlapPendingRequest; BookingControllerTest.shouldCreateReservationRequestAndReturnToProfile; OwnerBookingDecisionIntegrationTest.shouldPersistTenantRequestAndCompleteOwnerAcceptanceFlow; shouldPersistTenantRequestAndCompleteOwnerRejectionFlow | Unitaria / Integración | Se crea la solicitud sin pago, ambos flujos rechazan solapamientos y la solicitud completa su ciclo de decisión | Implementada |
 | CP-15 | BookingServiceTest.shouldListOnlyPendingRequestsForRequestedOwner; shouldRejectBlankOwnerEmailWhenListingRequests; OwnerBookingControllerTest.shouldShowPendingRequestsForAuthenticatedOwner | Unitaria | La vista obtiene las solicitudes pendientes filtradas por el email del propietario autenticado | Implementada |
 | CP-16 | BookingServiceTest.shouldFindPendingRequestOnlyForItsOwner; shouldRejectPendingRequestOwnedBySomeoneElse | Unitaria | Una solicitud pendiente solo se encuentra si el inmueble pertenece al propietario indicado | Implementada |
-| CP-17 | BookingServiceTest.shouldAcceptOwnedPendingRequestAndMarkItActiveButUnpaid; shouldRejectOwnedPendingRequestAndKeepItInactive; shouldNotAcceptRequestWhenDatesBecameUnavailable; OwnerBookingControllerTest.shouldAcceptRequestForAuthenticatedOwner; shouldRejectRequestForAuthenticatedOwner; OwnerBookingDecisionIntegrationTest.shouldPersistOwnerAcceptance; shouldPersistOwnerRejectionAndRejectDecisionByAnotherOwner | Unitaria / Integración | El propietario puede decidir solicitudes propias pendientes; se protege la disponibilidad y se persiste la decisión | Implementada |
+| CP-17 | BookingServiceTest.shouldAcceptOwnedPendingRequestAndMarkItActiveButUnpaid; shouldRejectOwnedPendingRequestAndKeepItInactive; shouldNotAcceptRequestWhenDatesBecameUnavailable; OwnerBookingControllerTest.shouldAcceptRequestForAuthenticatedOwner; shouldRejectRequestForAuthenticatedOwner; OwnerBookingDecisionIntegrationTest.shouldPersistOwnerAcceptance; shouldPersistOwnerRejectionAndRejectDecisionByAnotherOwner; shouldPersistTenantRequestAndCompleteOwnerAcceptanceFlow; shouldPersistTenantRequestAndCompleteOwnerRejectionFlow | Unitaria / Integración | El propietario puede decidir solicitudes propias pendientes; se protege la disponibilidad y se persiste la decisión | Implementada |
 | CP-18 | OwnerBookingDecisionIntegrationTest.shouldAllowOwnerAndDenyRenterOnOwnerRequestsPage | Integración | La vista de solicitudes queda restringida al rol de propietario | Implementada |
 
 ### Criterios de diseño

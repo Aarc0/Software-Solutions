@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -115,6 +116,41 @@ class OwnerBookingDecisionIntegrationTest {
     }
 
     @Test
+    void shouldPersistTenantRequestAndCompleteOwnerAcceptanceFlow() {
+        Booking pending = bookingService.requestBooking(renter.getEmail(), property.getId(),
+                LocalDate.of(2027, 2, 10), LocalDate.of(2027, 2, 13), CancelPolicy.REFUNDABLE);
+        assertEquals(BookingApprovalStatus.PENDING, pending.getApprovalStatus());
+        assertFalse(pending.isActive());
+        assertFalse(pending.isPaid());
+
+        Booking accepted = bookingService.acceptPendingRequest(pending.getId(), owner.getEmail());
+        entityManager.flush();
+        entityManager.clear();
+
+        Booking persisted = bookingRepository.findById(pending.getId()).orElseThrow();
+        assertEquals(BookingApprovalStatus.ACCEPTED, persisted.getApprovalStatus());
+        assertTrue(persisted.isActive());
+        assertFalse(persisted.isPaid());
+        assertEquals(pending.getId(), accepted.getId());
+    }
+
+    @Test
+    void shouldPersistTenantRequestAndCompleteOwnerRejectionFlow() {
+        Booking pending = bookingService.requestBooking(renter.getEmail(), property.getId(),
+                LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 13), CancelPolicy.REFUNDABLE);
+
+        Booking rejected = bookingService.rejectPendingRequest(pending.getId(), owner.getEmail());
+        entityManager.flush();
+        entityManager.clear();
+
+        Booking persisted = bookingRepository.findById(pending.getId()).orElseThrow();
+        assertEquals(BookingApprovalStatus.REJECTED, persisted.getApprovalStatus());
+        assertFalse(persisted.isActive());
+        assertFalse(persisted.isPaid());
+        assertEquals(pending.getId(), rejected.getId());
+    }
+
+    @Test
     void shouldPersistOwnerRejectionAndRejectDecisionByAnotherOwner() {
         User otherOwner = new User("other-integration-owner@test.com", "hashed", "Otro propietario");
         otherOwner.becomeOwner();
@@ -137,7 +173,10 @@ class OwnerBookingDecisionIntegrationTest {
     void shouldAllowOwnerAndDenyRenterOnOwnerRequestsPage() throws Exception {
         mockMvc.perform(get("/propietario/solicitudes").session(sessionWithRole(owner.getEmail(), "ROLE_OWNER")))
                 .andExpect(status().isOk())
-                .andExpect(view().name("owner-booking-requests"));
+                .andExpect(view().name("owner-booking-requests"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Solicitudes pendientes")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Aceptar")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Rechazar")));
 
         mockMvc.perform(get("/propietario/solicitudes").session(sessionWithRole(renter.getEmail(), "ROLE_RENTER")))
                 .andExpect(status().isForbidden());
