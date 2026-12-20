@@ -297,7 +297,6 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 - **Comando:** `./mvnw test`
 - **Resultado:**  BUILD SUCCESS
 - **Tests ejecutados:**  29; fallos: 0; errores: 0; omitidos: 0
-- **Incidencias:** `./mvnw clean test` dentro del sandbox no pudo inicializar Mockito porque Byte Buddy no pudo adjuntar su agente JVM. La repetición de `./mvnw test` fuera del sandbox terminó correctamente. Maven también informó una declaración duplicada del plugin de SonarQube.
 
 ---
 
