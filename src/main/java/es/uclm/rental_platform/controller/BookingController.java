@@ -116,6 +116,33 @@ public class BookingController {
         return "redirect:/perfil";
     }
 
+    @PostMapping("/reservar/solicitar")
+    public String requestBooking(@RequestParam Long propertyId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
+            @RequestParam CancelPolicy cancelPolicy,
+            Principal principal,
+            Model model,
+            RedirectAttributes redirectAttributes) {
+        try {
+            bookingService.requestBooking(principal.getName(), propertyId, startDate, endDate, cancelPolicy);
+        } catch (IllegalArgumentException exception) {
+            try {
+                model.addAttribute(PROPERTY_ATTRIBUTE, bookingService.findProperty(propertyId));
+            } catch (IllegalArgumentException e) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+            }
+            model.addAttribute(CANCEL_POLICIES_ATTRIBUTE, CancelPolicy.values());
+            model.addAttribute("startDate", startDate);
+            model.addAttribute("endDate", endDate);
+            model.addAttribute("cancelPolicy", cancelPolicy);
+            model.addAttribute(ERROR_MESSAGE_ATTRIBUTE, exception.getMessage());
+            return RESERVATION_VIEW;
+        }
+        redirectAttributes.addFlashAttribute("bookingRequested", "Solicitud enviada al propietario para su aprobación.");
+        return "redirect:/perfil";
+    }
+
     private String validatePayment(String cardholder, String cardNumber, String expiry, String cvv) {
         if (cardholder == null || cardholder.trim().length() < 2) {
             return "El titular es obligatorio.";

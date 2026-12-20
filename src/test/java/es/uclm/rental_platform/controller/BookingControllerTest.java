@@ -77,4 +77,21 @@ class BookingControllerTest {
         verify(bookingService).confirmPaidBooking(
                 principal.getName(), 1L, startDate, endDate, CancelPolicy.REFUNDABLE);
     }
+
+    @Test
+    void shouldCreateReservationRequestAndReturnToProfile() {
+        LocalDate startDate = LocalDate.now().plusDays(2);
+        LocalDate endDate = startDate.plusDays(2);
+        Principal principal = () -> "renter@test.com";
+        RedirectAttributesModelMap redirectAttributes = new RedirectAttributesModelMap();
+        ExtendedModelMap model = new ExtendedModelMap();
+
+        String view = controller.requestBooking(1L, startDate, endDate, CancelPolicy.REFUNDABLE,
+                principal, model, redirectAttributes);
+
+        assertEquals("redirect:/perfil", view);
+        assertEquals("Solicitud enviada al propietario para su aprobación.", redirectAttributes.getFlashAttributes().get("bookingRequested"));
+        verify(bookingService).requestBooking(principal.getName(), 1L, startDate, endDate,
+                CancelPolicy.REFUNDABLE);
+    }
 }

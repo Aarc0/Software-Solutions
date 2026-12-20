@@ -4,9 +4,11 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
@@ -18,6 +20,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import es.uclm.rental_platform.domain.Booking;
+import es.uclm.rental_platform.domain.BookingApprovalStatus;
 import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.domain.User;
@@ -106,5 +109,75 @@ class BookingServiceTest {
                 user.getEmail(), 1L, startDate, startDate.plusDays(1), CancelPolicy.NON_REFUNDABLE));
 
         verify(bookingRepository, never()).save(any(Booking.class));
+    }
+
+    @Test
+    void shouldCreateUnpaidPendingRequestForRenter() {
+        User user = new User("renter@test.com", "hashed", "Ana");
+        user.becomeRenter();
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        LocalDate startDate = LocalDate.of(2026, 12, 20);
+        LocalDate endDate = startDate.plusDays(2);
+
+        Booking booking = bookingService.requestBooking(user.getEmail(), 1L, startDate, endDate,
+                CancelPolicy.REFUNDABLE);
+
+        assertEquals(BookingApprovalStatus.PENDING, booking.getApprovalStatus());
+        assertEquals(160.0, booking.getTotalPrice());
+        assertEquals(CancelPolicy.REFUNDABLE, booking.getCancelPolicy());
+        assertEquals(startDate, booking.getStartDate());
+        assertEquals(endDate, booking.getEndDate());
+        assertEquals(property, booking.getProperty());
+        assertEquals(user.getRenter(), booking.getRenter());
+        assertFalse(booking.isActive());
+        assertFalse(booking.isPaid());
+        verify(bookingRepository).save(booking);
+    }
+
+    @Test
+    void shouldRejectRequestOverlappingAnotherPendingRequest() {
+        User user = new User("renter@test.com", "hashed", "Ana");
+        user.becomeRenter();
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        LocalDate startDate = LocalDate.of(2026, 12, 20);
+        LocalDate endDate = startDate.plusDays(2);
+        when(bookingRepository.existsByProperty_IdAndApprovalStatusAndStartDateLessThanAndEndDateGreaterThan(
+                1L, BookingApprovalStatus.PENDING, endDate, startDate)).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class, () -> bookingService.requestBooking(user.getEmail(),
+                1L, startDate, endDate, CancelPolicy.REFUNDABLE));
+
+        verify(bookingRepository, never()).save(any(Booking.class));
+    }
+
+    @Test
+    void shouldRejectPaidFlowWhenDatesOverlapPendingRequest() {
+        LocalDate startDate = LocalDate.of(2026, 12, 20);
+        LocalDate endDate = startDate.plusDays(2);
+        when(bookingRepository.existsByProperty_IdAndApprovalStatusAndStartDateLessThanAndEndDateGreaterThan(
+                1L, BookingApprovalStatus.PENDING, endDate, startDate)).thenReturn(true);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bookingService.calculateTotal(1L, startDate, endDate));
+        verify(bookingRepository, never()).save(any(Booking.class));
+    }
+
+    @Test
+    void shouldListOnlyPendingRequestsForRequestedOwner() {
+        Booking request = new Booking(property, null, LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 22), BookingApprovalStatus.PENDING);
+        when(bookingRepository.findByProperty_Owner_User_EmailAndApprovalStatusOrderByStartDateAsc(
+                "owner@test.com", BookingApprovalStatus.PENDING)).thenReturn(List.of(request));
+
+        assertEquals(List.of(request), bookingService.findPendingRequestsForOwner("owner@test.com"));
+        verify(bookingRepository).findByProperty_Owner_User_EmailAndApprovalStatusOrderByStartDateAsc(
+                "owner@test.com", BookingApprovalStatus.PENDING);
+    }
+
+    @Test
+    void shouldRejectBlankOwnerEmailWhenListingRequests() {
+        assertThrows(IllegalArgumentException.class, () -> bookingService.findPendingRequestsForOwner(" "));
+        verify(bookingRepository, never())
+                .findByProperty_Owner_User_EmailAndApprovalStatusOrderByStartDateAsc(any(), any());
     }
 }

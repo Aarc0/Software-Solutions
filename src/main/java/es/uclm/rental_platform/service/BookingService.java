@@ -3,11 +3,13 @@ package es.uclm.rental_platform.service;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.uclm.rental_platform.domain.Booking;
+import es.uclm.rental_platform.domain.BookingApprovalStatus;
 import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.domain.Renter;
@@ -56,6 +58,10 @@ public class BookingService {
                 propertyId, endDate, startDate)) {
             throw new IllegalArgumentException("El inmueble ya está reservado para esas fechas");
         }
+        if (bookingRepository.existsByProperty_IdAndApprovalStatusAndStartDateLessThanAndEndDateGreaterThan(
+                propertyId, BookingApprovalStatus.PENDING, endDate, startDate)) {
+            throw new IllegalArgumentException("Ya existe una solicitud pendiente para esas fechas");
+        }
     }
 
     public double calculateTotalForProperty(Property property, LocalDate startDate, LocalDate endDate) {
@@ -94,5 +100,40 @@ public class BookingService {
         booking.setActive(true);
         booking.setPaid(true);
         return bookingRepository.save(booking);
+    }
+
+    /** Creates an unpaid request that the property's owner can review later. */
+    @Transactional
+    public Booking requestBooking(String email, Long propertyId, LocalDate startDate,
+            LocalDate endDate, CancelPolicy cancelPolicy) {
+        validateDates(startDate, endDate);
+        if (cancelPolicy == null) {
+            throw new IllegalArgumentException("Debes seleccionar una política de cancelación");
+        }
+
+        Property property = findProperty(propertyId);
+        ensureAvailable(propertyId, startDate, endDate);
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new IllegalArgumentException("No se encontró el usuario autenticado"));
+        Renter renter = user.getRenter();
+        if (renter == null) {
+            throw new IllegalArgumentException("Solo los usuarios con perfil de inquilino pueden reservar");
+        }
+
+        Booking booking = new Booking(property, renter, startDate, endDate, BookingApprovalStatus.PENDING);
+        booking.setCancelPolicy(cancelPolicy);
+        booking.setTotalPrice(calculateTotalForProperty(property, startDate, endDate));
+        booking.setActive(false);
+        booking.setPaid(false);
+        return bookingRepository.save(booking);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Booking> findPendingRequestsForOwner(String ownerEmail) {
+        if (ownerEmail == null || ownerEmail.isBlank()) {
+            throw new IllegalArgumentException("El email del propietario es obligatorio");
+        }
+        return bookingRepository.findByProperty_Owner_User_EmailAndApprovalStatusOrderByStartDateAsc(
+                ownerEmail, BookingApprovalStatus.PENDING);
     }
 }

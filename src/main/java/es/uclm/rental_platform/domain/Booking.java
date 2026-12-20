@@ -14,6 +14,9 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.PostLoad;
 import jakarta.persistence.Table;
 
 @Entity 
@@ -50,16 +53,29 @@ public class Booking {
     @Column(nullable = false)
     private boolean paid;
 
+    // Nullable during schema evolution so existing rows remain readable; null is
+    // normalized to ACCEPTED because the existing flow creates confirmed bookings.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "approval_status")
+    private BookingApprovalStatus approvalStatus = BookingApprovalStatus.ACCEPTED;
+
     // Constructor requerido por JPA para reconstruir reservas desde la base de datos.
     protected Booking() {
     }
 
     public Booking(Property property,Renter renter, LocalDate startDate, LocalDate endDate)
     {
+        this(property, renter, startDate, endDate, BookingApprovalStatus.ACCEPTED);
+    }
+
+    /** Constructor for new approval-based reservation flows. */
+    public Booking(Property property, Renter renter, LocalDate startDate, LocalDate endDate,
+            BookingApprovalStatus approvalStatus) {
         this.property = property;
         this.renter = renter;
         this.startDate = startDate;
         this.endDate = endDate;
+        setApprovalStatus(approvalStatus);
     }
 
     public Long getId() {
@@ -128,6 +144,26 @@ public class Booking {
 
     public void setPaid(boolean paid) {
         this.paid = paid;
+    }
+
+    public BookingApprovalStatus getApprovalStatus() {
+        return approvalStatus == null ? BookingApprovalStatus.ACCEPTED : approvalStatus;
+    }
+
+    public void setApprovalStatus(BookingApprovalStatus approvalStatus) {
+        if (approvalStatus == null) {
+            throw new IllegalArgumentException("El estado de aprobación es obligatorio");
+        }
+        this.approvalStatus = approvalStatus;
+    }
+
+    @PostLoad
+    @PrePersist
+    @PreUpdate
+    private void normalizeApprovalStatus() {
+        if (approvalStatus == null) {
+            approvalStatus = BookingApprovalStatus.ACCEPTED;
+        }
     }
 
 
