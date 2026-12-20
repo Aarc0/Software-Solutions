@@ -156,6 +156,7 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 | Java:S6809 en `UserService.java` y `BookingService.java` | Se eliminaron las llamadas internas a métodos `@Transactional`: las operaciones reutilizan helpers privados dentro de la transacción existente. Se mantienen los métodos públicos y los límites transaccionales necesarios. Tests afectados e integración de favoritos ejecutados; pendiente confirmar `Fixed` en Sonar | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar en Sonar |
 
 | Java:S4248 en `BookingController.java` | Los patrones para quitar espacios y validar número de tarjeta, CVV y caducidad se compilan una vez y se reutilizan, conservando las validaciones | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar `Fixed` en Sonar |
+| Java:S1075 en `HomeController.java` | Se acepta como falso positivo: `/listaDeseos` es una ruta interna estable de la aplicación, no una URL externa dependiente del entorno. Se conserva como constante para el mapeo y las redirecciones; las vistas usan la misma ruta fija sin configuración adicional | — | Baja | Justificado; pendiente registrar la aceptación en Sonar |
 
 Ejemplos posibles:
 
