@@ -80,6 +80,16 @@ class CustomUserDetailsServiceTest {
     }
 
     @Test
+    void shouldRejectDisplayNameWhenLoginRequiresEmail() {
+        User user = new User("ana@example.com", "hashed", "Ana");
+        user.becomeRenter();
+        when(userRepository.findByEmail(user.getName())).thenReturn(Optional.empty());
+
+        assertThrows(UsernameNotFoundException.class,
+                () -> userDetailsService.loadUserByUsername(user.getName()));
+    }
+
+    @Test
     void shouldRejectUserWithoutAssignedProfile() {
         User user = new User("unassigned@test.com", "hashed", "Sam");
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));

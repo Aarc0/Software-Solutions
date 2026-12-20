@@ -8,12 +8,14 @@
 
 | Método | Acción |
 |---|---|
-| `crear(email, pass, name)` | Registra un usuario con perfil de inquilino por defecto. Comprueba los datos y que el email no esté registrado, codifica la contraseña y guarda el usuario. |
-| `crear(email, pass, name, owner, renter)` | Registra el usuario con los perfiles seleccionados. Rechaza datos inválidos, emails repetidos y solicitudes sin perfil; codifica la contraseña antes de guardar. |
+| `crear(email, pass, name)` | Registra un usuario con perfil de inquilino por defecto. Requiere que el email no esté vacío ni registrado, codifica la contraseña y guarda el usuario. No valida el formato del email. |
+| `crear(email, pass, name, owner, renter)` | Registra el usuario con los perfiles seleccionados. Rechaza campos obligatorios vacíos, emails repetidos y solicitudes sin perfil; codifica la contraseña antes de guardar. |
 | `crearConFavorito(email, pass, name, propertyId)` | Crea un usuario con perfil de inquilino y añade el inmueble indicado a su lista de deseos. Lanza una excepción si el identificador de inmueble no es válido o el inmueble no existe. |
 | `crearConFavorito(email, pass, name, propertyId, owner, renter)` | Crea el usuario con los perfiles seleccionados y añade el inmueble indicado a su lista de deseos. |
 
 El registro codifica la contraseña con el `PasswordEncoder` configurado antes de guardar el usuario.
+
+`CustomUserDetailsService` identifica las cuentas por email. El nombre de usuario guardado en `User.name` es un dato de perfil y no se utiliza para iniciar sesión.
 
 ## PropertyService
 
