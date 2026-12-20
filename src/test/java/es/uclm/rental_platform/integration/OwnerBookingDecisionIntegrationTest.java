@@ -32,11 +32,13 @@ import es.uclm.rental_platform.domain.Booking;
 import es.uclm.rental_platform.domain.BookingApprovalStatus;
 import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.ReservationMode;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.BookingRepository;
 import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
 import es.uclm.rental_platform.service.BookingService;
+import es.uclm.rental_platform.service.PropertyService;
 
 @SpringBootTest(properties = {
         "spring.datasource.url=jdbc:h2:mem:owner_booking_decisions;DB_CLOSE_DELAY=-1",
@@ -51,6 +53,9 @@ class OwnerBookingDecisionIntegrationTest {
 
     @Autowired
     private BookingService bookingService;
+
+    @Autowired
+    private PropertyService propertyService;
 
     @Autowired
     private BookingRepository bookingRepository;
@@ -117,6 +122,7 @@ class OwnerBookingDecisionIntegrationTest {
 
     @Test
     void shouldPersistTenantRequestAndCompleteOwnerAcceptanceFlow() {
+        propertyService.updateReservationMode(property.getId(), owner.getEmail(), ReservationMode.OWNER_APPROVAL);
         Booking pending = bookingService.requestBooking(renter.getEmail(), property.getId(),
                 LocalDate.of(2027, 2, 10), LocalDate.of(2027, 2, 13), CancelPolicy.REFUNDABLE);
         assertEquals(BookingApprovalStatus.PENDING, pending.getApprovalStatus());
@@ -136,6 +142,7 @@ class OwnerBookingDecisionIntegrationTest {
 
     @Test
     void shouldPersistTenantRequestAndCompleteOwnerRejectionFlow() {
+        propertyService.updateReservationMode(property.getId(), owner.getEmail(), ReservationMode.OWNER_APPROVAL);
         Booking pending = bookingService.requestBooking(renter.getEmail(), property.getId(),
                 LocalDate.of(2027, 3, 10), LocalDate.of(2027, 3, 13), CancelPolicy.REFUNDABLE);
 
@@ -180,6 +187,139 @@ class OwnerBookingDecisionIntegrationTest {
 
         mockMvc.perform(get("/propietario/solicitudes").session(sessionWithRole(renter.getEmail(), "ROLE_RENTER")))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldDefaultPropertyToDirectAndPersistOwnerModeChangesWithoutChangingExistingBookings() {
+        assertEquals(ReservationMode.DIRECT, property.getReservationMode());
+        Booking existingDirectBooking = bookingService.confirmPaidBooking(renter.getEmail(), property.getId(),
+                LocalDate.of(2027, 4, 10), LocalDate.of(2027, 4, 12), CancelPolicy.REFUNDABLE);
+
+        propertyService.updateReservationMode(property.getId(), owner.getEmail(), ReservationMode.OWNER_APPROVAL);
+        entityManager.flush();
+        entityManager.clear();
+
+        Property changedProperty = propertyRepository.findById(property.getId()).orElseThrow();
+        Booking unchangedBooking = bookingRepository.findById(existingDirectBooking.getId()).orElseThrow();
+        assertEquals(ReservationMode.OWNER_APPROVAL, changedProperty.getReservationMode());
+        assertEquals(BookingApprovalStatus.ACCEPTED, unchangedBooking.getApprovalStatus());
+        assertTrue(unchangedBooking.isActive());
+        assertTrue(unchangedBooking.isPaid());
+        assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(renter.getEmail(),
+                changedProperty.getId(), LocalDate.of(2027, 5, 10), LocalDate.of(2027, 5, 12),
+                CancelPolicy.REFUNDABLE));
+
+        propertyService.updateReservationMode(changedProperty.getId(), owner.getEmail(), ReservationMode.DIRECT);
+        assertEquals(ReservationMode.DIRECT,
+                propertyRepository.findById(changedProperty.getId()).orElseThrow().getReservationMode());
+        Booking laterDirectBooking = bookingService.confirmPaidBooking(renter.getEmail(), changedProperty.getId(),
+                LocalDate.of(2027, 6, 10), LocalDate.of(2027, 6, 12), CancelPolicy.REFUNDABLE);
+        assertEquals(BookingApprovalStatus.ACCEPTED, laterDirectBooking.getApprovalStatus());
+        assertTrue(laterDirectBooking.isPaid());
+    }
+
+    @Test
+    void shouldPreservePendingReservationWhenOwnerChangesModeToDirect() {
+        propertyService.updateReservationMode(property.getId(), owner.getEmail(), ReservationMode.OWNER_APPROVAL);
+        Booking pending = bookingService.requestBooking(renter.getEmail(), property.getId(),
+                LocalDate.of(2027, 7, 10), LocalDate.of(2027, 7, 12), CancelPolicy.REFUNDABLE);
+
+        propertyService.updateReservationMode(property.getId(), owner.getEmail(), ReservationMode.DIRECT);
+        entityManager.flush();
+        entityManager.clear();
+
+        Booking unchanged = bookingRepository.findById(pending.getId()).orElseThrow();
+        assertEquals(ReservationMode.DIRECT,
+                propertyRepository.findById(property.getId()).orElseThrow().getReservationMode());
+        assertEquals(BookingApprovalStatus.PENDING, unchanged.getApprovalStatus());
+        assertFalse(unchanged.isActive());
+        assertFalse(unchanged.isPaid());
+    }
+
+    @Test
+    void shouldTreatLegacyPropertyWithoutModeAsDirect() {
+        entityManager.createNativeQuery("update property set reservation_mode = null where id = :id")
+                .setParameter("id", property.getId())
+                .executeUpdate();
+        entityManager.clear();
+
+        Property legacyProperty = propertyRepository.findById(property.getId()).orElseThrow();
+
+        assertEquals(ReservationMode.DIRECT, legacyProperty.getReservationMode());
+    }
+
+    @Test
+    void shouldNotAllowOwnerToChangeAnotherOwnersPropertyMode() {
+        User otherOwner = new User("mode-owner@test.com", "hashed", "Otro propietario");
+        otherOwner.becomeOwner();
+        userRepository.save(otherOwner);
+
+        assertThrows(IllegalArgumentException.class, () -> propertyService.updateReservationMode(
+                property.getId(), otherOwner.getEmail(), ReservationMode.OWNER_APPROVAL));
+    }
+
+    @Test
+    void shouldPersistSelectedModeWhenOwnerCreatesProperty() {
+        Property directProperty = new Property(null, "Alta directa única", "piso", 70.0, 60);
+        Property createdDirect = propertyService.crearParaPropietario(directProperty, null, owner.getEmail());
+
+        Property approvalProperty = new Property(null, "Alta aprobación única", "piso", 90.0, 80);
+        approvalProperty.setReservationMode(ReservationMode.OWNER_APPROVAL);
+        Property createdApproval = propertyService.crearParaPropietario(approvalProperty, null, owner.getEmail());
+        entityManager.flush();
+        entityManager.clear();
+
+        assertEquals(owner.getEmail(), propertyRepository.findById(createdDirect.getId()).orElseThrow()
+                .getOwner().getUser().getEmail());
+        assertEquals(ReservationMode.DIRECT,
+                propertyRepository.findById(createdDirect.getId()).orElseThrow().getReservationMode());
+        assertEquals(ReservationMode.OWNER_APPROVAL,
+                propertyRepository.findById(createdApproval.getId()).orElseThrow().getReservationMode());
+    }
+
+    @Test
+    void shouldShowReservationModeSelectorsOnlyToOwners() throws Exception {
+        mockMvc.perform(get("/publish").session(sessionWithRole(owner.getEmail(), "ROLE_OWNER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("Formulary"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"reservationMode\"")));
+
+        mockMvc.perform(get("/properties/{id}/edit", property.getId())
+                .session(sessionWithRole(owner.getEmail(), "ROLE_OWNER")))
+                .andExpect(status().isOk())
+                .andExpect(view().name("EditProperty"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("name=\"reservationMode\"")));
+
+        mockMvc.perform(get("/properties/{id}/edit", property.getId())
+                .session(sessionWithRole(renter.getEmail(), "ROLE_RENTER")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void shouldShowApplicableModeAndOnlyItsReservationAction() throws Exception {
+        mockMvc.perform(get("/").session(sessionWithRole(owner.getEmail(), "ROLE_OWNER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Reserva directa")));
+        mockMvc.perform(get("/reservar/{id}", property.getId())
+                .session(sessionWithRole(renter.getEmail(), "ROLE_RENTER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Continuar al pago")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Solicitar confirmación al propietario"))));
+
+        propertyService.updateReservationMode(property.getId(), owner.getEmail(), ReservationMode.OWNER_APPROVAL);
+        entityManager.flush();
+        entityManager.clear();
+
+        mockMvc.perform(get("/").session(sessionWithRole(owner.getEmail(), "ROLE_OWNER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Bajo confirmación del propietario")));
+        mockMvc.perform(get("/reservar/{id}", property.getId())
+                .session(sessionWithRole(renter.getEmail(), "ROLE_RENTER")))
+                .andExpect(status().isOk())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Solicitar confirmación al propietario")))
+                .andExpect(content().string(org.hamcrest.Matchers.not(
+                        org.hamcrest.Matchers.containsString("Continuar al pago"))));
     }
 
     private MockHttpSession sessionWithRole(String email, String role) {

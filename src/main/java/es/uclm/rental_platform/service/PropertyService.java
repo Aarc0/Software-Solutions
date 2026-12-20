@@ -11,10 +11,13 @@ import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import es.uclm.rental_platform.domain.Photos;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.ReservationMode;
+import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
 
@@ -41,6 +44,52 @@ public class PropertyService
     public List<Property> findAll()
     {
         return property_repo.findAll();
+    }
+
+    @Transactional
+    public Property crearParaPropietario(Property property, List<MultipartFile> photos, String ownerEmail) {
+        User ownerUser = findOwnerUser(ownerEmail);
+        property.setOwner(ownerUser.getOwner());
+        if (property.getReservationMode() == null) {
+            property.setReservationMode(ReservationMode.DIRECT);
+        }
+        return crear(property, photos);
+    }
+
+    @Transactional(readOnly = true)
+    public Property findOwnedProperty(Long propertyId, String ownerEmail) {
+        if (propertyId == null) {
+            throw new IllegalArgumentException("El identificador del inmueble es obligatorio");
+        }
+        Property property = property_repo.findById(propertyId)
+                .orElseThrow(() -> new IllegalArgumentException("El inmueble solicitado no existe"));
+        User ownerUser = findOwnerUser(ownerEmail);
+        if (property.getOwner() == null || !ownerUser.getEmail().equals(property.getOwner().getUser().getEmail())) {
+            throw new IllegalArgumentException("El inmueble no pertenece al propietario autenticado");
+        }
+        return property;
+    }
+
+    @Transactional
+    public Property updateReservationMode(Long propertyId, String ownerEmail, ReservationMode reservationMode) {
+        if (reservationMode == null) {
+            throw new IllegalArgumentException("El modo de reserva es obligatorio");
+        }
+        Property property = findOwnedProperty(propertyId, ownerEmail);
+        property.setReservationMode(reservationMode);
+        return property_repo.save(property);
+    }
+
+    private User findOwnerUser(String ownerEmail) {
+        if (ownerEmail == null || ownerEmail.isBlank()) {
+            throw new IllegalArgumentException("El email del propietario es obligatorio");
+        }
+        User user = user_repo.findByEmail(ownerEmail)
+                .orElseThrow(() -> new IllegalArgumentException("El propietario autenticado no existe"));
+        if (!user.isOwner()) {
+            throw new IllegalArgumentException("Solo el propietario puede gestionar el modo de reserva");
+        }
+        return user;
     }
 
     public Property crear(Property property, List<MultipartFile> photos)

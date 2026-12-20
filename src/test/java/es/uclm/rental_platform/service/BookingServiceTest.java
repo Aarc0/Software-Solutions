@@ -23,6 +23,7 @@ import es.uclm.rental_platform.domain.Booking;
 import es.uclm.rental_platform.domain.BookingApprovalStatus;
 import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.ReservationMode;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.BookingRepository;
 import es.uclm.rental_platform.repository.PropertyRepository;
@@ -59,6 +60,7 @@ class BookingServiceTest {
         Booking booking = bookingService.confirmPaidBooking(user.getEmail(), 1L, startDate, endDate,
                 CancelPolicy.REFUNDABLE);
 
+        assertEquals(BookingApprovalStatus.ACCEPTED, booking.getApprovalStatus());
         assertEquals(320.0, booking.getTotalPrice());
         assertEquals(CancelPolicy.REFUNDABLE, booking.getCancelPolicy());
         assertTrue(booking.isActive());
@@ -113,6 +115,7 @@ class BookingServiceTest {
 
     @Test
     void shouldCreateUnpaidPendingRequestForRenter() {
+        property.setReservationMode(ReservationMode.OWNER_APPROVAL);
         User user = new User("renter@test.com", "hashed", "Ana");
         user.becomeRenter();
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
@@ -136,6 +139,7 @@ class BookingServiceTest {
 
     @Test
     void shouldRejectRequestOverlappingAnotherPendingRequest() {
+        property.setReservationMode(ReservationMode.OWNER_APPROVAL);
         User user = new User("renter@test.com", "hashed", "Ana");
         user.becomeRenter();
         when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
@@ -242,6 +246,31 @@ class BookingServiceTest {
                 7L, null, request.getEndDate(), request.getStartDate())).thenReturn(true);
 
         assertThrows(IllegalArgumentException.class, () -> bookingService.acceptPendingRequest(7L, "owner@test.com"));
+        verify(bookingRepository, never()).save(any(Booking.class));
+    }
+
+    @Test
+    void shouldRejectApprovalRequestWhenPropertyUsesDirectMode() {
+        User user = new User("renter@test.com", "hashed", "Ana");
+        user.becomeRenter();
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        LocalDate startDate = LocalDate.of(2026, 12, 20);
+
+        assertThrows(IllegalArgumentException.class, () -> bookingService.requestBooking(user.getEmail(), 1L,
+                startDate, startDate.plusDays(2), CancelPolicy.REFUNDABLE));
+        verify(bookingRepository, never()).save(any(Booking.class));
+    }
+
+    @Test
+    void shouldRejectDirectBookingWhenPropertyRequiresOwnerApproval() {
+        property.setReservationMode(ReservationMode.OWNER_APPROVAL);
+        User user = new User("renter@test.com", "hashed", "Ana");
+        user.becomeRenter();
+        when(userRepository.findByEmail(user.getEmail())).thenReturn(Optional.of(user));
+        LocalDate startDate = LocalDate.of(2026, 12, 20);
+
+        assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(user.getEmail(), 1L,
+                startDate, startDate.plusDays(2), CancelPolicy.REFUNDABLE));
         verify(bookingRepository, never()).save(any(Booking.class));
     }
 }

@@ -14,6 +14,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 @Entity
 @Table(name = "property")
@@ -45,6 +48,11 @@ public class Property {
   
     @Column(name = "type", nullable = false)
     private String type;
+
+    // Kept nullable in the schema so existing rows without a mode can be treated as DIRECT.
+    @Enumerated(EnumType.STRING)
+    @Column(name = "reservation_mode")
+    private ReservationMode reservationMode = ReservationMode.DIRECT;
 
     @Column(name = "night_price", nullable = false)
     private Double nightPrice;
@@ -148,6 +156,17 @@ public class Property {
 
     public String getType(){
       return type;
+    }
+
+    public ReservationMode getReservationMode() {
+      return reservationMode == null ? ReservationMode.DIRECT : reservationMode;
+    }
+
+    public void setReservationMode(ReservationMode reservationMode) {
+      if (reservationMode == null) {
+        throw new IllegalArgumentException("El modo de reserva es obligatorio");
+      }
+      this.reservationMode = reservationMode;
     }
 
     public Double getNightPrice(){
@@ -340,6 +359,15 @@ public class Property {
 
     public void setPetsAllowed(boolean petsAllowed) {
         this.petsAllowed = petsAllowed;
+    }
+
+    @PostLoad
+    @PrePersist
+    @PreUpdate
+    private void normalizeReservationMode() {
+      if (reservationMode == null) {
+        reservationMode = ReservationMode.DIRECT;
+      }
     }
 
 }

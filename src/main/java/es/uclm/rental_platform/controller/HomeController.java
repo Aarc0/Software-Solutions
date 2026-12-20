@@ -27,6 +27,7 @@ public class HomeController {
         model.addAttribute("properties", propertyService.findAll());
         model.addAttribute("owner", userDetails != null && userDetails.getAuthorities().stream()
                 .anyMatch(authority -> "ROLE_OWNER".equals(authority.getAuthority())));
+        model.addAttribute("authenticatedEmail", userDetails == null ? null : userDetails.getUsername());
         return "home";
     }
 

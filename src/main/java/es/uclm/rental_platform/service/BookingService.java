@@ -13,6 +13,7 @@ import es.uclm.rental_platform.domain.Booking;
 import es.uclm.rental_platform.domain.BookingApprovalStatus;
 import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.ReservationMode;
 import es.uclm.rental_platform.domain.Renter;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.BookingRepository;
@@ -74,6 +75,7 @@ public class BookingService {
     public double calculateTotal(Long propertyId, LocalDate startDate, LocalDate endDate) {
         validateDates(startDate, endDate);
         Property property = findProperty(propertyId);
+        ensureReservationMode(property, ReservationMode.DIRECT);
         ensureAvailable(propertyId, startDate, endDate);
         return calculateTotalForProperty(property, startDate, endDate);
     }
@@ -87,6 +89,7 @@ public class BookingService {
         }
 
         Property property = findProperty(propertyId);
+        ensureReservationMode(property, ReservationMode.DIRECT);
         ensureAvailable(propertyId, startDate, endDate);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró el usuario autenticado"));
@@ -113,6 +116,7 @@ public class BookingService {
         }
 
         Property property = findProperty(propertyId);
+        ensureReservationMode(property, ReservationMode.OWNER_APPROVAL);
         ensureAvailable(propertyId, startDate, endDate);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró el usuario autenticado"));
@@ -127,6 +131,12 @@ public class BookingService {
         booking.setActive(false);
         booking.setPaid(false);
         return bookingRepository.save(booking);
+    }
+
+    private void ensureReservationMode(Property property, ReservationMode expectedMode) {
+        if (property.getReservationMode() != expectedMode) {
+            throw new IllegalArgumentException("El inmueble no utiliza el modo de reserva seleccionado");
+        }
     }
 
     @Transactional(readOnly = true)

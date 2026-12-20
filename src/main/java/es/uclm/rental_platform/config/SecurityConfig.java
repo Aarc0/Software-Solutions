@@ -24,6 +24,7 @@ public class SecurityConfig {
                 .requestMatchers("/", "/error", "/login", "/Register", "/Formulary", "/css/**", "/js/**", "/uploads/**").permitAll()
                 .requestMatchers("/perfil").authenticated()
                 .requestMatchers("/propietario/solicitudes/**").hasRole("OWNER")
+                .requestMatchers("/properties/*/edit").hasRole("OWNER")
                 .requestMatchers("/reservar/**").hasRole("RENTER")
                 .requestMatchers("/publish", "/Formulary").hasRole("OWNER")
                 .anyRequest().permitAll()

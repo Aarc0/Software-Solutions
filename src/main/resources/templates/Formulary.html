@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -41,6 +41,15 @@
           <option value="room">Habitación</option>
           <option value="container">Contenedor</option>
           <option value="hostel">Albuergue</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="reservationMode" class="mb-1 block text-sm font-medium text-gray-700">Modo de reserva</label>
+        <select id="reservationMode" name="reservationMode" required
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+          <option value="DIRECT" selected>Reserva directa</option>
+          <option value="OWNER_APPROVAL">Bajo confirmación del propietario</option>
         </select>
       </div>
 

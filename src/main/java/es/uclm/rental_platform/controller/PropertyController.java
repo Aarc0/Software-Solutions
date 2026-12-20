@@ -1,5 +1,6 @@
 package es.uclm.rental_platform.controller;
 import java.util.List;
+import java.security.Principal;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,11 +38,19 @@ public class PropertyController {
 
     @PostMapping("/publish") //Cuando se de a publicar inmueble se haga el post. Usar service para enviar datos a dom
     // Authentication contiene la identidad de la sesión; getName() devuelve el email autenticado.
-    public String publishProperty(@ModelAttribute Property property, // Añadidas las etiquetas para poder solicitar bien las fotos
-        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos){
-        this.propertyService.crear(property, fotos);
+    public String publishPropertyForOwner(@ModelAttribute Property property,
+        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos,
+        Principal principal){
+        this.propertyService.crearParaPropietario(property, fotos, principal.getName());
         logger.info("POST /publish recibido correctamente");
         return "redirect:/"; //Redirige al home.html
+    }
+
+    /** Keeps the original direct controller method available to existing callers. */
+    public String publishProperty(Property property, List<MultipartFile> fotos) {
+        this.propertyService.crear(property, fotos);
+        logger.info("POST /publish recibido correctamente");
+        return "redirect:/";
     }
 
     //Adicion de exceptionHandler para controlar errores. Muy general

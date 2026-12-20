@@ -118,12 +118,20 @@
         <div class="p-5">
           <h3 class="font-semibold text-stone-900" th:text="${property.address}">Dirección del inmueble</h3>
           <p class="mt-2 text-sm text-stone-600" th:text="${property.type}">Tipo de inmueble</p>
+          <p class="mt-2 text-sm text-stone-600">
+            Modo de reserva: <span class="font-medium text-orange-800" th:text="${property.reservationMode.displayName}">Reserva directa</span>
+          </p>
           <p class="mt-2 font-semibold text-orange-800">
             <span th:text="${#numbers.formatDecimal(property.nightPrice, 1, 2)}">0,00</span> € / noche
           </p>
           <a th:href="@{/reservar/{id}(id=${property.id})}"
              class="mt-4 inline-block rounded-full bg-orange-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-orange-800">
             Reservar
+          </a>
+          <a th:if="${owner and property.owner != null and property.owner.user.email == authenticatedEmail}"
+             th:href="@{/properties/{id}/edit(id=${property.id})}"
+             class="mt-4 ml-2 inline-block rounded-full border border-orange-700 px-5 py-2 text-sm font-semibold text-orange-800 transition hover:bg-orange-50">
+            Editar modo
           </a>
         </div>
       </li>

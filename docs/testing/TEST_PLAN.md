@@ -59,7 +59,7 @@
 |---|---|---|---|---|
 | FP-01 | Publicar inmueble | #11 | Flujo para controlar la persistencia, validación de fotografías y comportamiento del controlador | Parcial |
 | FP-02 | Reservar inmueble con pago simulado | #64 | Flujo crítico de selección de fechas, cálculo del total y persistencia de la reserva pagada | Parcial |
-| FP-03 | Solicitud de reserva y decisión del propietario | #71 | Solicitud pendiente, control de propiedad y decisión persistida sin romper el pago existente | Implementada |
+| FP-03 | Modo de reserva por inmueble | #71 | Alta y cambio de modo, flujos directos/de aprobación, ficha y compatibilidad con reservas existentes | Implementada |
 
 ---
 
@@ -87,6 +87,9 @@
 | CP-16 | Control de acceso del propietario | Limitar acciones a solicitudes propias | Inválido | Se busca una solicitud pendiente con el ID y email de otro propietario | El servicio no devuelve la solicitud y rechaza el acceso | Alta |
 | CP-17 | Decidir solicitud de reserva | Aceptar o rechazar una solicitud pendiente propia | Válido / Inválido | Propietario acepta/rechaza una solicitud pendiente; fechas ya ocupadas al aceptar | La decisión se persiste una vez; aceptar activa sin marcar pagada, rechazar la deja inactiva; un conflicto se rechaza | Alta |
 | CP-18 | Protección de vista del propietario | Acceso por rol | Válido / Inválido | Propietario o inquilino autenticado solicita la vista de solicitudes | El propietario obtiene la vista y el inquilino recibe acceso denegado | Alta |
+| CP-19 | Modo de reserva de inmueble | Persistencia, valor por defecto y cambio de modo | Válido / Inválido | Alta con modo omitido o explícito; propietario cambia el modo propio o ajeno; fila antigua sin modo | Se persisten ambos modos, el valor omitido/antiguo es directo y solo el propietario puede cambiarlo | Alta |
+| CP-20 | Modo de reserva | Selección del flujo | Válido / Inválido | Se confirma reserva directa o se solicita aprobación; se intenta usar el flujo contrario | Directa crea reserva confirmada; bajo confirmación crea pendiente; el flujo incompatible se rechaza | Alta |
+| CP-21 | Presentación del modo | Formularios y ficha | Válido | Propietario abre alta/edición y usuario consulta ficha o formulario de reserva | Se puede elegir modo en alta/edición y se muestra el modo aplicable | Media |
 
 ### Convención
 
@@ -141,6 +144,9 @@
 | CP-16 | BookingServiceTest.shouldFindPendingRequestOnlyForItsOwner; shouldRejectPendingRequestOwnedBySomeoneElse | Unitaria | Una solicitud pendiente solo se encuentra si el inmueble pertenece al propietario indicado | Implementada |
 | CP-17 | BookingServiceTest.shouldAcceptOwnedPendingRequestAndMarkItActiveButUnpaid; shouldRejectOwnedPendingRequestAndKeepItInactive; shouldNotAcceptRequestWhenDatesBecameUnavailable; OwnerBookingControllerTest.shouldAcceptRequestForAuthenticatedOwner; shouldRejectRequestForAuthenticatedOwner; OwnerBookingDecisionIntegrationTest.shouldPersistOwnerAcceptance; shouldPersistOwnerRejectionAndRejectDecisionByAnotherOwner; shouldPersistTenantRequestAndCompleteOwnerAcceptanceFlow; shouldPersistTenantRequestAndCompleteOwnerRejectionFlow | Unitaria / Integración | El propietario puede decidir solicitudes propias pendientes; se protege la disponibilidad y se persiste la decisión | Implementada |
 | CP-18 | OwnerBookingDecisionIntegrationTest.shouldAllowOwnerAndDenyRenterOnOwnerRequestsPage | Integración | La vista de solicitudes queda restringida al rol de propietario | Implementada |
+| CP-19 | OwnerBookingDecisionIntegrationTest.shouldDefaultPropertyToDirectAndPersistOwnerModeChangesWithoutChangingExistingBookings; shouldTreatLegacyPropertyWithoutModeAsDirect; shouldNotAllowOwnerToChangeAnotherOwnersPropertyMode; shouldPersistSelectedModeWhenOwnerCreatesProperty; shouldPreservePendingReservationWhenOwnerChangesModeToDirect | Integración | El modo queda persistido, es directo por defecto y su modificación no altera reservas ya creadas | Implementada |
+| CP-20 | BookingServiceTest.shouldSaveBookingAsPaidWithTotalForStay; shouldCreateUnpaidPendingRequestForRenter; shouldRejectApprovalRequestWhenPropertyUsesDirectMode; shouldRejectDirectBookingWhenPropertyRequiresOwnerApproval; OwnerBookingDecisionIntegrationTest.shouldPersistTenantRequestAndCompleteOwnerAcceptanceFlow; shouldPersistTenantRequestAndCompleteOwnerRejectionFlow | Unitaria / Integración | El modo del inmueble determina el único flujo de reserva disponible | Implementada |
+| CP-21 | OwnerBookingDecisionIntegrationTest.shouldShowReservationModeSelectorsOnlyToOwners; OwnerPropertyControllerTest.shouldShowEditFormForAuthenticatedOwner | Unitaria / Integración | Las vistas de alta y edición muestran el selector y restringen la edición al propietario | Implementada |
 
 ### Criterios de diseño
 
