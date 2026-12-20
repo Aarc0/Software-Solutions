@@ -83,6 +83,7 @@
 | CP-13 | Reservas | Estado de aprobación | Válido / Inválido | Reserva creada con el constructor existente o con estado explícito; intento de estado nulo | El flujo existente conserva estado aceptado; se puede crear una solicitud pendiente; no se permite estado nulo | Alta |
 | CP-14 | Solicitar reserva | Crear solicitud pendiente y proteger disponibilidad | Válido / Inválido | Inquilino solicita fechas disponibles o que coinciden con solicitud pendiente/reserva activa | Se guarda solicitud pendiente no pagada; tanto la solicitud como el flujo de pago rechazan solapamientos | Alta |
 | CP-15 | Vista del propietario | Consultar solicitudes pendientes de sus inmuebles | Válido / Inválido | Propietario autenticado accede a sus solicitudes; email vacío en la consulta del servicio | Se listan solo solicitudes pendientes asociadas al propietario; email inválido se rechaza | Alta |
+| CP-16 | Control de acceso del propietario | Limitar acciones a solicitudes propias | Inválido | Se busca una solicitud pendiente con el ID y email de otro propietario | El servicio no devuelve la solicitud y rechaza el acceso | Alta |
 
 ### Convención
 
@@ -134,6 +135,7 @@
 | CP-13 | BookingApprovalStatusTest.shouldKeepExistingBookingConstructorAccepted; shouldAllowCreatingBookingWithPendingApproval; shouldRejectNullApprovalStatus | Unitaria | El estado de aprobación se añade preservando el comportamiento actual de creación de reservas | Implementada |
 | CP-14 | BookingServiceTest.shouldCreateUnpaidPendingRequestForRenter; shouldRejectRequestOverlappingAnotherPendingRequest; shouldRejectPaidFlowWhenDatesOverlapPendingRequest; BookingControllerTest.shouldCreateReservationRequestAndReturnToProfile | Unitaria | Se crea la solicitud sin pago, ambos flujos rechazan solapamientos pendientes y se comunica el resultado | Implementada |
 | CP-15 | BookingServiceTest.shouldListOnlyPendingRequestsForRequestedOwner; shouldRejectBlankOwnerEmailWhenListingRequests; OwnerBookingControllerTest.shouldShowPendingRequestsForAuthenticatedOwner | Unitaria | La vista obtiene las solicitudes pendientes filtradas por el email del propietario autenticado | Implementada |
+| CP-16 | BookingServiceTest.shouldFindPendingRequestOnlyForItsOwner; shouldRejectPendingRequestOwnedBySomeoneElse | Unitaria | Una solicitud pendiente solo se encuentra si el inmueble pertenece al propietario indicado | Implementada |
 
 ### Criterios de diseño
 

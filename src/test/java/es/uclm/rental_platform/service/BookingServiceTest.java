@@ -180,4 +180,25 @@ class BookingServiceTest {
         verify(bookingRepository, never())
                 .findByProperty_Owner_User_EmailAndApprovalStatusOrderByStartDateAsc(any(), any());
     }
+
+    @Test
+    void shouldFindPendingRequestOnlyForItsOwner() {
+        Booking request = new Booking(property, null, LocalDate.of(2026, 12, 20),
+                LocalDate.of(2026, 12, 22), BookingApprovalStatus.PENDING);
+        when(bookingRepository.findByIdAndProperty_Owner_User_EmailAndApprovalStatus(
+                7L, "owner@test.com", BookingApprovalStatus.PENDING)).thenReturn(Optional.of(request));
+
+        assertEquals(request, bookingService.findPendingRequestForOwner(7L, "owner@test.com"));
+        verify(bookingRepository).findByIdAndProperty_Owner_User_EmailAndApprovalStatus(
+                7L, "owner@test.com", BookingApprovalStatus.PENDING);
+    }
+
+    @Test
+    void shouldRejectPendingRequestOwnedBySomeoneElse() {
+        when(bookingRepository.findByIdAndProperty_Owner_User_EmailAndApprovalStatus(
+                7L, "other-owner@test.com", BookingApprovalStatus.PENDING)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class,
+                () -> bookingService.findPendingRequestForOwner(7L, "other-owner@test.com"));
+    }
 }

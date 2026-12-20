@@ -2,6 +2,7 @@ package es.uclm.rental_platform.repository;
 
 import java.util.List;
 import java.time.LocalDate;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -20,6 +21,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
     @EntityGraph(attributePaths = {"property", "renter", "renter.user"})
     List<Booking> findByProperty_Owner_User_EmailAndApprovalStatusOrderByStartDateAsc(
             String ownerEmail, BookingApprovalStatus approvalStatus);
+
+    @EntityGraph(attributePaths = {"property", "renter", "renter.user"})
+    Optional<Booking> findByIdAndProperty_Owner_User_EmailAndApprovalStatus(
+            Long bookingId, String ownerEmail, BookingApprovalStatus approvalStatus);
 
     boolean existsByProperty_IdAndActiveTrueAndStartDateLessThanAndEndDateGreaterThan(
             Long propertyId, LocalDate endDate, LocalDate startDate);

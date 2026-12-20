@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -135,5 +136,20 @@ public class BookingService {
         }
         return bookingRepository.findByProperty_Owner_User_EmailAndApprovalStatusOrderByStartDateAsc(
                 ownerEmail, BookingApprovalStatus.PENDING);
+    }
+
+    /** Finds a pending request only when it belongs to the supplied owner. */
+    @Transactional(readOnly = true)
+    public Booking findPendingRequestForOwner(Long bookingId, String ownerEmail) {
+        if (bookingId == null) {
+            throw new IllegalArgumentException("El identificador de la reserva es obligatorio");
+        }
+        if (ownerEmail == null || ownerEmail.isBlank()) {
+            throw new IllegalArgumentException("El email del propietario es obligatorio");
+        }
+        Optional<Booking> request = bookingRepository.findByIdAndProperty_Owner_User_EmailAndApprovalStatus(
+                bookingId, ownerEmail, BookingApprovalStatus.PENDING);
+        return request.orElseThrow(() -> new IllegalArgumentException(
+                "La solicitud no existe o no pertenece al propietario autenticado"));
     }
 }
