@@ -1,6 +1,7 @@
 package es.uclm.rental_platform.controller;
 import java.util.List;
 import java.util.Set;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -49,6 +50,17 @@ public class PropertyController {
 
         logger.info("GET /publish recibido correctamente");
         return "Formulary";
+    }
+
+    @GetMapping("/property/{id}")
+    public String propertyDetails(@PathVariable Long id, Model model){
+        Optional<Property> property = propertyService.findById(id);
+        if (property.isEmpty()) {
+            return "redirect:/List";
+        }
+
+        model.addAttribute("property", property.get());
+        return "PropertyDetail";
     }
 
     @PostMapping("/publish") //Cuando se de a publicar inmueble se haga el post. Usar service para enviar datos a dom

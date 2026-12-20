@@ -5,6 +5,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import java.util.List;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -14,9 +16,11 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.service.PropertyService;
 import es.uclm.rental_platform.service.UserService;
 
@@ -118,4 +122,15 @@ public class HomeController {
     private String safeNext(String next) {
         return "/listaDeseos".equals(next) ? "/listaDeseos" : "/";
     }
+    @GetMapping("/List")
+    public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model){
+        try {
+            model.addAttribute("properties", propertyService.search(filters));
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("properties", List.of());
+            model.addAttribute("errorMessage", exception.getMessage());
+        }
+        return "List";
+    }
+    
 }
