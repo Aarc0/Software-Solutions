@@ -254,7 +254,10 @@ class WishlistWorkflowIntegrationTest {
     }
 
     private Property saveProperty(String address) {
-        return propertyRepository.saveAndFlush(new Property(null, address, "flat", 75.0, 80));
+        Property property = new Property(null, address, "flat", 75.0, 80);
+        property.setCity("Toledo");
+        property.setStreet(address);
+        return propertyRepository.saveAndFlush(property);
     }
 
     private CsrfForm loadCsrfForm(String path) throws Exception {
