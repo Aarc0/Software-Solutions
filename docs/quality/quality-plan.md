@@ -122,10 +122,10 @@ Criterios actuales:
 | Aspecto pendiente | Tipo | Acción prevista | Responsable | Estado |
 |---|---|---|---|---|
 | README desactualizado | Documentación | Revisar instrucciones antes de la entrega | Andrés Alejandro Rojas Cardona | Realizado |
-| Evidencia visual del dashboard de la línea base de S8 | Evidencia | Adjuntar captura sin credenciales y confirmar fecha/commit del análisis | Mario Sierra Iniesta | Realizado |
+| Evidencia visual del dashboard de la línea base de S8 | Evidencia | Captura adjunta y asociada al commit `84408d5e42681ea9e534d0a80ae20d349fa7a863`; Sonar muestra la rama `main` | Mario Sierra Iniesta | Realizado |
 
 ![alt text](image.png)
-commit **84408d5e42681ea9e534d0a80ae20d349fa7a863**
+Commit del código correspondiente a la captura: **`84408d5e42681ea9e534d0a80ae20d349fa7a863`**. El commit `3357619e3c27f8c5b754ac0b95bf60c664938822` corresponde al cambio donde se empezó a trabajar con Sonar.
 
 > El equipo debe adaptar esta tabla a los problemas, limitaciones o dependencias reales de su proyecto. No es necesario conservar ejemplos que no apliquen.
 
@@ -140,7 +140,7 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 
 | Importe incorrecto de tailwind | Frontend en ampliación y cuando se termine todo el frontend se descagarán las utilidades que se usen de tailwind | baja | Descargar utilidades del tailwind |
 
-|java:S112 en SecurityConfig.java (línea 14): securityFilterChain(HttpSecurity http) throws Exception. Está en el mismo fichero que el fallo de login ya registrado|Candidata al Hito 3; se diagnostica en AI-03 antes de decidir|Media|Diagnóstico del equipo, decidir si se corrige o se acepta con justificación|
+|Hallazgo histórico `java:S112` en `SecurityConfig.java` (línea 14): `securityFilterChain(HttpSecurity http) throws Exception`|La regla se desactivó en el Quality Profile; por ello, el hallazgo de la línea base no es candidato vigente ni consta como corregido en código|Media|Mantener la decisión de perfil documentada y revisar si se reactiva la regla o cambia el alcance|
 
 |481 Code Smells globales frente al máximo de 5 del Quality Gate|Son demasiados para corregirlos en bloque, hay que agruparlos por regla y fichero|Media|Triaje por reglas repetidas y zonas con más deuda|
 
@@ -166,12 +166,16 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 - **Fecha/hora registrada:** 14/12/2026, 11:58 (pendiente de validar con la captura).
 - **Rama desde la que se lanzó localmente:** `Development`.
 - **Rama que muestra la interfaz web de Sonar:** `main`. Se conserva esta diferencia explícitamente; el dashboard no confirma por sí solo qué rama local originó el análisis.
-- **Commit documentado como asociado:** `3357619e3c27f8c5b754ac0b95bf60c664938822`; asociación pendiente de confirmar.
+- **Commit del código correspondiente a la captura:** `84408d5e42681ea9e534d0a80ae20d349fa7a863` (confirmado por el equipo). Sonar muestra la rama `main`, aunque el escaneo se lanzó desde `Development`.
+- **Commit donde se empezó a trabajar con Sonar:** `3357619e3c27f8c5b754ac0b95bf60c664938822` (`Añadido analisis con Sonar`); no es el commit del código de la captura.
 - **Quality Gate registrado:** `Software&Solutions`, FAIL.
+- **Configuración del Quality Gate mostrada en la captura de configuración:** aparece como `DEFAULT` y compatible con *Clean as You Code*. Las condiciones visibles son de código nuevo: Issues > 0; Security Hotspots Reviewed < 100 %; Coverage < 75,0 %; Duplicated Lines > 3,0 %; Maintainability Rating peor que A; Blocker Issues > 0; y Critical Issues > 0. La captura no muestra fecha, por lo que no se confirma si esta era la configuración aplicada al análisis anterior.
+- **Evidencia de la configuración:** valores transcritos de la captura compartida; falta guardar esa captura junto al proyecto para conservarla como evidencia visual.
 - **Captura recibida — medidas de código nuevo:** el Quality Gate aparece como `Failed`, con 1 condición fallida. `2 New Blocker Issues > 0` incumple el gate. La tarjeta de incidencias muestra `7 New issues`, con requisito `≤ 50`; la cobertura es `87,8 %` (requisito `≥ 75,0 %`, sobre 352 líneas nuevas); la duplicación es `0,0 %` (requisito `≤ 3,0 %`, sobre 3k líneas nuevas) y hay `0` Security Hotspots. La captura indica que el último análisis fue hace 4 minutos, pero no muestra fecha/hora absoluta, rama ni commit.
-- **Datos globales registrados anteriormente en AI-03:** 481 Code Smells y 37,8 % de cobertura de condiciones frente a un mínimo de 70,0 %. Son medidas/contextos distintos de las tarjetas de código nuevo de esta captura; no se comparan como si fueran la misma vista. La captura no confirma los valores globales.
-- **Incidencia seleccionada como candidata para Hito 3:** `Java:S112` en `SecurityConfig.java`, pendiente de diagnóstico humano y decisión.
-- **Evidencia:** captura del dashboard recibida durante la conversación; debe adjuntarse al repositorio/evidencias de entrega si se requiere conservarla junto al proyecto. No incluir tokens ni credenciales.
+- **Diferencia entre capturas:** la captura de medidas muestra `7 New issues` con requisito `≤ 50` y una sola condición fallida; la captura de configuración actual muestra `Issues > 0` y `Blocker Issues > 0` entre las condiciones del gate. No se puede asegurar que ambas capturas correspondan a la misma versión/configuración del Quality Gate.
+- **Datos globales registrados anteriormente en AI-03:** 481 Code Smells y 37,8 % de cobertura de condiciones frente a un mínimo de 70,0 %. Son valores anotados en otra medición/configuración y no se deben presentar como condiciones actuales confirmadas del gate.
+- **Intervención de calidad documentada para Hito 3:** issue #69, `Java:S1192` en `BookingController.java` y `DataInitializer.java`, corregida y cerrada. La antigua referencia a `Java:S112` queda como hallazgo histórico de una regla desactivada, no como candidata vigente.
+- **Evidencia:** captura conservada en `docs/quality/image.png`, asociada al commit `84408d5e42681ea9e534d0a80ae20d349fa7a863`. La captura no muestra fecha/hora absoluta. No contiene tokens ni credenciales.
 
 La ficha de AI-03 se empezó en `test/62-Analisis-calidad-sonar` y se desarrolló principalmente en `Development`. Ese historial de edición se documenta por separado del análisis: el escaneo se lanzó desde `Development`, mientras Sonar muestra `main`.
 
@@ -270,4 +274,4 @@ Este documento debe actualizarse cuando:
 > En 3–5 líneas, resumir los objetivos, la evidencia y la siguiente acción de calidad.
 
 El equipo prioriza la fiabilidad de los flujos principales, la mantenibilidad por capas y la trazabilidad de los cambios. 
-La línea base global registrada en AI-03 deja el Quality Gate en FAIL y anota 481 Code Smells y 37,8 % de cobertura de condiciones. Una captura más reciente de código nuevo muestra 1 condición fallida: 2 New Blocker Issues frente al máximo 0; cobertura (87,8 %) y duplicación (0,0 %) cumplen sus umbrales. El lanzamiento se hizo desde `Development`, aunque Sonar muestra `main`; la captura no identifica rama, commit ni fecha absoluta. La incidencia candidata para Hito 3 es `Java:S112` en `SecurityConfig.java`, pendiente de diagnóstico humano y decisión. La siguiente acción es conservar la captura como evidencia y continuar el triaje según impacto, sin modificar reglas o umbrales solo para cambiar el estado del Quality Gate.
+La línea base global registrada en AI-03 anota 481 Code Smells y 37,8 % de cobertura de condiciones; son datos de una medición anterior y no se presentan como condiciones actuales confirmadas del gate. Una captura posterior de código nuevo muestra 1 condición fallida: 2 New Blocker Issues frente al máximo 0; cobertura (87,8 %) y duplicación (0,0 %) cumplen sus umbrales. El equipo asocia esa captura al commit `84408d5e42681ea9e534d0a80ae20d349fa7a863`; Sonar muestra `main` y la captura no muestra una fecha absoluta. La configuración de gate compartida después tiene condiciones distintas de las que aparecen en la captura de medidas, por lo que falta confirmar cuál estaba vigente para ese análisis y guardar la captura de configuración. La intervención ya cerrada que se documenta es el issue #69, `Java:S1192`, en `BookingController.java` y `DataInitializer.java`. `Java:S112` queda como hallazgo histórico de una regla desactivada, no como candidata vigente.

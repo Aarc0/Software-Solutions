@@ -24,11 +24,11 @@
 - **Rama de trabajo:**  
   - `Development` (rama donde se realizó la mayor parte del trabajo de la ficha; su edición se inició en `test/62-Analisis-calidad-sonar`).
 - **Commit / versión de partida:** 
-  - 3357619e3c27f8c5b754ac0b95bf60c664938822
-- **Problema de calidad / deuda / issue seleccionada:**  
-  - Define and throw a dedicated exception instead of using a generic one.
+  - El trabajo con Sonar se inició en `3357619e3c27f8c5b754ac0b95bf60c664938822` (`Añadido analisis con Sonar`). El código correspondiente a la captura de la línea base está en `84408d5e42681ea9e534d0a80ae20d349fa7a863`.
+- **Problema de calidad / deuda / issue documentada:**
+  - `Java:S1192`, corregida en el issue [#69](https://github.com/Aarc0/Software-Solutions/issues/69). La incidencia `Java:S112` que aparecía en la línea base se conserva como antecedente: el equipo indica que su regla está desactivada y no se toma como candidata vigente.
 - **Regla Sonar, métrica o referencia asociada, si procede:**  
-  - Java:S112
+  - `Java:S1192` — evitar duplicar literales de String.
 - **Quality Profile activo:**  
   - Perfil_AlquilaYa
   - Sonar way
@@ -51,15 +51,15 @@
   - El plan recoge los objetivos de fiabilidad y mantenibilidad (secciones 3.1 y 3.2) y la línea base de S8.
 - **Línea base Sonar utilizada:**  
   - El análisis se lanzó desde la rama local `Development`. En la interfaz web de Sonar, el análisis aparece bajo la rama `main`. Se registra esta diferencia tal como se observó; la rama mostrada por el dashboard no permite atribuir por sí sola el análisis a una rama Sonar distinta. La ficha se empezó en `test/62-Analisis-calidad-sonar` y se desarrolló principalmente en `Development`; esto describe la historia documental, no la rama que Sonar identifica.
-  - El commit que se había asociado en la documentación es `3357619e3c27f8c5b754ac0b95bf60c664938822` (`Añadido analisis con Sonar`). La relación exacta entre ese commit y el análisis queda pendiente de confirmar con la captura/evidencia de Sonar.
+  - El commit del código correspondiente a la captura es `84408d5e42681ea9e534d0a80ae20d349fa7a863`, según la confirmación del equipo. `3357619e3c27f8c5b754ac0b95bf60c664938822` (`Añadido analisis con Sonar`) identifica el cambio donde se empezó a trabajar con Sonar, no el código de la captura.
 - **Fecha del análisis:**  
   - `14/12/2026 a las 11:58`.
 - **Rama / commit analizado:**  
-  - Lanzamiento local: `Development`. Rama que muestra el dashboard: `main`. Commit documentado como asociado: `3357619e3c27f8c5b754ac0b95bf60c664938822`, pendiente de confirmar que corresponde a este análisis.
+  - Lanzamiento local: `Development`. Rama que muestra el dashboard: `main`. Commit del código de la captura: `84408d5e42681ea9e534d0a80ae20d349fa7a863`.
 - **Quality Profile activo:**  
   - `Software&Solutions` para Java. Sonar también indica que el perfil recibió cambios el 15/12/2026.
-- **Reglas relevantes del Quality Profile relacionadas con el problema seleccionado:**  
-  - `Java:S112` — “Define and throw a dedicated exception instead of using a generic one”. Clasificada como Code Smell, mantenibilidad, severidad Mayor, con 20 minutos de esfuerzo estimado.
+- **Regla asociada a la intervención documentada:**
+  - `Java:S1192`, registrada en el issue #69 y corregida en `BookingController.java` y `DataInitializer.java`. Esta incidencia ya está cerrada; no se presenta como trabajo pendiente.
 - **Quality Gate aplicado:**  
   - `Software&Solutions`.
 - **Estado del Quality Gate:** FAIL  
@@ -68,35 +68,43 @@
   - Código nuevo: `6 New Issues > 0`, fallida.  
   - Código global: `481 Code Smells > 5`, fallida.  
   - Código global: `37.8% Condition Coverage < 70.0%`, fallida.
-  - Captura posterior, pestaña `New Code`: `2 New Blocker Issues > 0` (fallida); 7 New issues ≤ 50, coverage 87.8% ≥ 75.0%, duplications 0.0% ≤ 3.0% y 0 Security Hotspots. La captura no muestra fecha absoluta, rama ni commit; estos valores corresponden a código nuevo y no sustituyen las métricas globales anteriores.
-- **Métrica, issue o deuda relevante:**  
-  - Una incidencia abierta de `Java:S112` en `SecurityConfig.java`, relacionada con declarar `throws Exception`. Etiquetas: `error-handling`, `cwe` y `cert`. El proyecto muestra aproximadamente `1.4k` líneas de código y `0.0%` de duplicación.
+  - Captura posterior, pestaña `New Code`: `2 New Blocker Issues > 0` (fallida); 7 New issues ≤ 50, coverage 87.8% ≥ 75.0%, duplications 0.0% ≤ 3.0% y 0 Security Hotspots. Estos valores corresponden a código nuevo y no sustituyen las métricas globales anteriores. La captura no muestra fecha absoluta, rama ni SHA, aunque el equipo la asocia al commit `84408d5e42681ea9e534d0a80ae20d349fa7a863`.
+  - La captura de configuración del gate muestra condiciones de *Clean as You Code* para código nuevo: Issues > 0; Security Hotspots Reviewed < 100 %; Coverage < 75,0 %; Duplicated Lines > 3,0 %; Maintainability Rating peor que A; Blocker Issues > 0; y Critical Issues > 0. Como no muestra fecha, no se puede confirmar si esa configuración corresponde a la medición anterior. La diferencia respecto a `7 New issues ≤ 50` queda anotada, sin asumir que ambas capturas usaron la misma configuración.
+- **Incidencia histórica de la línea base:**
+  - `Java:S112` en `SecurityConfig.java`, por declarar `throws Exception`. El equipo informa que la regla está desactivada en el perfil actual; por tanto, el hallazgo de aquella línea base no se usa como candidata actual. El proyecto mostraba aproximadamente `1.4k` líneas de código y `0.0%` de duplicación.
 - **Archivo / componente afectado:**  
-  - [`SecurityConfig.java`](../../src/main/java/es/uclm/rental_platform/config/SecurityConfig.java), línea 14, método `securityFilterChain(HttpSecurity http)`.
+  - Para `Java:S1192`: `BookingController.java` y `DataInitializer.java`, según el issue #69.
 
-- **Evidencia visual:** captura del dashboard recibida; sus valores y límites visibles de `New Code` están registrados en `docs/quality/quality-plan.md`. La captura no permite confirmar rama, commit ni fecha absoluta.
+- **Evidencia visual:** `docs/quality/image.png`; sus valores y límites visibles de `New Code` están registrados en `docs/quality/quality-plan.md`. El equipo asocia la captura al commit `84408d5e42681ea9e534d0a80ae20d349fa7a863`. La captura no muestra la rama ni fecha absoluta; Sonar muestra `main` en su interfaz.
 
 ![alt text](image.png)
 
 ### Motivo de selección
 
 - **Qué problema se observa:**  
-  - El método `securityFilterChain(HttpSecurity http)` declara una excepción general `throws Exception`, que Java:S112 considera demasiado genérica y poco específica para comunicar el fallo.
+  - En `BookingController.java` y `DataInitializer.java` se repetían literales String, patrón detectado por `Java:S1192`.
 - **Por qué es relevante para el producto:**  
-  - La configuración de seguridad controla el acceso a las rutas y a la consola H2. Una firma de excepción precisa facilita localizar y tratar los errores de configuración sin alterar el comportamiento funcional previsto.
+  - Centralizar esos valores evita divergencias accidentales y facilita mantener los nombres de vistas, campos o mensajes repetidos.
 - **Por qué se prioriza ahora:**  
-  - La incidencia está respaldada por Sonar, es abierta y está localizada en una única clase y una única línea. Permite una intervención pequeña y verificable sin ampliar el alcance funcional.
+  - El issue #69 concreta las clases afectadas y el criterio de aceptación: crear constantes para los Strings repetidos.
 - **Qué impacto puede tener si no se trata:**  
-  - Mantendrá una deuda de mantenibilidad y puede dificultar el diagnóstico de fallos, porque el método no comunica qué clase de excepción espera realmente durante su ejecución.
+  - Mantener copias de un mismo literal puede provocar inconsistencias cuando se cambie un valor.
 - **Por qué su alcance es adecuado para el Hito 3:**  
-  - El cambio puede limitarse a la firma o al tratamiento de excepciones de la configuración, conservar la configuración existente y comprobarse mediante Maven y una nueva ejecución de Sonar.
+  - El issue #69 limita la intervención a constantes en las clases identificadas. Esta ficha registra el caso como corrección cerrada; las secciones de diagnóstico humano, análisis del agente y comparación deben completarse únicamente con evidencias reales de ese proceso.
 
 ### Comprensión de Quality Profile y Quality Gate
 
-- **Se ha decidido quitar las reglas referentes a formato del código**
-  - Reglas **java:S1120** y **java:S1106** referentes a indentacion y posicion de "{" se han quitado del quality profile para focalizar la corrección de issues detectados por Sonar en los más relevantes ya que no consideramos tan vital los code smells que revelaban estas reglas
-- **Se ha decidido eliminar una regla referente a licencia del código**
-  - Regla **java:S1451** regla que dice que los source file han de tener una cabecera con las licencia y el copyright reflejado, pero se ha eliminado porque no se considera relevante
+#### Reglas desactivadas por decisión del equipo
+
+El equipo decidió retirar estas reglas del Quality Profile para reducir el peso de avisos de formato y cabeceras en el triaje actual. Esto expresa una prioridad local del proyecto; no significa que las reglas sean inválidas ni que sus hallazgos carezcan de importancia en cualquier contexto. Si cambian las convenciones del proyecto o el objetivo de calidad, se puede revisar la decisión.
+
+| Regla | Aspecto que comprueba, según la configuración revisada | Motivo documentado por el equipo |
+|---|---|---|
+| `java:S1120` | Indentación consistente del código fuente | Se decidió no priorizar estas incidencias de formato frente a otros problemas de calidad en el triaje actual. |
+| `java:S1106` | Posición de llaves `{` | Se decidió no priorizar estas incidencias de formato frente a otros problemas de calidad en el triaje actual. |
+| `java:S1451` | Presencia de cabecera de copyright/licencia en los archivos fuente | El equipo no considera necesaria esa cabecera para el alcance y las convenciones actuales del proyecto. |
+
+La captura/evidencia del perfil debe confirmar que estas reglas están desactivadas y la fecha efectiva del cambio. La línea base previa puede contener incidencias detectadas antes de la modificación del perfil.
 
 > El equipo debe identificar y comprender la configuración de calidad que se está aplicando al proyecto. No es obligatorio modificar el Quality Profile ni el Quality Gate, pero sí saber interpretar su función y justificar cualquier cambio realizado.
 
@@ -104,12 +112,12 @@
   - `Software&Solutions` para Java.
 - **Lenguaje(s) al que se aplica:**  
   - Java.
-- **Reglas relevantes activas para el problema seleccionado:**  
-  - `Java:S112`, incluida en el perfil aplicado al código Java analizado.
+- **Regla relevante para la intervención documentada:**
+  - `Java:S1192`, aplicada a los literales repetidos del issue #69. La regla `Java:S112` de la línea base no se considera una regla activa del perfil actual, según la información del equipo.
 - **¿Se ha revisado alguna regla concreta del perfil?:** 
   - Sí  
 - **Regla(s) revisada(s) y motivo:**  
-  - Se revisó `Java:S112` para comprobar si declarar `Exception` aporta una firma demasiado genérica y si puede sustituirse sin cambiar la funcionalidad de seguridad.
+  - `Java:S1192`, para localizar literales repetidos en las clases incluidas en el issue #69 y centralizarlos en constantes.
 - **Quality Gate aplicado:**  
   - `Software&Solutions`.
 - **Condición(es) principales del Quality Gate:**  
@@ -119,14 +127,16 @@
 - **¿Qué condición ha fallado, si procede?:**  
   - Han fallado `6` nuevos issues frente al máximo `0`, `481` Code Smells frente al máximo `5` y `37.8%` de cobertura frente al mínimo `70.0%`.
 - **Interpretación del equipo:**  
-  - El Quality Profile determina las reglas activas; el Quality Gate evalúa si el código cumple sus condiciones. Java:S112 representa una deuda de mantenibilidad concreta, pero el estado FAIL del proyecto no debe resolverse modificando reglas o umbrales para obtener artificialmente un estado verde.
+  - El Quality Profile determina las reglas activas; el Quality Gate evalúa si el código cumple sus condiciones. `Java:S1192` se documenta como una incidencia corregida. La desactivación de `Java:S112` y de las reglas enumeradas arriba se registra como una decisión de perfil y no como evidencia de que los problemas asociados hayan sido corregidos. El estado FAIL no debe resolverse modificando reglas o umbrales solo para obtener un resultado verde.
 - **¿Se ha modificado el Quality Profile o el Quality Gate?:** Si  
 - **Si se ha modificado, qué se ha cambiado y por qué:**  
   - Perfil: el 15/12/2026 se activaron reglas de mantenibilidad (complejidad de métodos, tamaño de lambdas y `switch`, `else` final, excepciones comprobadas, entre otras), después del análisis de línea base. Motivo: reforzar el objetivo 3.2 del QUALITY_PLAN (métodos y clases con responsabilidades acotadas).
 
 > **Recordatorio:** el **Quality Profile** define qué reglas se aplican al análisis; el **Quality Gate** define qué condiciones debe cumplir el resultado para considerarse aceptable. No deben modificarse únicamente para “obtener verde”.
 
-### Comprobación de que es un buen candidato
+### Adecuación de la intervención documentada
+
+El issue #69 ya figura como cerrado. Se conserva como intervención de calidad completada; no como candidata pendiente. Esta ficha no debe afirmar que la intervención se realizó con IA agéntica hasta completar las secciones de diagnóstico humano, análisis del agente, decisión y evidencias con el registro real del trabajo.
 
 - [x] Está respaldado por una evidencia real de calidad.
 - [x] La causa puede localizarse y comprenderse.
