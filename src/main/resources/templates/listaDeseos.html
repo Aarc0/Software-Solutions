@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista de deseos | Nano Inmobiliaria</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+  <style type="text/tailwindcss">
+    @theme {
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-sans: "DM Sans", system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-fixed bg-linear-to-br from-amber-150 via-orange-200 to-stone-300 font-sans text-stone-800">
+  <nav class="sticky top-0 z-50 flex items-center justify-between bg-white/80 px-4 py-3 backdrop-blur sm:px-8">
+    <a href="/" class="font-display text-xl font-semibold text-stone-900">Nano</a>
+    <div class="flex gap-2">
+      <a href="/List" class="rounded-full border border-orange-300 px-4 py-2 text-sm text-orange-800 hover:bg-white">Ver inmuebles</a>
+      <a href="/" class="rounded-full border border-stone-300 px-4 py-2 text-sm hover:bg-white">Inicio</a>
+    </div>
+  </nav>
+
+  <main class="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <header class="mb-8 rounded-3xl border border-white/50 bg-white/70 p-6 shadow-sm backdrop-blur sm:p-8">
+      <p class="text-sm font-medium uppercase tracking-[0.2em] text-orange-700">Tus inmuebles favoritos</p>
+      <h1 class="mt-2 font-display text-4xl font-semibold text-stone-900 sm:text-5xl">Lista de deseos</h1>
+      <p class="mt-3 text-stone-600"><span th:text="${#lists.size(properties)}">0</span> propiedades guardadas</p>
+    </header>
+
+    <div th:if="${#lists.isEmpty(properties)}" class="rounded-3xl bg-white/80 p-10 text-center shadow-sm">
+      <p class="font-display text-2xl font-semibold text-stone-900">Todavía no has guardado propiedades</p>
+      <p class="mt-2 text-stone-600">Pulsa la estrella de una propiedad para añadirla aquí.</p>
+      <a href="/List" class="mt-6 inline-block rounded-full bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700">Explorar inmuebles</a>
+    </div>
+
+    <section th:unless="${#lists.isEmpty(properties)}" class="space-y-5">
+      <article th:each="property : ${properties}" class="grid overflow-hidden rounded-3xl border border-stone-200/70 bg-white/85 shadow-sm md:grid-cols-[280px_1fr]">
+        <div class="min-h-52 overflow-hidden bg-amber-100">
+          <img th:if="${!#lists.isEmpty(property.photos)}" th:src="${property.photos[0].imageUrl}"
+               th:alt="${'Foto de ' + property.address}" class="h-full min-h-52 w-full object-cover">
+          <div th:unless="${!#lists.isEmpty(property.photos)}" class="grid h-full min-h-52 place-items-center text-5xl text-orange-800" aria-hidden="true">⌂</div>
+        </div>
+
+        <div class="p-5 sm:p-7">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.18em] text-orange-700" th:text="${property.type}">Tipo de inmueble</p>
+              <h2 class="mt-2 font-display text-2xl font-semibold text-stone-900" th:text="${property.address}">Dirección</h2>
+            </div>
+            <form th:action="@{/properties/{id}/wishlist/remove(id=${property.id})}" method="post">
+              <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+              <button type="submit" class="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:border-red-200 hover:bg-red-50 hover:text-red-700">
+                Quitar ★
+              </button>
+            </form>
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-stone-600">
+            <span><span th:text="${property.surface}">0</span> m²</span>
+            <span th:if="${property.rooms != null}"><span th:text="${property.rooms}">0</span> habitaciones</span>
+            <span th:if="${property.baths != null}"><span th:text="${property.baths}">0</span> baños</span>
+          </div>
+          <p th:if="${property.description != null and !property.description.isBlank()}"
+             class="mt-4 text-sm leading-relaxed text-stone-600" th:text="${property.description}">Descripción</p>
+          <p class="mt-6 border-t border-stone-200 pt-4 text-2xl font-bold text-stone-900">
+            <span th:text="${property.nightPrice}">0</span> € <span class="text-sm font-normal text-stone-500">/ noche</span>
+          </p>
+          <a th:href="@{/reservar/{id}(id=${property.id})}"
+             class="mt-4 inline-block rounded-full bg-orange-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-orange-800">
+            Reservar
+          </a>
+        </div>
+      </article>
+    </section>
+  </main>
+</body>
+</html>

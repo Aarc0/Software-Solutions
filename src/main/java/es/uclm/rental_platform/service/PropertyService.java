@@ -7,9 +7,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
+import java.time.LocalDate;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -17,14 +17,10 @@ import org.springframework.web.multipart.MultipartFile;
 
 import es.uclm.rental_platform.domain.Photos;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.PropertyRepository;
 import es.uclm.rental_platform.repository.UserRepository;
-
-/*
-
-
-*/
 
 @Service 
 public class PropertyService 
@@ -34,38 +30,29 @@ public class PropertyService
     private final Path uploadDirectory;
     //Constructor
     
-    public PropertyService(
-        PropertyRepository property_repo,
-        UserRepository user_repo,
-        @Value("${app.upload.dir:uploads}") String uploadDirectory)
+    public PropertyService(PropertyRepository property_repo, UserRepository user_repo, @Value("${app.upload.dir:uploads}") String uploadDirectory)
     {
         this.property_repo = property_repo;
         this.user_repo = user_repo;
         this.uploadDirectory = Path.of(uploadDirectory).toAbsolutePath().normalize();
     }
-    
-    public Property crear(Long ownerID, String address, String type, Double nightPrice, int surface)
-    {
-        try 
-        {
-            //Primero verificamos si el dueño existe en la BBDD
-            User user = user_repo.findById(ownerID).orElseThrow();   
-
-            //Si el usuario existe, creamos una propiedad con el dueño y los detalles de la viviendia
-            Property property = new Property(user.getOwner(), address, type, nightPrice, surface);
-
-            return property_repo.save(property);
-        } 
-        catch (NoSuchElementException e) 
-        {
-            throw new IllegalArgumentException("El usuario que se ha intentado obtener no existe");
-        }
-
-    }
 
     public Property crear(Property property)
     {
         return property_repo.save(property);
+    }
+
+    public Property crear(Long ownerId, String address, String type, Double nightPrice, int surface)
+    {
+        User user = user_repo.findById(ownerId)
+            .orElseThrow(() -> new IllegalArgumentException("El usuario que se ha intentado obtener no existe"));
+        Property property = new Property(user.getOwner(), address, type, nightPrice, surface);
+        return property_repo.save(property);
+    }
+
+    public List<Property> findAll()
+    {
+        return property_repo.findAll();
     }
 
     public Property crear(Property property, List<MultipartFile> photos)
@@ -93,6 +80,8 @@ public class PropertyService
                 Path destination = uploadDirectory.resolve(fileName);
                 savedFiles.add(destination);
                 uploadedPhotos.get(i).transferTo(destination);
+                
+                //!DEFECTO DELIBERADO, COMENTAR ESTA LINEA HACE QUE SALTE ERROR
                 property.getPhotos().add(new Photos("/uploads/" + fileName, property));
             }
 
@@ -143,5 +132,30 @@ public class PropertyService
         }
 
         return crear(consulta.get().getId(), address, type, nightPrice, surface);
+    }
+
+    public List<Property> list(){
+        return property_repo.findAll();
+    }
+
+    public List<Property> search(PropertySearchCriteria criteria) {
+        String city = criteria.getCity() == null || criteria.getCity().isBlank()
+            ? null : criteria.getCity().trim();
+        LocalDate checkIn = criteria.getCheckIn();
+        LocalDate checkOut = criteria.getCheckOut();
+        if (checkIn == null || checkOut == null) {
+            checkIn = null;
+            checkOut = null;
+        } else if (checkOut.isBefore(checkIn)) {
+            throw new IllegalArgumentException("La fecha de salida no puede ser anterior a la de entrada.");
+        }
+        return property_repo.search(city, criteria.getMaxPrice(), criteria.getMinRooms(),
+            criteria.getMinSurface(), criteria.getPool(), criteria.getWifi(), criteria.getGarage(),
+            criteria.getTerrace(), criteria.getAirCon(), criteria.getPetsAllowed(),
+            criteria.getCanSmoke(), criteria.getOnlyGirls(), criteria.getOnlyBoys(), checkIn, checkOut);
+    }
+
+    public Optional<Property> findById(Long id){
+        return property_repo.findById(id);
     }
 }

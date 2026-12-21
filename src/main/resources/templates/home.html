@@ -69,7 +69,13 @@
     <span class="font-display text-xl font-semibold text-stone-900">Nano</span>
   </a>
   <a href="/publish" class="rounded-full bg-orange-600 px-3 py-2 text-center text-xs font-bold text-white shadow-sm transition hover:bg-orange-700 sm:px-5 sm:text-sm">Publicar inmueble</a>
-  <a href="/login" class="justify-self-end rounded-full border border-stone-300 px-3 py-2 text-center text-xs leading-tight font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inicio de sesión</a>
+  <div class="flex justify-self-end gap-2">
+    <a href="/List" class="rounded-full border border-stone-300 px-3 py-2 text-center text-xs font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inmuebles</a>
+    <a href="/listaDeseos" class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Favoritos</a>
+    <!-- El perfil está protegido; si no hay sesión, Spring Security solicita el login. -->
+    <a href="/perfil" class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Mi perfil</a>
+    <a th:if="${!authenticated}" href="/login" class="rounded-full border border-stone-300 px-3 py-2 text-center text-xs leading-tight font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inicio de sesión</a>
+  </div>
 </nav>
 
 <main class="relative z-10">
@@ -86,6 +92,10 @@
       <p data-slogan>Encuentra el lugar donde quedarte</p>
       <p data-slogan>Tu próximo capítulo empieza aquí</p>
     </div>
+    <a href="/List" class="mt-6 inline-flex items-center gap-2 rounded-full bg-orange-600 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-orange-700 hover:shadow-lg sm:text-base">
+      Explorar alojamientos
+      <span aria-hidden="true">→</span>
+    </a>
   </header>
 
   <!-- Carruseles -->
@@ -96,6 +106,32 @@
     <div class="overflow-hidden py-5 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] motion-reduce:overflow-x-auto">
       <div id="row2" class="flex w-max animate-marquee-rev hover:[animation-play-state:paused] motion-reduce:animate-none"></div>
     </div>
+  </section>
+
+  <section id="inmuebles" class="mx-auto max-w-6xl px-4 py-12">
+    <h2 class="text-center font-display text-3xl font-semibold text-stone-900">Inmuebles disponibles</h2>
+    <p th:if="${#lists.isEmpty(properties)}" class="mt-5 rounded-2xl bg-white/75 p-6 text-center text-stone-600">
+      Todavía no hay inmuebles publicados.
+    </p>
+    <ul th:unless="${#lists.isEmpty(properties)}" class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <li th:each="property : ${properties}" class="overflow-hidden rounded-2xl bg-white/80 shadow-sm ring-1 ring-amber-900/10">
+        <img th:if="${not #lists.isEmpty(property.photos)}"
+             th:src="${property.photos[0].imageUrl}"
+             th:alt="${'Foto de ' + property.address}"
+             class="aspect-video w-full object-cover">
+        <div class="p-5">
+          <h3 class="font-semibold text-stone-900" th:text="${property.address}">Dirección del inmueble</h3>
+          <p class="mt-2 text-sm text-stone-600" th:text="${property.type}">Tipo de inmueble</p>
+          <p class="mt-2 font-semibold text-orange-800">
+            <span th:text="${#numbers.formatDecimal(property.nightPrice, 1, 2)}">0,00</span> € / noche
+          </p>
+          <a th:href="@{/reservar/{id}(id=${property.id})}"
+             class="mt-4 inline-block rounded-full bg-orange-700 px-5 py-2 text-sm font-semibold text-white transition hover:bg-orange-800">
+            Reservar
+          </a>
+        </div>
+      </li>
+    </ul>
   </section>
 
   <!-- Confianza -->
