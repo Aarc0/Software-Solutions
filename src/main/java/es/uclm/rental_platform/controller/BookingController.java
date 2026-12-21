@@ -37,15 +37,14 @@ public class BookingController {
     private static final Pattern CARD_NUMBER_PATTERN = Pattern.compile("\\d{13,19}");
     private static final Pattern CVV_PATTERN = Pattern.compile("\\d{3,4}");
     private static final Pattern EXPIRY_PATTERN = Pattern.compile("\\d{4}-\\d{2}");
-
-    private final BookingService bookingService;
-
     private static final String START_DATE_ATTRIBUTE = "startDate";
     private static final String END_DATE_ATTRIBUTE = "endDate";
     private static final String CANCEL_POLICY_ATTRIBUTE = "cancelPolicy";
     private static final String TOTAL_ATTRIBUTE = "total";
     private static final String PAYMENT_ERROR_ATTRIBUTE = "paymentError";
     private static final String PAYMENT_VIEW = "payment";
+
+    private final BookingService bookingService;
 
     public BookingController(BookingService bookingService) {
         this.bookingService = bookingService;
@@ -155,8 +154,7 @@ public class BookingController {
     }
 
     private String validatePayment(String cardholder, String cardNumber, String expiry, String cvv) {
-        if (cardholder == null || cardholder.trim().length() < MIN_CARDHOLDER_LENGTH)
-        {
+        if (cardholder == null || cardholder.trim().length() < MIN_CARDHOLDER_LENGTH) {
             return "El titular es obligatorio.";
         }
         if (cardNumber == null) {

@@ -45,9 +45,6 @@ public class SecurityConfig {
                 .requestMatchers("/reservar/**").hasRole("RENTER")
                 .requestMatchers("/publish", "/Formulary").hasRole("OWNER")
                 .anyRequest().permitAll()
-                .requestMatchers("/reservar/**").hasRole("RENTER")
-                .requestMatchers("/publish", "/Formulary").hasRole("OWNER")
-                .anyRequest().permitAll()
             )
 
             //Evita exigir token csrf cuando se accede a la ruta de la bbdd
