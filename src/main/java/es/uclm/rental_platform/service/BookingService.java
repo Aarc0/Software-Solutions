@@ -87,40 +87,31 @@ public class BookingService {
     @Transactional
     public Booking confirmPaidBooking(String email, Long propertyId, LocalDate startDate,
             LocalDate endDate, CancelPolicy cancelPolicy) {
-        validateDates(startDate, endDate);
-        if (cancelPolicy == null) {
-            throw new IllegalArgumentException("Debes seleccionar una política de cancelación");
-        }
-
-        Property property = findProperty(propertyId);
-        ensureReservationMode(property, ReservationMode.DIRECT);
-        ensureAvailable(propertyId, startDate, endDate);
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new IllegalArgumentException("No se encontró el usuario autenticado"));
-        Renter renter = user.getRenter();
-        if (renter == null) {
-            throw new IllegalArgumentException("Solo los usuarios con perfil de inquilino pueden reservar");
-        }
-
-        Booking booking = new Booking(property, renter, startDate, endDate);
-        booking.setCancelPolicy(cancelPolicy);
-        booking.setTotalPrice(calculateTotalForProperty(property, startDate, endDate));
-        booking.setActive(true);
-        booking.setPaid(true);
-        return bookingRepository.save(booking);
+        BookingContext context = prepareBooking(email, propertyId, startDate, endDate, cancelPolicy,
+                ReservationMode.DIRECT);
+        return saveBooking(context, startDate, endDate, cancelPolicy,
+                BookingApprovalStatus.ACCEPTED, true, true);
     }
 
     /** Creates an unpaid request that the property's owner can review later. */
     @Transactional
     public Booking requestBooking(String email, Long propertyId, LocalDate startDate,
             LocalDate endDate, CancelPolicy cancelPolicy) {
+        BookingContext context = prepareBooking(email, propertyId, startDate, endDate, cancelPolicy,
+                ReservationMode.OWNER_APPROVAL);
+        return saveBooking(context, startDate, endDate, cancelPolicy,
+                BookingApprovalStatus.PENDING, false, false);
+    }
+
+    private BookingContext prepareBooking(String email, Long propertyId, LocalDate startDate,
+            LocalDate endDate, CancelPolicy cancelPolicy, ReservationMode expectedMode) {
         validateDates(startDate, endDate);
         if (cancelPolicy == null) {
             throw new IllegalArgumentException("Debes seleccionar una política de cancelación");
         }
 
         Property property = findProperty(propertyId);
-        ensureReservationMode(property, ReservationMode.OWNER_APPROVAL);
+        ensureReservationMode(property, expectedMode);
         ensureAvailable(propertyId, startDate, endDate);
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró el usuario autenticado"));
@@ -128,13 +119,20 @@ public class BookingService {
         if (renter == null) {
             throw new IllegalArgumentException("Solo los usuarios con perfil de inquilino pueden reservar");
         }
+        return new BookingContext(property, renter);
+    }
 
-        Booking booking = new Booking(property, renter, startDate, endDate, BookingApprovalStatus.PENDING);
+    private Booking saveBooking(BookingContext context, LocalDate startDate, LocalDate endDate,
+            CancelPolicy cancelPolicy, BookingApprovalStatus approvalStatus, boolean active, boolean paid) {
+        Booking booking = new Booking(context.property(), context.renter(), startDate, endDate, approvalStatus);
         booking.setCancelPolicy(cancelPolicy);
-        booking.setTotalPrice(calculateTotalForProperty(property, startDate, endDate));
-        booking.setActive(false);
-        booking.setPaid(false);
+        booking.setTotalPrice(calculateTotalForProperty(context.property(), startDate, endDate));
+        booking.setActive(active);
+        booking.setPaid(paid);
         return bookingRepository.save(booking);
+    }
+
+    private record BookingContext(Property property, Renter renter) {
     }
 
     private void ensureReservationMode(Property property, ReservationMode expectedMode) {
