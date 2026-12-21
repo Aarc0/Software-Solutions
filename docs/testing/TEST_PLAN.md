@@ -81,7 +81,7 @@
 | CP-09 | Restringir reserva a inquilinos | Perfil habilitado | Inválido | Usuario autenticado sin perfil de inquilino | Se rechaza la reserva y no se persiste | Alta |
 | CP-10 | Paso de pago | Mostrar pago o recuperar el formulario | Válido / Inválido | Fechas válidas, salida no posterior a entrada o fechas ocupadas| Se muestra el pago con total o el formulario con error legible | Alta |
 | CP-11 | Evitar reservas solapadas | Disponibilidad del inmueble | Inválido | Existe una reserva activa que coincide con las fechas solicitadas | Se rechaza el pago y no se crea otra reserva | Alta |
-| CP-12 | Autenticar usuarios de prueba | Credenciales y roles inicializados | — | — | Descartado: los usuarios `renter` y `owner` son temporales, solo para desarrollo, y se retirarán. No se prueban; el arranque de la aplicación queda cubierto por `contextLoads` y el cifrado de sus contraseñas por CP-26 | — |
+| CP-12 | Autenticar usuarios de prueba | Credenciales y roles inicializados | — | — | Descartado: los usuarios `renter` y `owner` eran temporales y se retira su inicialización. No se prueban | — |
 | CP-13 | Lista de deseos | Persistencia e aislamiento por usuario | Válido | Dos usuarios guardan el mismo inmueble y uno lo quita | Solo se elimina la relación del usuario que lo quitó; el inmueble y el favorito del otro usuario siguen existiendo | Alta |
 | CP-14 | Lista de deseos | Alta duplicada y validaciones | Válido / Inválido | Se agrega dos veces el mismo inmueble; usuario o inmueble inexistente; ID nulo al quitar | No se duplican favoritos; entradas inválidas se rechazan sin guardar cambios | Alta |
 | CP-15 | Lista de deseos | Registro conservando el destino y la propiedad favorita | Válido | Invitado accede a favoritos o selecciona una estrella y completa el registro | Se crea la cuenta, se conserva el favorito si lo seleccionó y la sesión regresa a la lista | Alta |
@@ -95,7 +95,6 @@
 | CP-23 | Inmueble inexistente en la web | Error controlado | Inválido | `/reservar/{id}`, `/reservar/pago` o `/reservar/confirmar` con un id que no existe | Respuesta 404 y no se guarda nada | Media |
 | CP-24 | Validar formato de la tarjeta (pago simulado) | Datos de pago con formato correcto | Válido / Inválido / Límite | Titular vacío, número con menos de 13 o más de 19 dígitos o con letras, CVV de 2 dígitos, caducidad con formato incorrecto o pasada. Límites: CVV de 4 dígitos, tarjeta que caduca este mes, número con espacios | Los datos incorrectos devuelven la vista `payment` con un mensaje y no se guarda nada; los correctos continúan con la reserva | Alta |
 | CP-25 | Registro de usuarios | Validación, perfiles y alta segura | Válido / Inválido | Email nuevo, repetido o vacío; contraseñas iguales o distintas; perfiles válidos, vacíos o desconocidos | Se acepta cualquier email no vacío si no está repetido; se rechazan las demás entradas inválidas; la contraseña se cifra y se guardan los perfiles elegidos | Alta |
-| CP-26 | Cifrado de contraseñas existentes | Contraseñas nunca en texto plano | Válido | Usuario con contraseña en texto plano y usuario con contraseña ya cifrada, al arrancar la aplicación | La de texto plano se cifra y sigue coincidiendo con la contraseña original; la ya cifrada no se vuelve a cifrar | Media |
 
 ### Convención
 
@@ -173,7 +172,6 @@
 | CP-24 | BookingControllerTest · 6 pruebas `…SeRechaza`, `tarjetaQueCaducaEsteMesSeAcepta`, `tarjetaConEspaciosYSinEspaciosSeAceptaIgual` | Unitaria | Formato de tarjeta: lo incorrecto vuelve a `payment` con mensaje y no guarda | Implementada |
 | CP-20 | CustomUserDetailsServiceTest | Unitaria | Login por email; nombre visible rechazado; perfiles asociados y usuario sin perfil | Implementada |
 | CP-25 | UserServiceTest; RegistrationControllerMvcTest | Unitaria / MVC | Email no vacío sin validación de formato, duplicados, contraseña cifrada, perfiles y confirmación de contraseña | Implementada |
-| CP-26 | DataInitializerTest · `unaContrasenaEnTextoPlanoYaExistenteSeCifra`, `unaContrasenaYaCifradaNoSeVuelveACifrar` | Unitaria | Se cifra lo que está en texto plano y no se vuelve a cifrar lo cifrado | Implementada |
 | CP-27 | `PropertyListingIntegrationTest.filtroAceptaValoresIgualesALosLimitesIndicados` | Integración / web | Precio, habitaciones y superficie iguales a los límites solicitados siguen cumpliendo el filtro | Implementada |
 | CP-28 | `PropertyServiceTest.searchPermiteFechasDeEntradaYSalidaIguales`; `PropertyServiceTest.searchRechazaSalidaAnteriorAEntradaSinConsultarRepositorio`; `PropertyListingIntegrationTest.filtroAceptaFechasDeEntradaYSalidaIguales`; `PropertyListingIntegrationTest.filtroConSalidaAnteriorMuestraErrorYConservaLasFechas` | Unitaria / integración | Se acepta la igualdad; si la salida es anterior, se muestra un error, se conservan los filtros y no se consulta el repositorio | Implementada |
 | CP-29 | `PropertyServiceTest.searchIgnoraFechasCuandoSoloExisteUna`; `PropertyServiceTest.searchIgnoraFechasCuandoSoloExisteLaSalida` | Unitaria / servicio | Cuando solo existe entrada o solo existe salida, ambas fechas se envían como `null` al repositorio | Implementada |
@@ -191,7 +189,7 @@
 | CP-41 | ProfileServiceTest.shouldReturnBookingsForRenter; shouldReturnNoBookingsForUserWithoutRenterProfile; shouldReturnNoBookingsForUnknownUser | Unitaria | La consulta de reservas del perfil depende de que exista un usuario con perfil de inquilino | Implementada |
 | CP-42 | CustomUserDetailsServiceTest.shouldLoadUserWithBothAssignedRoles; shouldRejectUnknownUser; shouldRejectUserWithoutAssignedProfile | Unitaria | Se cargan roles de usuario y se rechazan identidades inexistentes o sin perfil | Implementada |
 
-> CP-12 está descartado: `RentalPlatformApplicationTests` solo comprueba que carga el contexto de Spring (necesita el archivo `.env`). La autenticación de los usuarios demo no se prueba porque son temporales.
+> CP-12 está descartado: la inicialización de usuarios demo se ha retirado. `RentalPlatformApplicationTests` comprueba la carga del contexto de Spring (necesita el archivo `.env`).
 
 ### Criterios de diseño
 
@@ -415,10 +413,10 @@ El plan debe actualizarse cuando:
 
 - **Principales comportamientos protegidos:** 
   - Publicación de inmuebles, persistencia sin fotografías, asociación de fotografías, validación de formatos y comportamiento del controlador.
-  - Reservas con pago simulado: fechas, solapes, perfil de inquilino, total, redirección y errores controlados; roles al iniciar sesión, registro y cifrado de contraseñas.
+  - Reservas con pago simulado: fechas, solapes, perfil de inquilino, total, redirección y errores controlados; roles al iniciar sesión y registro.
 - **Pruebas automatizadas relevantes:** 
   - `PropertyPublishServiceTest` y `PropertyControllerRedirectTest`, implementadas con JUnit y Mockito.
-  - `BookingServiceTest`, `BookingControllerTest`, `CustomUserDetailsServiceTest`, `UserServiceTest` y `DataInitializerTest`, sin Spring; solo `RentalPlatformApplicationTests` arranca el contexto.
+  - `BookingServiceTest`, `BookingControllerTest`, `CustomUserDetailsServiceTest` y `UserServiceTest`, sin Spring; solo `RentalPlatformApplicationTests` arranca el contexto.
 - **Carencias actuales:** 
   - No se ha comprobado el flujo HTTP completo ni la protección de `/reservar/**` con `SecurityConfig`.
   - Los datos de ejecución de la sección 9 y la 10.1 son anteriores a las pruebas de reservas y login.
