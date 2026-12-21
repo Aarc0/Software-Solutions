@@ -22,7 +22,7 @@
 - **Repositorio:**  
   - https://github.com/Aarc0/Software-Solutions
 - **Rama de trabajo:**  
-  - test/62-Analisis-calidad-sonar
+  - `Development` (rama donde se realizó la mayor parte del trabajo de la ficha; su edición se inició en `test/62-Analisis-calidad-sonar`).
 - **Commit / versión de partida:** 
   - 3357619e3c27f8c5b754ac0b95bf60c664938822
 - **Problema de calidad / deuda / issue seleccionada:**  
@@ -47,14 +47,15 @@
 
 ### Evidencia de partida
 
-- **Referencia en `docs/technical/quality-plan.md`:**  
-  - El plan (versión 0.3) recoge los objetivos de fiabilidad y mantenibilidad (secciones 3.1 y 3.2)
+- **Referencia en `docs/quality/quality-plan.md`:**
+  - El plan recoge los objetivos de fiabilidad y mantenibilidad (secciones 3.1 y 3.2) y la línea base de S8.
 - **Línea base Sonar utilizada:**  
-  - Análisis asociado al commit `3357619e3c27f8c5b754ac0b95bf60c664938822`, denominado `Añadido analisis con Sonar`, realizado en la rama de trabajo `test/62-Analisis-calidad-sonar`. Sonar registra la actividad del proyecto el 14/12/2026 a las 11:58. La relación exacta con el commit debe quedar confirmada en Sonar.
+  - El análisis se lanzó desde la rama local `Development`. En la interfaz web de Sonar, el análisis aparece bajo la rama `main`. Se registra esta diferencia tal como se observó; la rama mostrada por el dashboard no permite atribuir por sí sola el análisis a una rama Sonar distinta. La ficha se empezó en `test/62-Analisis-calidad-sonar` y se desarrolló principalmente en `Development`; esto describe la historia documental, no la rama que Sonar identifica.
+  - El commit que se había asociado en la documentación es `3357619e3c27f8c5b754ac0b95bf60c664938822` (`Añadido analisis con Sonar`). La relación exacta entre ese commit y el análisis queda pendiente de confirmar con la captura/evidencia de Sonar.
 - **Fecha del análisis:**  
   - `14/12/2026 a las 11:58`.
 - **Rama / commit analizado:**  
-  - Rama documentada: `test/62-Analisis-calidad-sonar`. Commit documentado: `3357619e3c27f8c5b754ac0b95bf60c664938822`. El dashboard consultado muestra el análisis activo de `main`.
+  - Lanzamiento local: `Development`. Rama que muestra el dashboard: `main`. Commit documentado como asociado: `3357619e3c27f8c5b754ac0b95bf60c664938822`, pendiente de confirmar que corresponde a este análisis.
 - **Quality Profile activo:**  
   - `Software&Solutions` para Java. Sonar también indica que el perfil recibió cambios el 15/12/2026.
 - **Reglas relevantes del Quality Profile relacionadas con el problema seleccionado:**  
@@ -62,15 +63,20 @@
 - **Quality Gate aplicado:**  
   - `Software&Solutions`.
 - **Estado del Quality Gate:** FAIL  
-  - Sonar muestra tres condiciones fallidas: una sobre código nuevo y dos sobre código global.
+  - En la medición global documentada previamente constan tres condiciones fallidas. Una captura posterior de la pestaña `New Code` muestra una condición fallida; ver el registro actualizado en `docs/quality/quality-plan.md`.
 - **Condición(es) del Quality Gate relevantes para el análisis, si procede:**  
   - Código nuevo: `6 New Issues > 0`, fallida.  
   - Código global: `481 Code Smells > 5`, fallida.  
   - Código global: `37.8% Condition Coverage < 70.0%`, fallida.
+  - Captura posterior, pestaña `New Code`: `2 New Blocker Issues > 0` (fallida); 7 New issues ≤ 50, coverage 87.8% ≥ 75.0%, duplications 0.0% ≤ 3.0% y 0 Security Hotspots. La captura no muestra fecha absoluta, rama ni commit; estos valores corresponden a código nuevo y no sustituyen las métricas globales anteriores.
 - **Métrica, issue o deuda relevante:**  
   - Una incidencia abierta de `Java:S112` en `SecurityConfig.java`, relacionada con declarar `throws Exception`. Etiquetas: `error-handling`, `cwe` y `cert`. El proyecto muestra aproximadamente `1.4k` líneas de código y `0.0%` de duplicación.
 - **Archivo / componente afectado:**  
   - [`SecurityConfig.java`](../../src/main/java/es/uclm/rental_platform/config/SecurityConfig.java), línea 14, método `securityFilterChain(HttpSecurity http)`.
+
+- **Evidencia visual:** captura del dashboard recibida; sus valores y límites visibles de `New Code` están registrados en `docs/quality/quality-plan.md`. La captura no permite confirmar rama, commit ni fecha absoluta.
+
+![alt text](image.png)
 
 ### Motivo de selección
 
@@ -170,7 +176,7 @@
 - [ ] Repositorio abierto.
 - [ ] Rama correcta.
 - [ ] `AGENTS.md` y skills aplicables.
-- [ ] `docs/quality/QUALITY_PLAN.md`.
+- [ ] `docs/quality/quality-plan.md`.
 - [ ] Evidencia de Sonar / issue / métrica seleccionada.
 - [ ] Quality Profile activo y reglas relevantes.
 - [ ] Quality Gate aplicado y condición(es) relevantes.
@@ -200,7 +206,7 @@
 - **Por qué aparece según el agente:**  
 - **Impacto real que atribuye:**  
 - **Relación con el contexto del proyecto:**  
-- **Relación con `QUALITY_PLAN.md`:**  
+- **Relación con `docs/quality/quality-plan.md`:**
 - **Relación con el Quality Profile y las reglas activas:**  
 - **Relación con el Quality Gate, si procede:**  
 
@@ -388,7 +394,7 @@
 
 ## 10. Actualización de documentación y deuda técnica
 
-### `docs/quality/QUALITY_PLAN.md`
+### `docs/quality/quality-plan.md`
 
 - [ ] Se ha actualizado la incidencia / deuda seleccionada.
 - [ ] Se ha registrado la decisión adoptada.
@@ -422,7 +428,7 @@
 | Pruebas de regresión |  |
 | `clean verify` correcto |  |
 | Sonar antes/después |  |
-| `QUALITY_PLAN.md` actualizado |  |
+| `docs/quality/quality-plan.md` actualizado |  |
 | Pull Request / revisión |  |
 
 ---
@@ -489,7 +495,7 @@
 - [ ] Quality Gate identificado e interpretado correctamente.
 - [ ] Cualquier cambio de Quality Profile / Quality Gate está justificado.
 - [ ] Resultado interpretado, no solo capturado.
-- [ ] `QUALITY_PLAN.md` actualizado.
+- [ ] `docs/quality/quality-plan.md` actualizado.
 - [ ] Evidencias completadas.
 - [ ] PR revisable / integrada según corresponda.
 

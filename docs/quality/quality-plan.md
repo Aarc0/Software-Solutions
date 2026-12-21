@@ -1,14 +1,14 @@
-# Plan de Calidad — Versión inicial
+# Plan de Calidad — Seguimiento S8
 
 > **Objetivo:** definir de forma preliminar qué entendemos por calidad en el proyecto, qué problemas, limitaciones y deuda técnica conocemos y qué acciones se irán realizando durante su evolución.
 
-Esta versión inicial se prepara antes de la entrega intermedia con carácter formativo. **El Plan de Calidad se evaluará íntegramente en la entrega final**, una vez incorporadas las evidencias de Sonar y la evolución del proyecto.
+Este plan se inició como versión preliminar y se actualiza con la línea base de Sonar y las decisiones de calidad de S8. **El Plan de Calidad se seguirá actualizando con la evolución del proyecto y las evidencias posteriores.**
 
 ## 1. Identificación
 
 - **Equipo / empresa:**  Software & Solutions
 - **Fecha:** 19/12/2026
-- **Versión del documento:** 0.3
+- **Versión del documento:** 0.4 — cierre documental de S8
 - **Responsable de mantener el plan:** Mario Sierra Iniesta
 - **Sprint actual del equipo:** 6
 
@@ -28,10 +28,7 @@ En este momento se centra en:
 - protección de credenciales y datos sensibles;
 - preparación para las sesiones posteriores de pruebas, verificación automatizada, cobertura, Sonar y mantenimiento de la calidad.
 
-### Revisar cobertura en funcion de los Test-plan.md
-> En esta versión inicial todavía no se establecen objetivos de cobertura ni resultados de Sonar, ya que estas técnicas se introducirán en sesiones posteriores.
-> La cobertura se interpreta en relación con los requisitos verificados (ver TEST_PLAN.md), no como un porcentaje que perseguir por sí mismo.
-> Esta versión se revisa en la entrega intermedia con finalidad formativa; la dimensión de **Calidad se evalúa al 100 % en la entrega final**.
+La cobertura se interpreta en relación con los requisitos verificados (ver `docs/testing/TEST_PLAN.md`), no como un porcentaje que perseguir por sí mismo. La línea base de Sonar registrada en S8 se detalla en la sección 5.
 
 ---
 
@@ -125,8 +122,11 @@ Criterios actuales:
 | Aspecto pendiente | Tipo | Acción prevista | Responsable | Estado |
 |---|---|---|---|---|
 | README desactualizado | Documentación | Revisar instrucciones antes de la entrega | Andrés Alejandro Rojas Cardona | Realizado |
-| 2 vulnerabilidades criticas en seguridad descubiertas en sonar| Corrección | Corregir las vulnerabilidades | Mario Sierra Iniesta | Pendiente |
-| Cierre AI-02.md | Documentacion | Revisar y cerrar el archivo | Mario Sierra Iniesta | Pendiente |
+| Evidencia visual del dashboard de la línea base de S8 | Evidencia | Adjuntar captura sin credenciales y confirmar fecha/commit del análisis | Mario Sierra Iniesta | Realizado |
+
+![alt text](image.png)
+commit **84408d5e42681ea9e534d0a80ae20d349fa7a863**
+
 > El equipo debe adaptar esta tabla a los problemas, limitaciones o dependencias reales de su proyecto. No es necesario conservar ejemplos que no apliquen.
 
 ---
@@ -144,7 +144,7 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 
 |481 Code Smells globales frente al máximo de 5 del Quality Gate|Son demasiados para corregirlos en bloque, hay que agruparlos por regla y fichero|Media|Triaje por reglas repetidas y zonas con más deuda|
 
-|Cobertura de condiciones del 37,3 % frente al mínimo del 75 % del Quality Gate|Las pruebas actuales cubren solo la publicación de inmuebles|Media|Ampliar pruebas por funcionalidad según TEST_PLAN.md|
+|Cobertura de condiciones del 37,8 % frente al mínimo del 70,0 % del Quality Gate (dato registrado en AI-03; pendiente de cotejar con captura)|Las pruebas actuales cubren solo parte de las funcionalidades; priorizar conforme a `docs/testing/TEST_PLAN.md`|Media|Ampliar y verificar pruebas por funcionalidad; registrar nueva medición comparable|
 
 | Credenciales de prueba en `DataInitializer.java` | Se acepta para este proyecto porque el equipo ha decidido que esta clase de inicialización temporal no se integrará ni desplegará en producción. Si cambia esa decisión, las credenciales deberán retirarse o limitarse al perfil de desarrollo antes del despliegue | Alta | Mantener la clase fuera de la integración/despliegue de producción y revisar antes de cualquier cambio de alcance |
 | Complejidad ciclomática de `HomeController.register` (12; umbral 10) | Se acepta porque el equipo considera que, para el tamaño y alcance actual del proyecto, el método sigue siendo comprensible y no concentra una complejidad que justifique dividirlo ahora | Baja | Revisar si se añaden más validaciones o ramas al flujo de registro |
@@ -160,6 +160,20 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 
 | Java:S4248 en `BookingController.java` | Los patrones para quitar espacios y validar número de tarjeta, CVV y caducidad se compilan una vez y se reutilizan, conservando las validaciones | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar `Fixed` en Sonar |
 | Java:S1075 en `HomeController.java` | Se justifica como falso positivo: `/listaDeseos` es una ruta interna estable de la aplicación, no una URL externa dependiente del entorno. Se conserva como constante para el mapeo y las redirecciones; las vistas usan la misma ruta fija sin configuración adicional | — | Baja | Justificación documentada; Sonar permanece en `Confirmed` porque la interfaz no ofrece otro estado |
+
+### Línea base de Sonar registrada en S8
+
+- **Fecha/hora registrada:** 14/12/2026, 11:58 (pendiente de validar con la captura).
+- **Rama desde la que se lanzó localmente:** `Development`.
+- **Rama que muestra la interfaz web de Sonar:** `main`. Se conserva esta diferencia explícitamente; el dashboard no confirma por sí solo qué rama local originó el análisis.
+- **Commit documentado como asociado:** `3357619e3c27f8c5b754ac0b95bf60c664938822`; asociación pendiente de confirmar.
+- **Quality Gate registrado:** `Software&Solutions`, FAIL.
+- **Captura recibida — medidas de código nuevo:** el Quality Gate aparece como `Failed`, con 1 condición fallida. `2 New Blocker Issues > 0` incumple el gate. La tarjeta de incidencias muestra `7 New issues`, con requisito `≤ 50`; la cobertura es `87,8 %` (requisito `≥ 75,0 %`, sobre 352 líneas nuevas); la duplicación es `0,0 %` (requisito `≤ 3,0 %`, sobre 3k líneas nuevas) y hay `0` Security Hotspots. La captura indica que el último análisis fue hace 4 minutos, pero no muestra fecha/hora absoluta, rama ni commit.
+- **Datos globales registrados anteriormente en AI-03:** 481 Code Smells y 37,8 % de cobertura de condiciones frente a un mínimo de 70,0 %. Son medidas/contextos distintos de las tarjetas de código nuevo de esta captura; no se comparan como si fueran la misma vista. La captura no confirma los valores globales.
+- **Incidencia seleccionada como candidata para Hito 3:** `Java:S112` en `SecurityConfig.java`, pendiente de diagnóstico humano y decisión.
+- **Evidencia:** captura del dashboard recibida durante la conversación; debe adjuntarse al repositorio/evidencias de entrega si se requiere conservarla junto al proyecto. No incluir tokens ni credenciales.
+
+La ficha de AI-03 se empezó en `test/62-Analisis-calidad-sonar` y se desarrolló principalmente en `Development`. Ese historial de edición se documenta por separado del análisis: el escaneo se lanzó desde `Development`, mientras Sonar muestra `main`.
 
 Ejemplos posibles:
 
@@ -253,9 +267,7 @@ Este documento debe actualizarse cuando:
 
 ### Revision
 
-> En 3–5 líneas, indicar cuáles son ahora mismo los principales objetivos de calidad del equipo, qué problema o limitación considera más importante y cuál es la acción prioritaria antes de la entrega intermedia.
+> En 3–5 líneas, resumir los objetivos, la evidencia y la siguiente acción de calidad.
 
 El equipo prioriza la fiabilidad de los flujos principales, la mantenibilidad por capas y la trazabilidad de los cambios. 
-La línea base de Sonar (14/12/2026) deja el Quality Gate en FAIL: 6 incidencias nuevas, 481 Code Smells globales y 37,8 % de cobertura de condiciones. 
-La incidencia seleccionada para el Hito 3 es java:S112 en SecurityConfig.java, pendiente de diagnóstico humano y de decisión. 
-La acción prioritaria es revisar y cerrar las reglas del quality-profile para poder centrarse en corregir los issue que vayan surgiendo
+La línea base global registrada en AI-03 deja el Quality Gate en FAIL y anota 481 Code Smells y 37,8 % de cobertura de condiciones. Una captura más reciente de código nuevo muestra 1 condición fallida: 2 New Blocker Issues frente al máximo 0; cobertura (87,8 %) y duplicación (0,0 %) cumplen sus umbrales. El lanzamiento se hizo desde `Development`, aunque Sonar muestra `main`; la captura no identifica rama, commit ni fecha absoluta. La incidencia candidata para Hito 3 es `Java:S112` en `SecurityConfig.java`, pendiente de diagnóstico humano y decisión. La siguiente acción es conservar la captura como evidencia y continuar el triaje según impacto, sin modificar reglas o umbrales solo para cambiar el estado del Quality Gate.
