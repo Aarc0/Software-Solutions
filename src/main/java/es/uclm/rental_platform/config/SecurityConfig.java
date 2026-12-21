@@ -1,11 +1,12 @@
 package es.uclm.rental_platform.config;
 
 import org.springframework.boot.security.autoconfigure.web.servlet.PathRequest;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -36,15 +37,19 @@ public class SecurityConfig {
             SecurityContextRepository securityContextRepository) throws Exception {
         http
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/", "/error", "/login", "/Register", "/Formulary", "/css/**", "/js/**", "/uploads/**").permitAll()
+                .requestMatchers("/", "/error", "/login", "/Register", "/css/**", "/js/**", "/uploads/**").permitAll()
                 .requestMatchers("/perfil").authenticated()
                 .requestMatchers("/propietario/solicitudes/**").hasRole("OWNER")
                 .requestMatchers("/properties/*/edit").hasRole("OWNER")
-                .requestMatchers("/properties/*/wishlist", "/properties/*/wishlist/remove").authenticated()
+                .requestMatchers("/properties/*/wishlist", "/properties/*/wishlist/remove").hasRole("RENTER")
+                .requestMatchers("/reservar/**").hasRole("RENTER")
+                .requestMatchers("/publish", "/Formulary").hasRole("OWNER")
+                .anyRequest().permitAll()
                 .requestMatchers("/reservar/**").hasRole("RENTER")
                 .requestMatchers("/publish", "/Formulary").hasRole("OWNER")
                 .anyRequest().permitAll()
             )
+
             //Evita exigir token csrf cuando se accede a la ruta de la bbdd
             .csrf(csrf -> csrf 
                 .ignoringRequestMatchers(PathRequest.toH2Console())
@@ -58,7 +63,8 @@ public class SecurityConfig {
                 .loginPage("/login")
                 .usernameParameter("usuarioemail")
                 .passwordParameter("contrasena")
-                .permitAll());//Habilita el login hecho por el equipo.
+                .permitAll())
+            .rememberMe(Customizer.withDefaults()); // Habilita el "recordarme"
 
         return http.build();
     }

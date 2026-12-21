@@ -4,19 +4,21 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.util.List;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.authentication.AnonymousAuthenticationToken;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import java.util.List;
-
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -31,6 +33,8 @@ public class HomeController {
 
     private static final String PROPERTY_MODEL_ATTRIBUTE = "properties";
     private static final String WISHLIST_PATH = "/listaDeseos";
+    private static final String REGISTER_VIEW = "Register";
+    private static final String ERROR_ATTRIBUTE = "error";
 
     private final PropertyService propertyService;
     private final UserService userService;
@@ -71,32 +75,52 @@ public class HomeController {
             Model model) {
         model.addAttribute("next", safeNext(next));
         model.addAttribute("favoritePropertyId", favoritePropertyId);
-        return "Register";
+        return REGISTER_VIEW;
     }
 
     @PostMapping("/Register")
-    public String register(@RequestParam String usuarioemail,
+    public String register(@RequestParam String username,
             @RequestParam String email,
-            @RequestParam String contrasena,
+            @RequestParam String password,
+            @RequestParam String confirmPassword,
+            @RequestParam(required = false) List<String> roles,
             @RequestParam(name = "next", required = false) String next,
             @RequestParam(name = "favoritePropertyId", required = false) Long favoritePropertyId,
             HttpServletRequest request,
             HttpServletResponse response,
             Model model) {
+        model.addAttribute("next", safeNext(next));
+        model.addAttribute("favoritePropertyId", favoritePropertyId);
+
+        if (username.isBlank() || email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            return REGISTER_VIEW;
+        }
+        if (!password.equals(confirmPassword)) {
+            model.addAttribute(ERROR_ATTRIBUTE, "Las contraseñas no coinciden.");
+            return REGISTER_VIEW;
+        }
+        if (roles == null || roles.isEmpty()
+                || roles.stream().anyMatch(role -> !"OWNER".equals(role) && !"RENTER".equals(role))) {
+            model.addAttribute(ERROR_ATTRIBUTE, "Selecciona al menos un perfil válido.");
+            return REGISTER_VIEW;
+        }
+
+        boolean owner = roles.contains("OWNER");
+        boolean renter = roles.contains("RENTER");
+        boolean continueToWishlist = WISHLIST_PATH.equals(safeNext(next));
         try {
-            String name = (usuarioemail != null && !usuarioemail.isBlank()) ? usuarioemail : "Usuario";
-            String safeReturnPath = safeNext(next);
             if (favoritePropertyId == null) {
-                userService.crear(email, contrasena, name);
-                if (!WISHLIST_PATH.equals(safeReturnPath)) {
-                    return "redirect:/login";
+                userService.crear(email, password, username, owner, renter);
+                if (!continueToWishlist) {
+                    return "redirect:/";
                 }
             } else {
-                userService.crearConFavorito(email, contrasena, name, favoritePropertyId);
+                userService.crearConFavorito(email, password, username, favoritePropertyId, owner, renter);
             }
 
             Authentication authentication = authenticationManager.authenticate(
-                    UsernamePasswordAuthenticationToken.unauthenticated(email, contrasena));
+                    UsernamePasswordAuthenticationToken.unauthenticated(email, password));
             SecurityContext context = SecurityContextHolder.createEmptyContext();
             context.setAuthentication(authentication);
             SecurityContextHolder.setContext(context);
@@ -104,12 +128,10 @@ public class HomeController {
                 request.changeSessionId();
             }
             securityContextRepository.saveContext(context, request, response);
-            return "redirect:" + (favoritePropertyId != null ? WISHLIST_PATH : safeReturnPath);
-        } catch (Exception e) {
-            model.addAttribute("errorMessage", "No se pudo registrar: " + e.getMessage());
-            model.addAttribute("next", safeNext(next));
-            model.addAttribute("favoritePropertyId", favoritePropertyId);
-            return "Register";
+            return "redirect:" + WISHLIST_PATH;
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute(ERROR_ATTRIBUTE, exception.getMessage());
+            return REGISTER_VIEW;
         }
     }
 
@@ -131,7 +153,18 @@ public class HomeController {
         return WISHLIST_PATH.equals(next) ? WISHLIST_PATH : "/";
     }
     @GetMapping("/List")
-    public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model){
+    public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model,
+            Authentication authentication){
+        boolean authenticated = authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
+        // Solo un inquilino puede añadir favoritos; un invitado es dirigido al registro (que crea un inquilino).
+        boolean renter = authenticated && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_RENTER".equals(authority.getAuthority()));
+        model.addAttribute("authenticated", authenticated);
+        model.addAttribute("canWishlist", renter);
+        model.addAttribute("wishlistIds", renter
+                ? userService.obtenerIdsListaDeseos(authentication.getName())
+                : Set.of());
         try {
             model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, propertyService.search(filters));
         } catch (IllegalArgumentException exception) {

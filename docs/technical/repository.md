@@ -18,7 +18,7 @@
 ## UserRepository
 
 - Gestiona las operaciones sobre los usuarios (`User`).
-- Incluye métodos para buscar usuarios y comprobar su existencia mediante el correo electrónico.
+- Incluye métodos para buscar usuarios y comprobar su existencia mediante el correo electrónico, único identificador utilizado al iniciar sesión.
 
 | Método | Acción |
 |---|---|

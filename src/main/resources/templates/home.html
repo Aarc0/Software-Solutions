@@ -70,9 +70,12 @@
   </a>
   <a href="/publish" class="rounded-full bg-orange-600 px-3 py-2 text-center text-xs font-bold text-white shadow-sm transition hover:bg-orange-700 sm:px-5 sm:text-sm">Publicar inmueble</a>
   <div class="flex justify-self-end gap-2">
-    <a th:if="${owner}" href="/propietario/solicitudes"
-       class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Solicitudes</a>
-    <a href="/properties" class="rounded-full border border-stone-300 px-3 py-2 text-center text-xs font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inmuebles</a>
+<a th:if="${owner}" href="/propietario/solicitudes"
+   class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Solicitudes</a>
+<a href="/List"
+   class="rounded-full border border-stone-300 px-3 py-2 text-center text-xs font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Buscar alojamientos</a>
+<a href="/properties"
+   class="rounded-full border border-stone-300 px-3 py-2 text-center text-xs font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inmuebles y favoritos</a>
     <a href="/listaDeseos" class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Favoritos</a>
     <!-- El perfil está protegido; si no hay sesión, Spring Security solicita el login. -->
     <a href="/perfil" class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Mi perfil</a>

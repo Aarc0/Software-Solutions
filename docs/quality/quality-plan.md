@@ -146,14 +146,20 @@ Registrar únicamente deuda que el equipo conoce y ha decidido posponer de forma
 
 |Cobertura de condiciones del 37,3 % frente al mínimo del 75 % del Quality Gate|Las pruebas actuales cubren solo la publicación de inmuebles|Media|Ampliar pruebas por funcionalidad según TEST_PLAN.md|
 
+| Credenciales de prueba en `DataInitializer.java` | Se acepta para este proyecto porque el equipo ha decidido que esta clase de inicialización temporal no se integrará ni desplegará en producción. Si cambia esa decisión, las credenciales deberán retirarse o limitarse al perfil de desarrollo antes del despliegue | Alta | Mantener la clase fuera de la integración/despliegue de producción y revisar antes de cualquier cambio de alcance |
+| Complejidad ciclomática de `HomeController.register` (12; umbral 10) | Se acepta porque el equipo considera que, para el tamaño y alcance actual del proyecto, el método sigue siendo comprensible y no concentra una complejidad que justifique dividirlo ahora | Baja | Revisar si se añaden más validaciones o ramas al flujo de registro |
+
 
 ### Deuda Resuelta
 
 | Login de usuario que falla al intentar iniciar sesión | Nos hemos centrado en realizar la primera funcionalidad antes que en arreglar este fallo | media | Arreglar el SecurityConfig.java | **Corregido**
 
 | Java:S1192 en `BookingController.java` y `DataInitializer.java` | Corregido y confirmado como Fixed en Sonar; commit `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9`| Rama: Development | Media | Cerrado |
-| Java:S1192 en `HomeController.java` y `UserService.java` | Se centralizaron en constantes los literales repetidos de la clave del modelo, la ruta de favoritos y los mensajes de validación/usuario inexistente. Los valores visibles y las rutas se conservan; verificación local completada, pendiente confirmar `Fixed` en Sonar | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar en Sonar |
+| Java:S1192 en `HomeController.java`, `PropertyController.java` y `UserService.java` | Se centralizaron en constantes los nombres de vista y modelo, rutas y mensajes repetidos, conservando los valores observables. Verificación local completada; pendiente confirmar `Fixed` en Sonar | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar en Sonar |
 | Java:S6809 en `UserService.java` y `BookingService.java` | Se eliminaron las llamadas internas a métodos `@Transactional`: las operaciones reutilizan helpers privados dentro de la transacción existente. Se mantienen los métodos públicos y los límites transaccionales necesarios. Tests afectados e integración de favoritos ejecutados; pendiente confirmar `Fixed` en Sonar | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar en Sonar |
+
+| Java:S4248 en `BookingController.java` | Los patrones para quitar espacios y validar número de tarjeta, CVV y caducidad se compilan una vez y se reutilizan, conservando las validaciones | Rama/commit: por registrar | Media | Corregido en código; pendiente confirmar `Fixed` en Sonar |
+| Java:S1075 en `HomeController.java` | Se justifica como falso positivo: `/listaDeseos` es una ruta interna estable de la aplicación, no una URL externa dependiente del entorno. Se conserva como constante para el mapeo y las redirecciones; las vistas usan la misma ruta fija sin configuración adicional | — | Baja | Justificación documentada; Sonar permanece en `Confirmed` porque la interfaz no ofrece otro estado |
 
 Ejemplos posibles:
 

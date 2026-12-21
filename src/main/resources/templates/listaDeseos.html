@@ -19,7 +19,7 @@
   <nav class="sticky top-0 z-50 flex items-center justify-between bg-white/80 px-4 py-3 backdrop-blur sm:px-8">
     <a href="/" class="font-display text-xl font-semibold text-stone-900">Nano</a>
     <div class="flex gap-2">
-      <a href="/properties" class="rounded-full border border-orange-300 px-4 py-2 text-sm text-orange-800 hover:bg-white">Ver inmuebles</a>
+      <a href="/List" class="rounded-full border border-orange-300 px-4 py-2 text-sm text-orange-800 hover:bg-white">Ver inmuebles</a>
       <a href="/" class="rounded-full border border-stone-300 px-4 py-2 text-sm hover:bg-white">Inicio</a>
     </div>
   </nav>
@@ -34,7 +34,7 @@
     <div th:if="${#lists.isEmpty(properties)}" class="rounded-3xl bg-white/80 p-10 text-center shadow-sm">
       <p class="font-display text-2xl font-semibold text-stone-900">Todavía no has guardado propiedades</p>
       <p class="mt-2 text-stone-600">Pulsa la estrella de una propiedad para añadirla aquí.</p>
-      <a href="/properties" class="mt-6 inline-block rounded-full bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700">Explorar inmuebles</a>
+      <a href="/List" class="mt-6 inline-block rounded-full bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700">Explorar inmuebles</a>
     </div>
 
     <section th:unless="${#lists.isEmpty(properties)}" class="space-y-5">
