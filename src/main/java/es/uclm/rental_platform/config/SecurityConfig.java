@@ -61,8 +61,16 @@ public class SecurityConfig {
                 .usernameParameter("usuarioemail")
                 .passwordParameter("contrasena")
                 .permitAll())
-            .rememberMe(Customizer.withDefaults()); // Habilita el "recordarme"
-
+            .rememberMe(Customizer.withDefaults()) // Habilita el "recordarme"
+            //Para cerrar sesión
+            .logout(logout -> logout
+                .logoutUrl("/logout")
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .deleteCookies("JSESSIONID", "remember-me")
+                .logoutSuccessUrl("/?logout")
+                .permitAll());
         return http.build();
     }
+
 }

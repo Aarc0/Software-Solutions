@@ -101,7 +101,7 @@ Never delete tests, weaken asserts or chase coverage only.
 ### Skill: Software quality analysis
 Use when reviewing SonarQube results, quality issues or technical debt.
 
-1. Read QUALITY_PLAN.md.
+1. Read `docs/quality/quality-plan.md`.
 2. Inspect isse, rule and affected code.
 3. Explain why the issue appears.
 4. Evaluate its real impact.

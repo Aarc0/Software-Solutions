@@ -15,7 +15,15 @@
 
   <header class="sticky top-0 z-20 flex items-center justify-between border-b border-amber-900/10 bg-white/70 px-6 py-4 shadow-sm backdrop-blur">
     <a href="/" class="font-semibold text-orange-800">Nano Inmobiliaria</a>
-    <a href="/" class="text-sm font-medium text-stone-700 transition hover:text-orange-700">Volver al inicio</a>
+    <div class="flex items-center gap-4">
+      <a href="/" class="text-sm font-medium text-stone-700 transition hover:text-orange-700">Volver al inicio</a>
+      <form th:action="@{/logout}" method="post">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button type="submit" class="rounded-full border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 transition hover:bg-stone-100">
+          Cerrar sesión
+        </button>
+      </form>
+    </div>
   </header>
 
   <main class="relative z-10 mx-auto max-w-4xl px-4 py-10">

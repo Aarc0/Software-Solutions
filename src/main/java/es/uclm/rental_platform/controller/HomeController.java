@@ -27,6 +27,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import es.uclm.rental_platform.domain.PropertySearchCriteria;
 import es.uclm.rental_platform.service.PropertyService;
 import es.uclm.rental_platform.service.UserService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 public class HomeController {
@@ -40,6 +42,12 @@ public class HomeController {
     private final UserService userService;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+
+    @ModelAttribute("authenticated")
+    public boolean authenticated(Authentication authentication) {
+        return authentication != null && authentication.isAuthenticated()
+                && !(authentication instanceof AnonymousAuthenticationToken);
+    }
 
     @Autowired
     public HomeController(PropertyService propertyService, UserService userService,
