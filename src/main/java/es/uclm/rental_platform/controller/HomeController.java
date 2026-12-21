@@ -60,9 +60,18 @@ public class HomeController {
     }
 
     @GetMapping("/")
-    public String home(Model model) {
+    public String home(@RequestParam(name = "roleError", required = false) String roleError, Model model) {
         model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, propertyService.findAll());
+        if ("reservation".equals(roleError)) {
+            model.addAttribute("errorMessage", "No puedes reservar con un perfil de propietario. Accede con un perfil de inquilino.");
+        } else if ("publish".equals(roleError)) {
+            model.addAttribute("errorMessage", "No puedes publicar con un perfil de inquilino. Accede con un perfil de propietario.");
+        }
         return "home";
+    }
+
+    public String home(Model model) {
+        return home(null, model);
     }
 
     @GetMapping("/login")

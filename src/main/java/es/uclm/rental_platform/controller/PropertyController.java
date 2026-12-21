@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.multipart.MultipartFile;
 
 import es.uclm.rental_platform.domain.Property;
@@ -46,7 +47,8 @@ public class PropertyController {
     }
 
     @GetMapping("/publish")
-    public String formulary(){
+    public String formulary(Model model){
+        model.addAttribute("property", new Property(null, null, null, null, null));
 
         logger.info("GET /publish recibido correctamente");
         return "Formulary";
@@ -66,8 +68,29 @@ public class PropertyController {
     @PostMapping("/publish") //Cuando se de a publicar inmueble se haga el post. Usar service para enviar datos a dom
     // Authentication contiene la identidad de la sesión; getName() devuelve el email autenticado.
     public String publishProperty(@ModelAttribute Property property, // Añadidas las etiquetas para poder solicitar bien las fotos
-        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos){
-        this.propertyService.crear(property, fotos);
+        BindingResult bindingResult,
+        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos, Model model){
+        java.util.Map<String, String> fieldErrors = new java.util.LinkedHashMap<>();
+        if (property.getType() == null || property.getType().isBlank()) fieldErrors.put("type", "Selecciona un tipo de inmueble.");
+        if (property.getCity() == null || property.getCity().isBlank()) fieldErrors.put("city", "La ciudad es obligatoria.");
+        if (property.getStreet() == null || property.getStreet().isBlank()) fieldErrors.put("street", "La calle es obligatoria.");
+        if (property.getNightPrice() == null || property.getNightPrice() < 0) fieldErrors.put("nightPrice", "Introduce un precio válido (0 o superior).");
+        if (property.getSurface() == null || property.getSurface() <= 0) fieldErrors.put("surface", "La superficie debe ser mayor que 0.");
+        if (bindingResult.hasErrors()) {
+            bindingResult.getFieldErrors().forEach(error -> fieldErrors.put(error.getField(), "Introduce un valor válido."));
+        }
+        if (!fieldErrors.isEmpty()) {
+            model.addAttribute("fieldErrors", fieldErrors);
+            model.addAttribute("errorMessage", "Revisa los campos marcados antes de publicar.");
+            return "Formulary";
+        }
+        try {
+            this.propertyService.crear(property, fotos);
+        } catch (IllegalArgumentException exception) {
+            model.addAttribute("fieldErrors", java.util.Map.of());
+            model.addAttribute("errorMessage", exception.getMessage());
+            return "Formulary";
+        }
         logger.info("POST /publish recibido correctamente");
         return "redirect:/"; //Redirige al home.html
     }
