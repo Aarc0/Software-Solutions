@@ -33,16 +33,16 @@ En este archivo se explicará lo que se hace tanto con Maven como con Spring Boo
 
 ## Configuración local de la base de datos
 
-La conexión se configura con `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`. Para desarrollo local, estas variables pueden definirse en el archivo `.env` de la raíz del proyecto. `application.properties` importa ese archivo si existe y usa sus valores para configurar Spring Data JPA.
+La conexión se configura con `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`. Para desarrollo local, estas variables pueden definirse en el archivo `.env` de la raíz del proyecto. `application.properties` importa ese archivo si existe y usa sus valores para configurar Spring Data JPA. `DB_URL` es obligatoria y no tiene un valor predeterminado en el repositorio.
 
-El archivo `.env` está excluido de Git. No se deben añadir credenciales reales al repositorio. Si no se define alguna variable, `application.properties` conserva valores predeterminados para H2 local: `jdbc:h2:file:./data/DB_Persistance`, usuario `sa` y contraseña vacía.
+El archivo `.env` está excluido de Git. No se deben añadir credenciales ni direcciones privadas al repositorio. Si `DB_URL` no está definida en `.env` o en el entorno, la aplicación no podrá iniciar.
 
-El archivo utiliza el formato `CLAVE=valor`, por ejemplo:
+El archivo utiliza el formato `CLAVE=valor`, sin espacios antes del valor:
 
 ```properties
-DB_URL= ${url}
-DB_USERNAME= ${nombre usuario}
-DB_PASSWORD= ${contraseña}
+DB_URL=<url-jdbc-configurada-privadamente>
+DB_USERNAME=<usuario-configurado-privadamente>
+DB_PASSWORD=<contraseña-configurada-privadamente>
 ```
 
 ## Linux
