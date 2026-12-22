@@ -1,4 +1,5 @@
 package es.uclm.rental_platform.controller;
+import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 
@@ -66,8 +67,14 @@ public class PropertyController {
     @PostMapping("/publish") //Cuando se de a publicar inmueble se haga el post. Usar service para enviar datos a dom
     // Authentication contiene la identidad de la sesión; getName() devuelve el email autenticado.
     public String publishProperty(@ModelAttribute Property property, // Añadidas las etiquetas para poder solicitar bien las fotos
-        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos){
-        this.propertyService.crear(property, fotos);
+        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos, 
+        Principal principal)
+    {
+        if (principal == null) 
+        {
+            return "redirect:/login";
+        }
+        this.propertyService.crear(property, fotos,principal.getName());
         logger.info("POST /publish recibido correctamente");
         return "redirect:/"; //Redirige al home.html
     }
