@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -29,7 +29,7 @@
         
       <div>
         <label for="type" class="mb-1 block text-sm font-medium text-gray-700">Tipo de inmueble</label>
-        <select id="type" name="type" class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+        <select id="type" name="type" required class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
           <option value="" disabled selected>Selecciona una opción</option>
           <option value="duplex">Dúplex</option>
           <option value="house">Casa</option>
@@ -41,6 +41,15 @@
           <option value="room">Habitación</option>
           <option value="container">Contenedor</option>
           <option value="hostel">Albuergue</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="reservationMode" class="mb-1 block text-sm font-medium text-gray-700">Modo de reserva</label>
+        <select id="reservationMode" name="reservationMode" required
+                class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200">
+          <option value="DIRECT" selected>Reserva directa</option>
+          <option value="OWNER_APPROVAL">Bajo confirmación del propietario</option>
         </select>
       </div>
 
@@ -82,6 +91,7 @@
       id="city"
       name="city"
       type="text"
+      required
       placeholder="Ciudad"
       class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
     />
@@ -93,6 +103,7 @@
       id="street"
       name="street"
       type="text"
+      required
       placeholder="Calle"
       class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"
     />
@@ -104,6 +115,7 @@
           id="portal"
           name="portal"
           type="text"
+          required
           placeholder="Portal"
           class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"/>
     </div>
@@ -114,11 +126,12 @@
         id="floor"
         name="floor"
         type="text"
+        required
         placeholder="Piso"
         class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"/>
       </div>
     </div>
-  
+
       <div>
         <label for="description" class="mb-1 block text-sm font-medium text-gray-700">Descripción</label>
         <textarea id="description" name="description" rows="4" class="w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-200"></textarea>

@@ -59,6 +59,7 @@
 |---|---|---|---|---|
 | FP-01 | Publicar inmueble | #11 | Flujo para controlar la persistencia, validación de fotografías y comportamiento del controlador | Parcial |
 | FP-02 | Reservar inmueble con pago simulado | #64 | Flujo crítico de selección de fechas, cálculo del total y persistencia de la reserva pagada | Parcial |
+| FP-03 | Modo de reserva por inmueble | #71 | Alta y cambio de modo, flujos directos/de aprobación, ficha y compatibilidad con reservas existentes | Implementada |
 | FP-03 | Lista de deseos | feat/34-Lista-Deseos | Persistencia aislada por usuario, operaciones de favoritos, acceso autenticado y registro desde una propiedad | Implementada |
 | FP-04 | Listar inmuebles | #48 | Consultar datos persistidos, acceder al detalle, filtrar resultados y tratar búsquedas sin resultados | Cubierto parcialmente por pruebas de integración y unitarias |
 
@@ -95,6 +96,25 @@
 | CP-23 | Inmueble inexistente en la web | Error controlado | Inválido | `/reservar/{id}`, `/reservar/pago` o `/reservar/confirmar` con un id que no existe | Respuesta 404 y no se guarda nada | Media |
 | CP-24 | Validar formato de la tarjeta (pago simulado) | Datos de pago con formato correcto | Válido / Inválido / Límite | Titular vacío, número con menos de 13 o más de 19 dígitos o con letras, CVV de 2 dígitos, caducidad con formato incorrecto o pasada. Límites: CVV de 4 dígitos, tarjeta que caduca este mes, número con espacios | Los datos incorrectos devuelven la vista `payment` con un mensaje y no se guarda nada; los correctos continúan con la reserva | Alta |
 | CP-25 | Registro de usuarios | Validación, perfiles y alta segura | Válido / Inválido | Email nuevo, repetido o vacío; contraseñas iguales o distintas; perfiles válidos, vacíos o desconocidos | Se acepta cualquier email no vacío si no está repetido; se rechazan las demás entradas inválidas; la contraseña se cifra y se guardan los perfiles elegidos | Alta |
+| CP-26 | Cifrado de contraseñas existentes | Contraseñas nunca en texto plano | Válido | Usuario con contraseña en texto plano y usuario con contraseña ya cifrada, al arrancar la aplicación | La de texto plano se cifra y sigue coincidiendo con la contraseña original; la ya cifrada no se vuelve a cifrar | Media |
+| CP-27 | Lista de deseos | Persistencia e aislamiento por usuario | Válido | Dos usuarios guardan el mismo inmueble y uno lo quita | Solo se elimina la relación del usuario que lo quitó; el inmueble y el favorito del otro usuario siguen existiendo | Alta |
+| CP-28 | Lista de deseos | Alta duplicada y validaciones | Válido / Inválido | Se agrega dos veces el mismo inmueble; usuario o inmueble inexistente; ID nulo al quitar | No se duplican favoritos; entradas inválidas se rechazan sin guardar cambios | Alta |
+| CP-29 | Lista de deseos | Registro conservando el destino y la propiedad favorita | Válido | Invitado accede a favoritos o selecciona una estrella y completa el registro | Se crea la cuenta, se conserva el favorito si lo seleccionó y la sesión regresa a la lista | Alta |
+| CP-30 | Lista de deseos | Acceso y protección de acciones | Inválido | Invitado solicita la lista o envía acciones sin sesión/CSRF; se proporciona un destino externo | El invitado pasa por registro; las acciones sin CSRF se rechazan y el destino externo se descarta | Alta |
+| CP-31 | Lista de deseos | Vistas y navegación de favoritos | Válido | Lista vacía o con propiedades; visita de invitado a propiedades | Se muestra el estado correspondiente, controles de agregar/quitar y el enlace de registro con el inmueble seleccionado | Media |
+| CP-32 | Confirmar reserva | Rechazo de fechas, política o inmueble inválidos | Inválido | Fechas nulas o pasadas, política de cancelación nula o propiedad inexistente | Se rechaza la reserva y no se persiste | Alta |
+| CP-33 | Perfil | Consulta de reservas | Válido / Inválido | Usuario con perfil de inquilino, sin ese perfil o inexistente | Se devuelven las reservas del inquilino; en los demás casos se devuelve una lista vacía sin consultar reservas | Media |
+| CP-34 | Autenticación | Identificación por email y asignación de roles | Válido / Inválido | Email registrado, nombre de usuario, usuario sin perfiles o inexistente | Se carga la cuenta solo por email y se devuelven sus roles; el nombre de usuario no autentica, y cuentas sin perfil o inexistentes se rechazan | Alta |
+| CP-35 | Confirmar pago y redirigir | Resultado visible para el usuario | Válido | Reserva válida confirmada desde el controlador | Se guarda la reserva, se devuelve `redirect:/perfil` y se prepara el aviso de confirmación | Alta |
+| CP-36 | Reservas | Estado de aprobación | Válido / Inválido | Reserva creada con el constructor existente o con estado explícito; intento de estado nulo | El flujo existente conserva estado aceptado; se puede crear una solicitud pendiente; no se permite estado nulo | Alta |
+| CP-37 | Solicitar reserva | Crear solicitud pendiente y proteger disponibilidad | Válido / Inválido | Inquilino solicita fechas disponibles o que coinciden con solicitud pendiente/reserva activa | Se guarda solicitud pendiente no pagada; tanto la solicitud como el flujo de pago rechazan solapamientos | Alta |
+| CP-38 | Vista del propietario | Consultar solicitudes pendientes de sus inmuebles | Válido / Inválido | Propietario autenticado accede a sus solicitudes; email vacío en la consulta del servicio | Se listan solo solicitudes pendientes asociadas al propietario; email inválido se rechaza | Alta |
+| CP-39 | Control de acceso del propietario | Limitar acciones a solicitudes propias | Inválido | Se busca una solicitud pendiente con el ID y email de otro propietario | El servicio no devuelve la solicitud y rechaza el acceso | Alta |
+| CP-40 | Decidir solicitud de reserva | Aceptar o rechazar una solicitud pendiente propia | Válido / Inválido | Propietario acepta/rechaza una solicitud pendiente; fechas ya ocupadas al aceptar | La decisión se persiste una vez; aceptar activa sin marcar pagada, rechazar la deja inactiva; un conflicto se rechaza | Alta |
+| CP-41 | Protección de vista del propietario | Acceso por rol | Válido / Inválido | Propietario o inquilino autenticado solicita la vista de solicitudes | El propietario obtiene la vista y el inquilino recibe acceso denegado | Alta |
+| CP-42 | Modo de reserva de inmueble | Persistencia, valor por defecto y cambio de modo | Válido / Inválido | Alta con modo omitido o explícito; propietario cambia el modo propio o ajeno; fila antigua sin modo | Se persisten ambos modos, el valor omitido/antiguo es directo y solo el propietario puede cambiarlo | Alta |
+| CP-43 | Modo de reserva | Selección del flujo | Válido / Inválido | Se confirma reserva directa o se solicita aprobación; se intenta usar el flujo contrario | Directa crea reserva confirmada; bajo confirmación crea pendiente; el flujo incompatible se rechaza | Alta |
+| CP-44 | Presentación del modo | Formularios y ficha | Válido | Propietario abre alta/edición y usuario consulta ficha o formulario de reserva | Se puede elegir modo en alta/edición y se muestra el modo aplicable | Media |
 
 ### Convención
 
@@ -170,7 +190,6 @@
 | CP-22 | BookingControllerTest · `confirmarCuandoLasFechasYaSeOcuparon…` | Unitaria | Vuelve al formulario con el mensaje y sin guardar (antes terminaba en error 500) | Implementada |
 | CP-23 | BookingControllerTest · `formularioDeUnInmuebleQueNoExiste…`, `pasoDePagoDeUnInmuebleQueNoExiste…`, `confirmarUnInmuebleQueNoExiste…` | Unitaria | Respuesta 404 y nada guardado | Implementada |
 | CP-24 | BookingControllerTest · 6 pruebas `…SeRechaza`, `tarjetaQueCaducaEsteMesSeAcepta`, `tarjetaConEspaciosYSinEspaciosSeAceptaIgual` | Unitaria | Formato de tarjeta: lo incorrecto vuelve a `payment` con mensaje y no guarda | Implementada |
-| CP-20 | CustomUserDetailsServiceTest | Unitaria | Login por email; nombre visible rechazado; perfiles asociados y usuario sin perfil | Implementada |
 | CP-25 | UserServiceTest; RegistrationControllerMvcTest | Unitaria / MVC | Email no vacío sin validación de formato, duplicados, contraseña cifrada, perfiles y confirmación de contraseña | Implementada |
 | CP-27 | `PropertyListingIntegrationTest.filtroAceptaValoresIgualesALosLimitesIndicados` | Integración / web | Precio, habitaciones y superficie iguales a los límites solicitados siguen cumpliendo el filtro | Implementada |
 | CP-28 | `PropertyServiceTest.searchPermiteFechasDeEntradaYSalidaIguales`; `PropertyServiceTest.searchRechazaSalidaAnteriorAEntradaSinConsultarRepositorio`; `PropertyListingIntegrationTest.filtroAceptaFechasDeEntradaYSalidaIguales`; `PropertyListingIntegrationTest.filtroConSalidaAnteriorMuestraErrorYConservaLasFechas` | Unitaria / integración | Se acepta la igualdad; si la salida es anterior, se muestra un error, se conservan los filtros y no se consulta el repositorio | Implementada |
@@ -188,8 +207,15 @@
 | CP-40 | BookingServiceTest.shouldRejectNullDatesWithoutSavingBooking; shouldRejectStayStartingInThePastWithoutSavingBooking; shouldRejectNullCancellationPolicyWithoutSavingBooking; shouldRejectUnknownPropertyWithoutSavingBooking | Unitaria | Se rechazan entradas inválidas de reserva sin persistir | Implementada |
 | CP-41 | ProfileServiceTest.shouldReturnBookingsForRenter; shouldReturnNoBookingsForUserWithoutRenterProfile; shouldReturnNoBookingsForUnknownUser | Unitaria | La consulta de reservas del perfil depende de que exista un usuario con perfil de inquilino | Implementada |
 | CP-42 | CustomUserDetailsServiceTest.shouldLoadUserWithBothAssignedRoles; shouldRejectUnknownUser; shouldRejectUserWithoutAssignedProfile | Unitaria | Se cargan roles de usuario y se rechazan identidades inexistentes o sin perfil | Implementada |
-
-> CP-12 está descartado: la inicialización de usuarios demo se ha retirado. `RentalPlatformApplicationTests` comprueba la carga del contexto de Spring (necesita el archivo `.env`).
+| CP-43 | BookingApprovalStatusTest.shouldKeepExistingBookingConstructorAccepted; shouldAllowCreatingBookingWithPendingApproval; shouldRejectNullApprovalStatus | Unitaria | El estado de aprobación se añade preservando el comportamiento actual de creación de reservas | Implementada |
+| CP-44 | BookingServiceTest.shouldCreateUnpaidPendingRequestForRenter; shouldRejectRequestOverlappingAnotherPendingRequest; shouldRejectPaidFlowWhenDatesOverlapPendingRequest; BookingControllerTest.shouldCreateReservationRequestAndReturnToProfile; OwnerBookingDecisionIntegrationTest.shouldPersistTenantRequestAndCompleteOwnerAcceptanceFlow; shouldPersistTenantRequestAndCompleteOwnerRejectionFlow | Unitaria / Integración | Se crea la solicitud sin pago, ambos flujos rechazan solapamientos y la solicitud completa su ciclo de decisión | Implementada |
+| CP-45 | BookingServiceTest.shouldListOnlyPendingRequestsForRequestedOwner; shouldRejectBlankOwnerEmailWhenListingRequests; OwnerBookingControllerTest.shouldShowPendingRequestsForAuthenticatedOwner | Unitaria | La vista obtiene las solicitudes pendientes filtradas por el email del propietario autenticado | Implementada |
+| CP-46 | BookingServiceTest.shouldFindPendingRequestOnlyForItsOwner; shouldRejectPendingRequestOwnedBySomeoneElse | Unitaria | Una solicitud pendiente solo se encuentra si el inmueble pertenece al propietario indicado | Implementada |
+| CP-47 | BookingServiceTest.shouldAcceptOwnedPendingRequestAndMarkItActiveButUnpaid; shouldRejectOwnedPendingRequestAndKeepItInactive; shouldNotAcceptRequestWhenDatesBecameUnavailable; OwnerBookingControllerTest.shouldAcceptRequestForAuthenticatedOwner; shouldRejectRequestForAuthenticatedOwner; OwnerBookingDecisionIntegrationTest.shouldPersistOwnerAcceptance; shouldPersistOwnerRejectionAndRejectDecisionByAnotherOwner; shouldPersistTenantRequestAndCompleteOwnerAcceptanceFlow; shouldPersistTenantRequestAndCompleteOwnerRejectionFlow | Unitaria / Integración | El propietario puede decidir solicitudes propias pendientes; se protege la disponibilidad y se persiste la decisión | Implementada |
+| CP-48 | OwnerBookingDecisionIntegrationTest.shouldAllowOwnerAndDenyRenterOnOwnerRequestsPage | Integración | La vista de solicitudes queda restringida al rol de propietario | Implementada |
+| CP-49 | OwnerBookingDecisionIntegrationTest.shouldDefaultPropertyToDirectAndPersistOwnerModeChangesWithoutChangingExistingBookings; shouldTreatLegacyPropertyWithoutModeAsDirect; shouldNotAllowOwnerToChangeAnotherOwnersPropertyMode; shouldPersistSelectedModeWhenOwnerCreatesProperty; shouldPreservePendingReservationWhenOwnerChangesModeToDirect | Integración | El modo queda persistido, es directo por defecto y su modificación no altera reservas ya creadas | Implementada |
+| CP-50 | BookingServiceTest.shouldSaveBookingAsPaidWithTotalForStay; shouldCreateUnpaidPendingRequestForRenter; shouldRejectApprovalRequestWhenPropertyUsesDirectMode; shouldRejectDirectBookingWhenPropertyRequiresOwnerApproval; OwnerBookingDecisionIntegrationTest.shouldPersistTenantRequestAndCompleteOwnerAcceptanceFlow; shouldPersistTenantRequestAndCompleteOwnerRejectionFlow | Unitaria / Integración | El modo del inmueble determina el único flujo de reserva disponible | Implementada |
+| CP-51 | OwnerBookingDecisionIntegrationTest.shouldShowReservationModeSelectorsOnlyToOwners; OwnerPropertyControllerTest.shouldShowEditFormForAuthenticatedOwner | Unitaria / Integración | Las vistas de alta y edición muestran el selector y restringen la edición al propietario | Implementada |
 
 ### Criterios de diseño
 
@@ -230,7 +256,14 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 | Esqueleto inicial de CP-03 | La IA forzaba las excepciones en vez de probar el comportamiento real | Modificar | Resuelto |
 | `BookingServiceTest` (CP-08, CP-11): `verify(never()).save` tras `calculateTotal` | `calculateTotal` nunca guarda, así que la comprobación no podía fallar | Modificar: ahora se llama a `confirmPaidBooking`, que sí guarda | Resuelto |
 | `BookingControllerTest` (CP-10): total con el servicio simulado | El test fijaba un total en el simulado y comprobaba el mismo valor: no probaba nada del código | Modificar: se usa el `BookingService` real con repositorios simulados (2 noches x 80 € = 160 €) | Resuelto |
-| `RentalPlatformApplicationTests` (CP-12): `isAuthenticated()` | Siempre es `true` si `authenticate` no lanza excepción, y dependía de usuarios creados al arrancar | Sustituir por `CustomUserDetailsServiceTest` (CP-20 y CP-42) | Resuelto |
+| `RentalPlatformApplicationTests` (CP-12): `isAuthenticated()` | Siempre es `true` si `authenticate` no lanza excepción, y dependía de usuarios creados al arrancar | Sustituir por `
+
+
+
+
+
+
+` (CP-20 y CP-42) | Resuelto |
 | `RentalPlatformApplicationTests` (CP-12): roles de demo | Comprobaba datos que el propio código de arranque inserta | Eliminar: los usuarios de demo son temporales y no se prueban | Resuelto |
 | Redirección tras pagar (CP-21) | No había prueba de `redirect:/perfil` ni del camino de error al confirmar | Añadir | Resuelto |
 

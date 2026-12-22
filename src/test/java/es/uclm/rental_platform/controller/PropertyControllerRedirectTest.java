@@ -1,5 +1,7 @@
 package es.uclm.rental_platform.controller;
 
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import java.security.Principal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,6 +54,17 @@ class PropertyControllerRedirectTest {
         // Assert
         assertEquals("redirect:/", resultado);
         verify(propertyService).crear(property, null, "correo@correo.com");
+    }
+
+    @Test
+    void shouldAssociatePublishedPropertyWithAuthenticatedOwner() {
+        Property property = new Property(null, "calle 2", "piso", 60.0, 90);
+        Principal principal = () -> "owner@test.com";
+
+        String result = controller.publishPropertyForOwner(property, null, principal);
+
+        assertEquals("redirect:/", result);
+        verify(propertyService).crearParaPropietario(property, null, principal.getName());
     }
 
     // CP-06: Comprobar que se muestra error cuando falla la publicación

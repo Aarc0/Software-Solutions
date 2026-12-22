@@ -1,5 +1,9 @@
 package es.uclm.rental_platform.controller;
 
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import java.util.Set;
 
@@ -60,8 +64,11 @@ public class HomeController {
     }
 
     @GetMapping("/")
-    public String home(Model model) {
-        model.addAttribute(PROPERTY_MODEL_ATTRIBUTE, propertyService.findAll());
+    public String home(Model model, @AuthenticationPrincipal UserDetails userDetails) {
+        model.addAttribute("properties", propertyService.findAll());
+        model.addAttribute("owner", userDetails != null && userDetails.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_OWNER".equals(authority.getAuthority())));
+        model.addAttribute("authenticatedEmail", userDetails == null ? null : userDetails.getUsername());
         return "home";
     }
 

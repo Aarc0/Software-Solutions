@@ -1,6 +1,8 @@
 package es.uclm.rental_platform.controller;
 import java.security.Principal;
 import java.util.List;
+import java.security.Principal;
+import java.util.Set;
 import java.util.Optional;
 
 import org.slf4j.Logger;
@@ -66,17 +68,31 @@ public class PropertyController {
 
     @PostMapping("/publish") //Cuando se de a publicar inmueble se haga el post. Usar service para enviar datos a dom
     // Authentication contiene la identidad de la sesión; getName() devuelve el email autenticado.
-    public String publishProperty(@ModelAttribute Property property, // Añadidas las etiquetas para poder solicitar bien las fotos
-        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos, 
-        Principal principal)
-    {
-        if (principal == null) 
-        {
-            return "redirect:/login";
-        }
-        this.propertyService.crear(property, fotos,principal.getName());
+    public String publishPropertyForOwner(@ModelAttribute Property property,
+        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos,
+        Principal principal){
+        this.propertyService.crearParaPropietario(property, fotos, principal.getName());
         logger.info("POST /publish recibido correctamente");
         return "redirect:/"; //Redirige al home.html
+    }
+
+    /** Keeps the original direct controller method available to existing callers. */
+    public String publishProperty(Property property, List<MultipartFile> fotos) {
+        this.propertyService.crear(property, fotos);
+        logger.info("POST /publish recibido correctamente");
+        return "redirect:/";
+    }
+
+    @GetMapping("/properties")
+    public String listProperties(Model model, @AuthenticationPrincipal UserDetails userDetails) {
+        List<Property> properties = propertyService.findAll();
+        Set<Long> wishlistIds = userDetails == null
+                ? Set.of()
+                : userService.obtenerIdsListaDeseos(userDetails.getUsername());
+        model.addAttribute("properties", properties);
+        model.addAttribute("wishlistIds", wishlistIds);
+        model.addAttribute("authenticated", userDetails != null);
+        return "properties";
     }
 
     @PostMapping("/properties/{id}/wishlist")

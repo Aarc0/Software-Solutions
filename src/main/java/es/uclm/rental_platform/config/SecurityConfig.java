@@ -39,6 +39,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/error", "/login", "/Register", "/css/**", "/js/**", "/uploads/**").permitAll()
                 .requestMatchers("/perfil").authenticated()
+                .requestMatchers("/propietario/solicitudes/**").hasRole("OWNER")
+                .requestMatchers("/properties/*/edit").hasRole("OWNER")
                 .requestMatchers("/properties/*/wishlist", "/properties/*/wishlist/remove").hasRole("RENTER")
                 .requestMatchers("/reservar/**").hasRole("RENTER")
                 .requestMatchers("/publish", "/Formulary").hasRole("OWNER")

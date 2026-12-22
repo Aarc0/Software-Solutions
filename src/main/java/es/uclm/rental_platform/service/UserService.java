@@ -94,22 +94,12 @@ public class UserService {
 
     @Transactional(readOnly = true)
     public List<Property> obtenerListaDeseos(String email) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException(USER_EMAIL_REQUIRED_MESSAGE);
-        }
-        User user = userRepository.findByEmailWithWishlist(email)
-                .orElseThrow(() -> new IllegalArgumentException(USER_NOT_FOUND_MESSAGE_PREFIX + email));
-        return List.copyOf(user.getWishlistProperties());
+        return List.copyOf(findUserWithWishlist(email).getWishlistProperties());
     }
 
     @Transactional(readOnly = true)
     public Set<Long> obtenerIdsListaDeseos(String email) {
-        if (email == null || email.isBlank()) {
-            throw new IllegalArgumentException(USER_EMAIL_REQUIRED_MESSAGE);
-        }
-        User user = userRepository.findByEmailWithWishlist(email)
-                .orElseThrow(() -> new IllegalArgumentException(USER_NOT_FOUND_MESSAGE_PREFIX + email));
-        return user.getWishlistProperties().stream()
+        return findUserWithWishlist(email).getWishlistProperties().stream()
                 .map(Property::getId)
                 .collect(Collectors.toUnmodifiableSet());
     }
@@ -129,15 +119,16 @@ public class UserService {
     @Transactional
     public void quitarDeListaDeseos(Long userId, Long propertyId) {
         validatePropertyId(propertyId);
-        User user = findUserWithWishlist(userId);
-        user.removeWishlistProperty(propertyId);
-        userRepository.save(user);
+        removeFavorite(findUserWithWishlist(userId), propertyId);
     }
 
     @Transactional
     public void quitarDeListaDeseos(String email, Long propertyId) {
         validatePropertyId(propertyId);
-        User user = findUserWithWishlist(email);
+        removeFavorite(findUserWithWishlist(email), propertyId);
+    }
+
+    private void removeFavorite(User user, Long propertyId) {
         user.removeWishlistProperty(propertyId);
         userRepository.save(user);
     }
