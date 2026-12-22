@@ -5,11 +5,14 @@ import org.junit.jupiter.api.BeforeEach;
 import java.security.Principal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import es.uclm.rental_platform.service.PropertyService;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.service.PropertyService;
 
 class PropertyControllerRedirectTest {
 
@@ -38,17 +41,19 @@ class PropertyControllerRedirectTest {
 
     // CP-04: Comprobar que se redirige al home
     @Test
-    void shouldRedirectToHomeAfterPublishingProperty() {
-
+    void shouldRedirectToHomeAfterPublishingProperty() 
+    {
         // Arrange
         Property property = new Property(null, "calle 1", "piso", 50.0, 80);
+        Principal principal = mock(Principal.class);
+        when(principal.getName()).thenReturn("correo@correo.com");
 
         // Act
-        String resultado = controller.publishProperty(property, null);
+        String resultado = controller.publishProperty(property, null, principal);
 
         // Assert
         assertEquals("redirect:/", resultado);
-        verify(propertyService).crear(property, null);
+        verify(propertyService).crear(property, null, "correo@correo.com");
     }
 
     @Test
