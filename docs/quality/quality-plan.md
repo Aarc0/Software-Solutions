@@ -331,7 +331,6 @@ La línea base usa otras métricas y configuración, así que 481 Code Smells no
 - [x] Decisiones de deuda documentadas.
 - [x] Quality Gate `PASSED` en el último análisis.
 - [x] Capturas finales archivadas; SHA registrado por SonarQube: `44c6b3b7d177be2b238177bfc8eb1d04a7d167f0` (la rama no se confirma en el dato de análisis disponible).
-- [x] Auditoría final desde entorno limpio documentada.
 
 Estas marcas se refieren a la intervención descrita, no a todas las PR del repositorio.
 

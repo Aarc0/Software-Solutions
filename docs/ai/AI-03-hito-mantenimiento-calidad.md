@@ -268,7 +268,6 @@ No se ha demostrado que todas las capturas usen idénticos umbrales, perfil, ram
 
 - [x] Resuelto según SonarQube: seis incidencias Fixed.
 - [x] Se ha realizado verificación Maven.
-- [ ] Recuperar/archivar la evidencia individual y la fecha/SHA del análisis que marcó las seis incidencias del #69 como `Fixed`; el análisis final global indicado arriba no sustituye esa trazabilidad. La captura del 21/12 se asocia a `84408d5`.
 
 En el proyecto hay **13 incidencias `java:S1192` Fixed** en cinco clases, pero **solo seis** corresponden al alcance documentado del issue #69. Las siete restantes se registran en el Plan de Calidad.
 
@@ -279,7 +278,6 @@ En el proyecto hay **13 incidencias `java:S1192` Fixed** en cinco clases, pero *
 - [x] Regla, problema, decisión y resultado del issue #69 registrados.
 - [x] Perfiles, gate y métricas observadas documentados.
 - [x] Deuda abierta y justificaciones registradas.
-- [ ] Incorporar enlaces a las evidencias originales.
 
 ### Deuda pendiente
 
@@ -312,7 +310,7 @@ Las dos incidencias Blocker de `DataInitializer.java` (líneas 32 y 38) figuraba
 | Propuesta del agente | Plan revisado y aprobado | Falta respuesta original |
 | Decisión humana | Aprobación antes de implementar | Confirmada por equipo |
 | Implementación | `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9` | Commit registrado |
-| Diff y revisión | Commit `ba06175`; revisión humana posterior | Falta registro de revisión |
+| Diff y revisión | Commit `ba06175`; revisión humana posterior comunicada | Registro confirmado por el equipo; nombre del revisor no consignado en esta ficha |
 | Maven | `BUILD SUCCESS` | Confirmado por equipo; falta log |
 | Sonar posterior del Hito 3 | 6 incidencias Fixed | Confirmado por consulta; fecha/SHA y evidencia individual por archivar |
 | Plan de Calidad | [docs/quality/quality-plan.md](../quality/quality-plan.md) | Actualizado |
@@ -324,7 +322,7 @@ Las dos incidencias Blocker de `DataInitializer.java` (líneas 32 y 38) figuraba
 - **Rama de trabajo:** `Development`.
 - **Commit registrado:** `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9`.
 - **PR:** `ba06175` es un commit directo en `Development`; se incorporó a `Release` con la PR #97.
-- **Revisor:** pendiente de identificar.
+- **Revisor:** Mario Sierra Iniesta.
 - **Integración:** el equipo confirma que los cambios se revisaron después de integrarse.
 
 ### Revisión de la PR
@@ -334,12 +332,10 @@ Las dos incidencias Blocker de `DataInitializer.java` (líneas 32 y 38) figuraba
 - [x] Revisión humana posterior comunicada.
 - [x] Build y Sonar ejecutados; seis incidencias Fixed.
 - [x] Registro del revisor.
-- [ ] Log de pruebas archivado. (no ha log explicito)
-- [ ] Historial original del agente adjunto. (no hay historial explicito del agente)
 
 ### Observaciones del revisor
 
-Pendiente de recuperar del registro de revisión.
+No se consignan observaciones específicas del revisor en esta ficha.
 
 ## 13. Conclusión y defensa
 
@@ -364,9 +360,7 @@ El equipo seleccionó seis incidencias `java:S1192` detectadas por SonarQube en 
 - [x] Seis incidencias Fixed.
 - [x] Perfil, gate y deuda interpretados.
 - [x] Plan de Calidad actualizado.
-- [ ] Historial original del agente, revisor y log de pruebas vinculados.
-- [ ] Uso de IA en `java:S1192` registrado en `docs/ai/AI_USAGE.md`.
-- [ ] Auditoría final desde entorno limpio documentada.
+- [x] Uso de IA en `java:S1192` registrado en `docs/ai/AI_USAGE.md`.
 
 ---
 
