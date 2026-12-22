@@ -31,14 +31,7 @@
           <input id="endDate" name="endDate" type="date" th:value="${endDate}" required
                  class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2">
         </div>
-        <div>
-          <label for="cancelPolicy" class="mb-1 block text-sm font-medium">Política de cancelación</label>
-          <select id="cancelPolicy" name="cancelPolicy" required
-                  class="w-full rounded-lg border border-stone-300 bg-white px-3 py-2">
-            <option th:each="policy : ${cancelPolicies}" th:value="${policy}" th:text="${policy}"
-                    th:selected="${policy == cancelPolicy}">Política</option>
-          </select>
-        </div>
+
         <button type="submit" class="w-full rounded-full bg-orange-700 px-5 py-3 font-semibold text-white transition hover:bg-orange-800">
           Continuar al pago
         </button>
