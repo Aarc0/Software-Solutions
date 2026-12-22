@@ -40,7 +40,9 @@ El archivo `.env` está excluido de Git. No se deben añadir credenciales ni dir
 El archivo utiliza el formato `CLAVE=valor`, sin espacios antes del valor:
 
 ```properties
-${var_entorno}
+DB_URL= ${url}
+DB_USERNAME= ${nombre usuario}
+DB_PASSWORD= ${contraseña}
 ```
 
 ## Linux
