@@ -42,7 +42,7 @@
           </label>
         </fieldset>
         <button type="submit" class="w-full rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white hover:bg-blue-700">Crear cuenta</button>
-        <p class="text-center text-gray-500">¿Ya tienes cuenta? <a href="/login" class="text-blue-600 hover:underline">Inicia sesión</a></p>
+        <p th:if="${!authenticated}" class="text-center text-gray-500">¿Ya tienes cuenta? <a href="/login" class="text-blue-600 hover:underline">Inicia sesión</a></p>
       </div>
     </form>
   </main>
