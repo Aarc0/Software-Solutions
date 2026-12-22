@@ -30,3 +30,10 @@ target/
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
+
+# Data initializer, just in case someone still have it
+/src/main/java/es/uclm/rental_platform/domain/DataInitializer.java
+
+
+# Dejar de versionar las carpetas de prueba
+/src/test/

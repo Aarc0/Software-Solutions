@@ -69,7 +69,13 @@
     <span class="font-display text-xl font-semibold text-stone-900">Nano</span>
   </a>
   <a href="/publish" class="rounded-full bg-orange-600 px-3 py-2 text-center text-xs font-bold text-white shadow-sm transition hover:bg-orange-700 sm:px-5 sm:text-sm">Publicar inmueble</a>
-  <a href="/login" class="justify-self-end rounded-full border border-stone-300 px-3 py-2 text-center text-xs leading-tight font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inicio de sesión</a>
+  <div class="flex justify-self-end gap-2">
+    <a href="/List" class="rounded-full border border-stone-300 px-3 py-2 text-center text-xs font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inmuebles</a>
+    <a href="/listaDeseos" class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Favoritos</a>
+    <!-- El perfil está protegido; si no hay sesión, Spring Security solicita el login. -->
+    <a href="/perfil" class="rounded-full border border-orange-300 px-3 py-2 text-center text-xs font-medium text-orange-800 transition hover:bg-white sm:px-5 sm:text-sm">Mi perfil</a>
+    <a th:if="${!authenticated}" href="/login" class="rounded-full border border-stone-300 px-3 py-2 text-center text-xs leading-tight font-medium text-stone-700 transition hover:bg-white sm:px-5 sm:text-sm">Inicio de sesión</a>
+  </div>
 </nav>
 
 <main class="relative z-10">
@@ -86,6 +92,10 @@
       <p data-slogan>Encuentra el lugar donde quedarte</p>
       <p data-slogan>Tu próximo capítulo empieza aquí</p>
     </div>
+    <a href="/List" class="mt-6 inline-flex items-center gap-2 rounded-full bg-orange-600 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-orange-700 hover:shadow-lg sm:text-base">
+      Explorar alojamientos
+      <span aria-hidden="true">→</span>
+    </a>
   </header>
 
   <!-- Carruseles -->

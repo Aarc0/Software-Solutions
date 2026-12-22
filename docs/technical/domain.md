@@ -10,14 +10,14 @@ Esta capa tiene como proposito proporcionar persistencia a la aplicación median
 | `Owner` | Representa el rol de propietario y mantiene la relación con sus inmuebles. |
 | `Renter` | Representa el rol de inquilino y mantiene la relación con sus reservas. |
 | `Property` | Representa un inmueble, sus características y sus relaciones con el propietario, las fotos, la disponibilidad y las reservas. |
-| `Booking` | Representa la reserva de un inmueble por un inquilino, con sus fechas, precio, estado y política de cancelación. |
+| `Booking` | Representa la reserva de un inmueble por un inquilino, con sus fechas, precio y estado. |
 | `Availability` | Representa un periodo de disponibilidad asociado a un inmueble. |
 | `Photos` | Representa una foto asociada a un inmueble y almacena su URL. |
 
 
 ## Relaciones principales y Comportamiento del modelo
 
-`User`: Es la clase padre de tanto `Owner` como de `Renter`, con fines de eficiencia, `User` cuenta con dos métodos que permiten que el usuario en cuestión adapte los roles necesarios (`Owner` o `User` o ambos) para ello, se usa `becomeUser()` y `becomeRenter()`, ambos roles heredarán el ID del usuario. El usuario es obligatorio y único.
+`User`: Contiene los datos comunes y se relaciona uno a uno con `Owner` y `Renter`. Los métodos `becomeOwner()` y `becomeRenter()` crean los perfiles, que comparten el ID del usuario. También mantiene la lista de deseos.
 
 `Owner`: Es la clase que representa que un usuario tiene el rol de propietario. Puede tener varias propiedades.
 
@@ -27,8 +27,4 @@ Esta capa tiene como proposito proporcionar persistencia a la aplicación median
 
 `Booking`: Es la clase que representas las reservas. Cada una esta asociada a una `Property` y a un `Renter`.
 
-## Enumeraciones y datos iniciales
-
-`CancelPolicy`: Es el conjunto de politicas de cancelación disponible.
-
-`DataInitializer`: Tiene como función la introducción de datos de prueba y utiliza los métodos de Repository para introducir datos.
+`PropertySearchCriteria`: Agrupa ciudad, precio máximo, habitaciones, superficie, prestaciones y fechas usados para filtrar inmuebles.

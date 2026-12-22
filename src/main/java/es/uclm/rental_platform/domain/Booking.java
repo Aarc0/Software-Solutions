@@ -6,8 +6,6 @@ import org.springframework.cglib.core.Local;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -37,10 +35,6 @@ public class Booking {
     @Column(name = "end_date", nullable = false)
     private LocalDate endDate;
 
-    @Enumerated(EnumType.STRING) // Pillar los valores posibles del enum
-    @Column(name = "cancel_policy", nullable = false)
-    private CancelPolicy cancelPolicy;
-
     @Column(name = "total_price")
     private Double totalPrice;
 
@@ -50,6 +44,9 @@ public class Booking {
     @Column(nullable = false)
     private boolean paid;
 
+    // Constructor requerido por JPA para reconstruir reservas desde la base de datos.
+    protected Booking() {
+    }
 
     public Booking(Property property,Renter renter, LocalDate startDate, LocalDate endDate)
     {
@@ -93,14 +90,6 @@ public class Booking {
 
     public void setEndDate(LocalDate endDate) {
         this.endDate = endDate;
-    }
-
-    public CancelPolicy getCancelPolicy() {
-        return cancelPolicy;
-    }
-
-    public void setCancelPolicy(CancelPolicy cancelPolicy) {
-        this.cancelPolicy = cancelPolicy;
     }
 
     public Double getTotalPrice() {

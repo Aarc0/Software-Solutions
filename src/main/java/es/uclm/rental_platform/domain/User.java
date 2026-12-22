@@ -6,8 +6,13 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity 
 @Table(name="users")
@@ -37,6 +42,14 @@ public class User {
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private Renter renter;
+
+    @ManyToMany
+    @JoinTable(
+        name = "user_wishlist",
+        joinColumns = @JoinColumn(name = "user_id"),
+        inverseJoinColumns = @JoinColumn(name = "property_id")
+    )
+    private Set<Property> wishlistProperties = new HashSet<>();
     
     // Constructor getters y setters necesarios para la capa de aplicacion (service)
     protected User(){
@@ -52,12 +65,18 @@ public class User {
     // Falta Documentar
     // Establecer Roles
     public Owner becomeOwner(){
-        if(owner == null) owner = new Owner(this);
+        if(owner == null)
+        {
+            owner = new Owner(this);
+        } 
         return owner;
     }
 
     public Renter becomeRenter(){
-        if(renter == null) renter = new Renter(this);
+        if(renter == null)
+        { 
+            renter = new Renter(this);
+        }
         return renter;
     }
     
@@ -100,6 +119,26 @@ public class User {
 
     public Renter getRenter() {
         return renter;
+    }
+
+    public Set<Property> getWishlistProperties() {
+        return wishlistProperties;
+    }
+
+    /** Adds a property only if a property with the same persisted identifier is absent. */
+    public boolean addWishlistProperty(Property property) {
+        if (property == null) {
+            throw new IllegalArgumentException("La propiedad no puede ser nula");
+        }
+        Long propertyId = property.getId();
+        boolean alreadyPresent = wishlistProperties.stream()
+                .anyMatch(existing -> propertyId != null && propertyId.equals(existing.getId()));
+        return alreadyPresent || wishlistProperties.add(property);
+    }
+
+    /** Removes a property by identifier without deleting the property itself. */
+    public boolean removeWishlistProperty(Long propertyId) {
+        return wishlistProperties.removeIf(property -> propertyId != null && propertyId.equals(property.getId()));
     }
 
     public void setLastName(String lastName) {
