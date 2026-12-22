@@ -4,12 +4,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
-import java.time.LocalDate;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -37,11 +37,13 @@ public class PropertyService
         this.uploadDirectory = Path.of(uploadDirectory).toAbsolutePath().normalize();
     }
 
+    @Deprecated
     public Property crear(Property property)
     {
         return property_repo.save(property);
     }
 
+    @Deprecated
     public Property crear(Long ownerId, String address, String type, Double nightPrice, int surface)
     {
         User user = user_repo.findById(ownerId)
@@ -55,8 +57,16 @@ public class PropertyService
         return property_repo.findAll();
     }
 
-    public Property crear(Property property, List<MultipartFile> photos)
+    public Property crear(Property property, List<MultipartFile> photos, String correoPropietario)
     {
+        Optional<User> consulta = user_repo.findByEmail(correoPropietario);
+        if (consulta.isEmpty())
+        {
+            throw new IllegalArgumentException("El usuario con email " + correoPropietario + " no existe");
+        }
+
+        property.setOwner(consulta.get().getOwner());
+
         List<MultipartFile> uploadedPhotos = photos == null
             ? List.of()
             : photos.stream()
@@ -123,6 +133,7 @@ public class PropertyService
         }
     }
 
+    @Deprecated
     public Property crear(String email, String address, String type, Double nightPrice, int surface)
     {
         Optional<User> consulta = user_repo.findByEmail(email);
