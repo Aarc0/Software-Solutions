@@ -19,7 +19,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import es.uclm.rental_platform.domain.Booking;
-import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.BookingRepository;
@@ -65,11 +64,9 @@ class BookingServiceTest {
         LocalDate entrada = today.plusDays(3);
         LocalDate salida = entrada.plusDays(4);
 
-        Booking reserva = bookingService.confirmPaidBooking("renter@test.com", 1L, entrada, salida,
-                CancelPolicy.REFUNDABLE);
+        Booking reserva = bookingService.confirmPaidBooking("renter@test.com", 1L, entrada, salida);
 
         assertEquals(320.0, reserva.getTotalPrice()); // 4 noches x 80 €
-        assertEquals(CancelPolicy.REFUNDABLE, reserva.getCancelPolicy());
         assertTrue(reserva.isActive());
         assertTrue(reserva.isPaid());
         assertSame(property, reserva.getProperty());
@@ -82,8 +79,7 @@ class BookingServiceTest {
     @Test
     void confirmarReservaConEntradaHoyEsValido() {
         // Límite: la fecha de entrada de hoy NO es "pasado".
-        Booking reserva = bookingService.confirmPaidBooking("renter@test.com", 1L, today, today.plusDays(1),
-                CancelPolicy.NON_REFUNDABLE);
+        Booking reserva = bookingService.confirmPaidBooking("renter@test.com", 1L, today, today.plusDays(1));
 
         assertEquals(80.0, reserva.getTotalPrice());
         verify(bookingRepository).save(reserva);
@@ -96,7 +92,7 @@ class BookingServiceTest {
         LocalDate dia = today.plusDays(2);
 
         assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
-                "renter@test.com", 1L, dia, dia, CancelPolicy.REFUNDABLE));
+                "renter@test.com", 1L, dia, dia));
 
         verify(bookingRepository, never()).save(any(Booking.class));
     }
@@ -106,7 +102,7 @@ class BookingServiceTest {
         LocalDate entrada = today.plusDays(5);
 
         assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
-                "renter@test.com", 1L, entrada, entrada.minusDays(1), CancelPolicy.REFUNDABLE));
+                "renter@test.com", 1L, entrada, entrada.minusDays(1)));
 
         verify(bookingRepository, never()).save(any(Booking.class));
     }
@@ -116,7 +112,7 @@ class BookingServiceTest {
         LocalDate ayer = today.minusDays(1);
 
         assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
-                "renter@test.com", 1L, ayer, ayer.plusDays(3), CancelPolicy.REFUNDABLE));
+                "renter@test.com", 1L, ayer, ayer.plusDays(3)));
 
         verify(bookingRepository, never()).save(any(Booking.class));
     }
@@ -149,7 +145,7 @@ class BookingServiceTest {
                 Clock.fixed(Instant.parse("2026-12-16T10:00:00Z"), ZoneId.of("UTC")));
 
         assertThrows(IllegalArgumentException.class, () -> servicio.confirmPaidBooking(
-                "owner@test.com", 1L, today.plusDays(2), today.plusDays(3), CancelPolicy.NON_REFUNDABLE));
+                "owner@test.com", 1L, today.plusDays(2), today.plusDays(3)));
 
         verify(bookingRepository, never()).save(any(Booking.class));
     }
@@ -164,7 +160,7 @@ class BookingServiceTest {
                 1L, salida, entrada)).thenReturn(true);
 
         assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
-                "renter@test.com", 1L, entrada, salida, CancelPolicy.REFUNDABLE));
+                "renter@test.com", 1L, entrada, salida));
 
         verify(bookingRepository, never()).save(any(Booking.class));
     }
@@ -174,15 +170,7 @@ class BookingServiceTest {
     @Test
     void confirmarReservaDeUnInmuebleQueNoExisteSeRechazaYNoSeGuarda() {
         assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
-                "renter@test.com", 99L, today.plusDays(2), today.plusDays(3), CancelPolicy.REFUNDABLE));
-
-        verify(bookingRepository, never()).save(any(Booking.class));
-    }
-
-    @Test
-    void confirmarReservaSinPoliticaDeCancelacionSeRechazaYNoSeGuarda() {
-        assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
-                "renter@test.com", 1L, today.plusDays(2), today.plusDays(3), null));
+                "renter@test.com", 99L, today.plusDays(2), today.plusDays(3)));
 
         verify(bookingRepository, never()).save(any(Booking.class));
     }
@@ -190,7 +178,7 @@ class BookingServiceTest {
     @Test
     void shouldRejectNullDatesWithoutSavingBooking() {
         assertThrows(IllegalArgumentException.class, () -> bookingService.confirmPaidBooking(
-                "renter@test.com", 1L, null, LocalDate.of(2026, 12, 20), CancelPolicy.REFUNDABLE));
+                "renter@test.com", 1L, null, LocalDate.of(2026, 12, 20)));
         verify(bookingRepository, never()).save(any(Booking.class));
     }
 }

@@ -27,7 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 
 import es.uclm.rental_platform.domain.Booking;
-import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.BookingRepository;
@@ -83,19 +82,18 @@ class BookingControllerTest {
     /** Confirma con tarjeta correcta a menos que lo cambiemos en cada test. */
     private String confirmar(LocalDate entrada, LocalDate salida, String titular, String tarjeta,
             String caducidad, String cvv) {
-        return controller.confirmPayment(1L, entrada, salida, CancelPolicy.REFUNDABLE,
+        return controller.confirmPayment(1L, entrada, salida,
                 titular, tarjeta, caducidad, cvv, principal, model, redirect);
     }
 
     // fromulario
 
     @Test
-    void formularioDeReservaMuestraLaVistaReservationConElInmuebleYLasPoliticas() {
+    void formularioDeReservaMuestraLaVistaReservationConElInmueble() {
         String vista = controller.reservationForm(1L, model);
 
         assertEquals("reservation", vista);
         assertSame(property, model.get("property"));
-        assertNotNull(model.get("cancelPolicies"));
     }
 
     @Test
@@ -113,21 +111,20 @@ class BookingControllerTest {
         LocalDate entrada = today.plusDays(2);
         LocalDate salida = entrada.plusDays(2);
 
-        String vista = controller.paymentForm(1L, entrada, salida, CancelPolicy.REFUNDABLE, model);
+        String vista = controller.paymentForm(1L, entrada, salida, model);
 
         assertEquals("payment", vista);
         assertEquals(160.0, model.get("total")); // 2 noches x 80 €
         assertSame(property, model.get("property"));
         assertEquals(entrada, model.get("startDate"));
         assertEquals(salida, model.get("endDate"));
-        assertEquals(CancelPolicy.REFUNDABLE, model.get("cancelPolicy"));
     }
 
     @Test
     void pasoDePagoConSalidaIgualALaEntradaVuelveAlFormularioConMensaje() {
         LocalDate dia = today.plusDays(2);
 
-        String vista = controller.paymentForm(1L, dia, dia, CancelPolicy.REFUNDABLE, model);
+        String vista = controller.paymentForm(1L, dia, dia, model);
 
         assertEquals("reservation", vista);
         assertEquals("La fecha de salida debe ser posterior a la de entrada", model.get("errorMessage"));
@@ -141,7 +138,7 @@ class BookingControllerTest {
         when(bookingRepository.existsByProperty_IdAndActiveTrueAndStartDateLessThanAndEndDateGreaterThan(
                 1L, salida, entrada)).thenReturn(true);
 
-        String vista = controller.paymentForm(1L, entrada, salida, CancelPolicy.REFUNDABLE, model);
+        String vista = controller.paymentForm(1L, entrada, salida, model);
 
         assertEquals("reservation", vista);
         assertEquals("El inmueble ya está reservado para esas fechas", model.get("errorMessage"));
@@ -150,8 +147,7 @@ class BookingControllerTest {
     @Test
     void pasoDePagoDeUnInmuebleQueNoExisteDevuelve404() {
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> controller.paymentForm(99L, today.plusDays(2), today.plusDays(3),
-                        CancelPolicy.REFUNDABLE, model));
+                () -> controller.paymentForm(99L, today.plusDays(2), today.plusDays(3), model));
 
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());
     }
@@ -250,7 +246,7 @@ class BookingControllerTest {
     @Test
     void confirmarUnInmuebleQueNoExisteDevuelve404SinGuardar() {
         ResponseStatusException error = assertThrows(ResponseStatusException.class,
-                () -> controller.confirmPayment(99L, today.plusDays(2), today.plusDays(3), CancelPolicy.REFUNDABLE,
+                () -> controller.confirmPayment(99L, today.plusDays(2), today.plusDays(3),
                         TITULAR, TARJETA, caducidadValida, CVV, principal, model, redirect));
 
         assertEquals(HttpStatus.NOT_FOUND, error.getStatusCode());

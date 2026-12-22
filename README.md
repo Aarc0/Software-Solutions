@@ -28,7 +28,7 @@ Desarrollar una plataforma para la gestión de alquiler de viviendas siguiendo u
 - **Perfil de usuario** (`/perfil`), con aviso al confirmar una reserva.
 - **Publicación de inmuebles** con fotografías (solo propietarios).
 - **Reserva de inmuebles** (solo inquilinos), en tres pasos:
-  1. Elegir fechas y política de cancelación (`/reservar/{id}`).
+  1. Elegir fechas (`/reservar/{id}`).
   2. Revisar el total y rellenar los datos de la tarjeta (`/reservar/pago`).
   3. Confirmar la reserva (`/reservar/confirmar`).
 - **Pago simulado:** se comprueba el formato de la tarjeta (titular, 13 a 19 dígitos, CVV de 3 o 4 dígitos y caducidad)

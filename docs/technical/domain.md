@@ -10,7 +10,7 @@ Esta capa tiene como proposito proporcionar persistencia a la aplicación median
 | `Owner` | Representa el rol de propietario y mantiene la relación con sus inmuebles. |
 | `Renter` | Representa el rol de inquilino y mantiene la relación con sus reservas. |
 | `Property` | Representa un inmueble, sus características y sus relaciones con el propietario, las fotos, la disponibilidad y las reservas. |
-| `Booking` | Representa la reserva de un inmueble por un inquilino, con sus fechas, precio, estado y política de cancelación. |
+| `Booking` | Representa la reserva de un inmueble por un inquilino, con sus fechas, precio y estado. |
 | `Availability` | Representa un periodo de disponibilidad asociado a un inmueble. |
 | `Photos` | Representa una foto asociada a un inmueble y almacena su URL. |
 
@@ -28,7 +28,3 @@ Esta capa tiene como proposito proporcionar persistencia a la aplicación median
 `Booking`: Es la clase que representas las reservas. Cada una esta asociada a una `Property` y a un `Renter`.
 
 `PropertySearchCriteria`: Agrupa ciudad, precio máximo, habitaciones, superficie, prestaciones y fechas usados para filtrar inmuebles.
-
-## Enumeraciones y criterios de búsqueda
-
-`CancelPolicy`: Es el conjunto de politicas de cancelación disponible.

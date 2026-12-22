@@ -25,7 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import es.uclm.rental_platform.domain.Availability;
 import es.uclm.rental_platform.domain.Booking;
-import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.PropertyRepository;
@@ -204,7 +203,6 @@ class PropertyListingIntegrationTest {
         renterUser.becomeRenter();
         User savedRenterUser = userRepository.saveAndFlush(renterUser);
         Booking booking = new Booking(bookedProperty, savedRenterUser.getRenter(), CHECK_IN, CHECK_OUT);
-        booking.setCancelPolicy(CancelPolicy.REFUNDABLE);
         booking.setActive(true);
         entityManager.persist(booking);
         entityManager.flush();
@@ -236,7 +234,6 @@ class PropertyListingIntegrationTest {
             savedRenterUser.getRenter(),
             CHECK_IN.minusDays(3),
             CHECK_IN);
-        booking.setCancelPolicy(CancelPolicy.REFUNDABLE);
         booking.setActive(true);
         entityManager.persist(booking);
         entityManager.flush();

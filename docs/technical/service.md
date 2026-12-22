@@ -81,7 +81,7 @@ Si el usuario no existe o no tiene perfil de inquilino, el servicio devuelve una
 | `findProperty(propertyId)` | Busca el inmueble por identificador. |
 | `calculateTotal(propertyId, startDate, endDate)` | Comprueba fechas y disponibilidad y calcula el importe. |
 | `calculateTotalForProperty(property, startDate, endDate)` | Calcula el precio según las noches y el precio por noche. |
-| `confirmPaidBooking(email, propertyId, startDate, endDate, cancelPolicy)` | Comprueba los datos y guarda una reserva activa y pagada. |
+| `confirmPaidBooking(email, propertyId, startDate, endDate)` | Comprueba los datos y guarda una reserva activa y pagada. |
 
 ## CustomUserDetailsService
 
