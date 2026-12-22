@@ -12,6 +12,10 @@
 | `crear(email, pass, name, owner, renter)` | Registra el usuario con los perfiles seleccionados. Rechaza campos obligatorios vacíos, emails repetidos y solicitudes sin perfil; codifica la contraseña antes de guardar. |
 | `crearConFavorito(email, pass, name, propertyId)` | Crea un usuario con perfil de inquilino y añade el inmueble indicado a su lista de deseos. Lanza una excepción si el identificador de inmueble no es válido o el inmueble no existe. |
 | `crearConFavorito(email, pass, name, propertyId, owner, renter)` | Crea el usuario con los perfiles seleccionados y añade el inmueble indicado a su lista de deseos. |
+| `obtenerListaDeseos(userId/email)` | Obtiene los inmuebles de la lista de deseos del usuario. |
+| `obtenerIdsListaDeseos(email)` | Obtiene los identificadores de los inmuebles favoritos. |
+| `agregarAListaDeseos(userId/email, propertyId)` | Añade un inmueble a la lista de deseos. |
+| `quitarDeListaDeseos(userId/email, propertyId)` | Quita un inmueble de la lista de deseos. |
 
 El registro codifica la contraseña con el `PasswordEncoder` configurado antes de guardar el usuario.
 
@@ -28,6 +32,9 @@ El registro codifica la contraseña con el `PasswordEncoder` configurado antes d
 | `crear(property)` | Guarda directamente la propiedad recibida. |
 | `crear(property, photos)` | Guarda las imágenes recibidas en el directorio configurado, asocia sus rutas a la propiedad y guarda la propiedad con sus fotos. Si no se reciben imágenes, guarda solo la propiedad. |
 | `crear(email, address, type, nightPrice, surface)` | Busca al usuario por su correo y delega la creación en el método que recibe su ID. Si no existe, lanza una excepción. |
+| `findAll()` / `list()` | Obtiene todos los inmuebles. |
+| `search(criteria)` | Busca inmuebles según ciudad, precio, características, prestaciones y fechas. |
+| `findById(id)` | Busca un inmueble por identificador. |
 
 ### Métodos auxiliares para las fotos
 
@@ -64,3 +71,18 @@ Las imágenes se guardan en la ruta definida por `app.upload.dir`. En la base de
 | `findBookingsForUser(email)` | Recupera las reservas del usuario ordenadas por fecha de inicio descendente. La consulta carga el inmueble y sus fotos para mostrarlos en el perfil. |
 
 Si el usuario no existe o no tiene perfil de inquilino, el servicio devuelve una lista vacía.
+
+## BookingService
+
+- Calcula importes y confirma reservas, coordinando `BookingRepository`, `PropertyRepository` y `UserRepository`.
+
+| Método | Acción |
+|---|---|
+| `findProperty(propertyId)` | Busca el inmueble por identificador. |
+| `calculateTotal(propertyId, startDate, endDate)` | Comprueba fechas y disponibilidad y calcula el importe. |
+| `calculateTotalForProperty(property, startDate, endDate)` | Calcula el precio según las noches y el precio por noche. |
+| `confirmPaidBooking(email, propertyId, startDate, endDate, cancelPolicy)` | Comprueba los datos y guarda una reserva activa y pagada. |
+
+## CustomUserDetailsService
+
+- Busca las cuentas por email y proporciona a Spring Security la contraseña codificada y los perfiles asignados.

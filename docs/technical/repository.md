@@ -30,3 +30,16 @@
 | `delete(entity)` | Elimina un usuario |
 | `deleteById(id)` | Elimina un usuario por su ID |
 | `existsById(id)` | Comprueba si existe un usuario con ese ID |
+
+También incluye `findByIdWithWishlist(id)` y `findByEmailWithWishlist(email)`, que cargan al usuario con sus inmuebles favoritos y fotos.
+
+## BookingRepository
+
+- Gestiona las consultas de reservas.
+
+| Método | Acción |
+|---|---|
+| `findByRenter_User_EmailOrderByStartDateDesc(email)` | Busca las reservas del usuario por email, ordenadas por fecha de inicio descendente, cargando inmueble y fotos. |
+| `existsByProperty_IdAndActiveTrueAndStartDateLessThanAndEndDateGreaterThan(...)` | Comprueba si una reserva activa se solapa con las fechas indicadas. |
+
+`PropertyRepository` también define `search(...)` para filtrar inmuebles por criterios de búsqueda y disponibilidad.

@@ -12,6 +12,8 @@
  | GET | `/Register` | `Register` |
  | POST | `/Register` | Procesa el registro y muestra `Register` si ocurre un error |
  | GET | `/Formulary` | `Formulary` |
+ | GET | `/List` | `List`, con criterios de búsqueda y lista de deseos |
+ | GET | `/listaDeseos` | Muestra la lista de deseos del usuario autenticado |
 
 En el registro, el formulario envía el nombre de usuario, el email, la contraseña, su confirmación y uno o más perfiles (`OWNER`, `RENTER`). El email debe estar presente y no repetirse, pero no se valida su formato. También se incluye el token CSRF y se pueden enviar `next` y `favoritePropertyId` cuando el usuario llega desde la lista de deseos.
 
@@ -37,6 +39,16 @@ El formulario de inicio de sesión identifica al usuario únicamente por email. 
 
 La vista muestra las reservas del usuario junto con la dirección y las fechas, el estado activa/inactiva, el pago pagado/pendiente y la primera foto disponible del inmueble. Si no hay reservas, muestra un mensaje indicando que no hay reservas que mostrar.
 
+## BookingController
+
+- Presenta el formulario de reserva, calcula el total y confirma la reserva tras validar los datos de pago.
+
+| Método | Ruta | Vista / acción |
+|---|---|---|
+| GET | `/reservar/{propertyId}` | `reservation` |
+| POST | `/reservar/pago` | Calcula el total y muestra `payment` |
+| POST | `/reservar/confirmar` | Confirma la reserva y redirige a `/perfil` |
+
 ## PropertyController
 
 - Gestiona la publicación de inmuebles y se comunica con PropertyService para la creación del inmueble
@@ -46,11 +58,15 @@ La vista muestra las reservas del usuario junto con la dirección y las fechas, 
  |---|---|---|
  | GET | `/publish` | Muestra el formulario `Formulary` |
  | POST | `/publish` | Envía el inmueble a `PropertyService` y redirige a `/` |
- | GET | `/error` | Redirige a `Error` en caso de que surga algún problema |
+ | GET | `/property/{id}` | Muestra `PropertyDetail`; si no existe redirige a `/List` |
+ | POST | `/properties/{id}/wishlist` | Añade el inmueble a favoritos |
+ | POST | `/properties/{id}/wishlist/remove` | Quita el inmueble de favoritos |
+
+El manejador de excepciones registra el error y muestra la vista `error`.
 
 ## Flujo de publicación
 
  1. El usuario envía el formulario de publicación a `POST /publish`
- 2. `PropertyController` recibe los datos como un objeto `Property`
- 3. El controlador llama a `PropertyService.crear(property)`
+ 2. `PropertyController` recibe el inmueble y, opcionalmente, fotos.
+ 3. El controlador llama a `PropertyService.crear(property, fotos)`.
  4. Si la operación termina correctamente, redirige al Home
