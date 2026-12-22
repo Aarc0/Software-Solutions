@@ -17,6 +17,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,6 +30,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import es.uclm.rental_platform.domain.User;
+import es.uclm.rental_platform.repository.UserRepository;
 import es.uclm.rental_platform.service.UserService;
 
 /** Pruebas del flujo MVC y CSRF con la aplicación, manteniendo el servicio aislado con Mockito. */
@@ -43,6 +47,27 @@ class RegistrationControllerMvcTest {
 
     @MockitoBean
     private UserService userService;
+
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+
+    private static final String LOGIN_TEST_EMAIL = "login-test@example.com";
+
+    @BeforeEach
+    void createLoginTestUser() {
+        userRepository.findByEmail(LOGIN_TEST_EMAIL).ifPresent(userRepository::delete);
+        User user = new User(LOGIN_TEST_EMAIL, passwordEncoder.encode("renter"), "Renter de prueba");
+        user.becomeRenter();
+        userRepository.save(user);
+    }
+
+    @AfterEach
+    void removeLoginTestUser() {
+        userRepository.findByEmail(LOGIN_TEST_EMAIL).ifPresent(userRepository::delete);
+    }
 
     @Test
     void shouldRenderRegistrationFormWithExpectedFields() throws Exception {
@@ -73,7 +98,7 @@ class RegistrationControllerMvcTest {
 
     @Test
     void shouldAuthenticateUsingTheRegisteredEmail() throws Exception {
-        mockMvc.perform(login("renter", "renter"))
+        mockMvc.perform(login(LOGIN_TEST_EMAIL, "renter"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl("/"));
     }
