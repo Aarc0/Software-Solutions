@@ -40,9 +40,7 @@ El archivo `.env` está excluido de Git. No se deben añadir credenciales ni dir
 El archivo utiliza el formato `CLAVE=valor`, sin espacios antes del valor:
 
 ```properties
-DB_URL=<url-jdbc-configurada-privadamente>
-DB_USERNAME=<usuario-configurado-privadamente>
-DB_PASSWORD=<contraseña-configurada-privadamente>
+${var_entorno}
 ```
 
 ## Linux

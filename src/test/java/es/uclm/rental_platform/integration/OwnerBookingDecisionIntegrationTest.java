@@ -87,8 +87,12 @@ class OwnerBookingDecisionIntegrationTest {
         renter.becomeRenter();
         renter = userRepository.save(renter);
 
-        property = propertyRepository.save(new Property(owner.getOwner(),
-                "Dirección integración única", "piso", 80.0, 75));
+        property = new Property(owner.getOwner(), "Dirección integración única", "piso", 80.0, 75);
+        property.setCity("Toledo");
+        property.setStreet("Calle integración");
+        property.setPortal("1");
+        property.setFloor("1º");
+        property = propertyRepository.save(property);
         request = new Booking(property, renter.getRenter(), LocalDate.of(2027, 1, 10),
                 LocalDate.of(2027, 1, 12), BookingApprovalStatus.PENDING);
         request.setCancelPolicy(CancelPolicy.REFUNDABLE);
@@ -261,9 +265,11 @@ class OwnerBookingDecisionIntegrationTest {
     @Test
     void shouldPersistSelectedModeWhenOwnerCreatesProperty() {
         Property directProperty = new Property(null, "Alta directa única", "piso", 70.0, 60);
+        setRequiredAddress(directProperty);
         Property createdDirect = propertyService.crearParaPropietario(directProperty, null, owner.getEmail());
 
         Property approvalProperty = new Property(null, "Alta aprobación única", "piso", 90.0, 80);
+        setRequiredAddress(approvalProperty);
         approvalProperty.setReservationMode(ReservationMode.OWNER_APPROVAL);
         Property createdApproval = propertyService.crearParaPropietario(approvalProperty, null, owner.getEmail());
         entityManager.flush();
@@ -275,6 +281,13 @@ class OwnerBookingDecisionIntegrationTest {
                 propertyRepository.findById(createdDirect.getId()).orElseThrow().getReservationMode());
         assertEquals(ReservationMode.OWNER_APPROVAL,
                 propertyRepository.findById(createdApproval.getId()).orElseThrow().getReservationMode());
+    }
+
+    private void setRequiredAddress(Property property) {
+        property.setCity("Toledo");
+        property.setStreet(property.getAddress());
+        property.setPortal("1");
+        property.setFloor("1º");
     }
 
     @Test

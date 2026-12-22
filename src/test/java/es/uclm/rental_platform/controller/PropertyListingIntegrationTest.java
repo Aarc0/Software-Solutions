@@ -293,6 +293,8 @@ class PropertyListingIntegrationTest {
         Property property = new Property(null, city + ", " + street, "Piso", price, surface);
         property.setCity(city);
         property.setStreet(street);
+        property.setPortal("1");
+        property.setFloor("1º");
         property.setRooms(rooms);
         property.setPool(pool);
         property.setWifi(wifi);

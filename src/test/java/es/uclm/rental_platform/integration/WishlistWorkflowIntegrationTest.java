@@ -296,6 +296,8 @@ class WishlistWorkflowIntegrationTest {
         Property property = new Property(null, address, "flat", 75.0, 80);
         property.setCity("Toledo");
         property.setStreet(address);
+        property.setPortal("1");
+        property.setFloor("1º");
         return propertyRepository.saveAndFlush(property);
     }
 

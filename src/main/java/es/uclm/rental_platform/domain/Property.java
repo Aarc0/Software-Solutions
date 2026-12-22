@@ -49,18 +49,17 @@ public class Property {
     @Column(name = "type", nullable = false)
     private String type;
 
-    // Components used by the property publication form from the wishlist branch.
-    // Nullable columns keep properties already stored in the database compatible.
-    @Column
+    // Components of the property address are required for new properties.
+    @Column(nullable = false)
     private String city;
 
-    @Column
+    @Column(nullable = false)
     private String street;
 
-    @Column
+    @Column(nullable = false)
     private String portal;
 
-    @Column
+    @Column(nullable = false)
     private String floor;
 
     // Kept nullable in the schema so existing rows without a mode can be treated as DIRECT.
