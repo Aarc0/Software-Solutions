@@ -60,11 +60,8 @@ public class SecurityConfig {
                 .usernameParameter("usuarioemail")
                 .passwordParameter("contrasena")
                 .permitAll())
-            .exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) -> {
-                String path = request.getRequestURI();
-                String action = path.startsWith("/reservar/") ? "reservation" : "publish";
-                response.sendRedirect("/?roleError=" + action);
-            }))
+            .exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) ->
+                response.sendError(jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN)))
             .rememberMe(Customizer.withDefaults()) // Habilita el "recordarme"
             //Para cerrar sesión
             .logout(logout -> logout
