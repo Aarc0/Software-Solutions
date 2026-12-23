@@ -1,16 +1,17 @@
 package es.uclm.rental_platform.controller;
 
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.BeforeEach;
+import java.security.Principal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import org.springframework.ui.ExtendedModelMap;
 import org.springframework.validation.BeanPropertyBindingResult;
 
-import es.uclm.rental_platform.service.PropertyService;
 import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.service.PropertyService;
 
 class PropertyControllerRedirectTest {
 
@@ -39,8 +40,8 @@ class PropertyControllerRedirectTest {
 
     // CP-04: Comprobar que se redirige al home
     @Test
-    void shouldRedirectToHomeAfterPublishingProperty() {
-
+    void shouldRedirectToHomeAfterPublishingProperty() 
+    {
         // Arrange
         Property property = new Property(null, "piso", 50.0, 80);
         property.setCity("Ciudad");
@@ -52,7 +53,7 @@ class PropertyControllerRedirectTest {
 
         // Assert
         assertEquals("redirect:/", resultado);
-        verify(propertyService).crear(property, null);
+        verify(propertyService).crear(property, null, "correo@correo.com");
     }
 
     // CP-06: Comprobar que se muestra error cuando falla la publicación

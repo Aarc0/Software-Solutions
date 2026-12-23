@@ -1,4 +1,5 @@
 package es.uclm.rental_platform.controller;
+import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
 

@@ -1,27 +1,25 @@
 package es.uclm.rental_platform.service;
 
 // el framework de pruebas 
-import org.junit.jupiter.api.Test;        // @Test: marca un método como prueba
-import org.junit.jupiter.api.BeforeEach;  // @BeforeEach: se ejecuta antes de CADA test
-import org.junit.jupiter.api.io.TempDir;  // @TempDir: carpeta temporal que se borra sola al terminar
+import java.io.File;        // @Test: marca un método como prueba
+import java.util.List;  // @BeforeEach: se ejecuta antes de CADA test
+import java.util.Optional;  // @TempDir: carpeta temporal que se borra sola al terminar
 
-import static org.junit.jupiter.api.Assertions.assertEquals;  // Assert: compara valor esperado y real
-import static org.junit.jupiter.api.Assertions.assertThrows;  // Assert: comprueba que se lanza una excepción
-
-// crear clones de los objetos
-import static org.mockito.Mockito.mock;   // crea un repositorio falso, sin base de datos
-import static org.mockito.Mockito.when;   // define qué responde el falso ("cuando te llamen, devuelve...")
-import static org.mockito.Mockito.verify; // comprueba si se llamó a un método y cuántas veces
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.BeforeEach;  // Assert: compara valor esperado y real
+import org.junit.jupiter.api.Test;  // Assert: comprueba que se lanza una excepción
+import org.junit.jupiter.api.io.TempDir;   // crea un repositorio falso, sin base de datos
+import static org.mockito.ArgumentMatchers.any;   // define qué responde el falso ("cuando te llamen, devuelve...")
+import static org.mockito.Mockito.mock; // comprueba si se llamó a un método y cuántas veces
 import static org.mockito.Mockito.never;  // "nunca": se usa dentro de verify
-import static org.mockito.ArgumentMatchers.any; // "cualquier argumento", para no concretar el valor
-
-import org.springframework.mock.web.MockMultipartFile; // archivo subido falso: nombre, tipo y contenido
+import static org.mockito.Mockito.verify; // "cualquier argumento", para no concretar el valor
+import static org.mockito.Mockito.when; // archivo subido falso: nombre, tipo y contenido
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.File;
-import java.util.List;
-
-import es.uclm.rental_platform.domain.Property; 
+import es.uclm.rental_platform.domain.Property;
+import es.uclm.rental_platform.domain.User;
 import es.uclm.rental_platform.repository.PropertyRepository;  
 import es.uclm.rental_platform.repository.UserRepository;      
 
@@ -54,14 +52,20 @@ class PropertyPublishServiceTest
         //PropertyRepo son los métodos de la base de datos
         //UserRepository se crea un falso aunque no se use aún en el service
         //La ruta a la carpeta temporal
-        service = new PropertyService(propertyRepo,mock(UserRepository.class), uploadSimulado.getPath());
+        UserRepository userRepo = mock(UserRepository.class);
+
+        User user = new User("correo@correo.com", "1234", "correo");
+        user.becomeOwner();
+        when(userRepo.findByEmail("correo@correo.com")).thenReturn(Optional.of(user));
+
+        service = new PropertyService(propertyRepo, userRepo, uploadSimulado.getPath());
     }
 
     @Test //?CP-01 
     void shouldAcceptPropertyWhenNotProvidingPhotos()
     {
         //!Act
-        Property resultado = service.crear(property,List.of());
+        Property resultado = service.crear(property,List.of(),"correo@correo.com");
 
         //!Assert
         assertEquals(property, resultado);
@@ -83,7 +87,7 @@ class PropertyPublishServiceTest
         List<MultipartFile> lista = List.of(foto1,foto2,foto3,foto4);
 
         //!Act
-        Property resultado = service.crear(property,lista);
+        Property resultado = service.crear(property,lista,"correo@correo.com");
 
         //!Assert
         assertEquals(property, resultado);      //confirma que el servicio devuelve o no el inmueble
@@ -98,10 +102,11 @@ class PropertyPublishServiceTest
         MockMultipartFile archivo = new MockMultipartFile("archivo", "archivo.pdf","application/pdf",new byte[]{1});
 
         //!Assert
-        assertThrows(IllegalArgumentException.class, () -> service.crear(property,List.of(archivo)));
-
+        IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> service.crear(property,List.of(archivo),"correo@correo.com"));
+        
         //Verifica que a propertyRepo nunca se le llamo a save con cualquier
         verify(propertyRepo,never()).save(any());
+        assertEquals("Formato de imagen no permitido: application/pdf", error.getMessage());
         assertEquals(0, uploadSimulado.list().length); //Comprueba que no se ha escrito nada en disco
     }
 
