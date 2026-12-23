@@ -33,3 +33,7 @@ replay_pid*
 
 # Data initializer, just in case someone still have it
 /src/main/java/es/uclm/rental_platform/domain/DataInitializer.java
+
+
+# Dejar de versionar las carpetas de prueba
+/src/test/
