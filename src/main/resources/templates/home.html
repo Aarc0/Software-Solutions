@@ -79,6 +79,7 @@
 </nav>
 
 <main class="relative z-10">
+  <p th:if="${errorMessage}" th:text="${errorMessage}" class="mx-auto mt-4 max-w-5xl rounded-lg border border-red-300 bg-red-100 p-4 text-red-800" role="alert"></p>
 
   <!-- Hero -->
   <header class="px-4 pt-14 pb-6 text-center">

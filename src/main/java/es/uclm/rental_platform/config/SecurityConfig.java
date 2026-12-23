@@ -10,6 +10,7 @@ import org.springframework.security.config.Customizer;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
 
@@ -59,6 +60,11 @@ public class SecurityConfig {
                 .usernameParameter("usuarioemail")
                 .passwordParameter("contrasena")
                 .permitAll())
+            .exceptionHandling(exceptions -> exceptions.accessDeniedHandler((request, response, denied) -> {
+                String path = request.getRequestURI();
+                String action = path.startsWith("/reservar/") ? "reservation" : "publish";
+                response.sendRedirect("/?roleError=" + action);
+            }))
             .rememberMe(Customizer.withDefaults()) // Habilita el "recordarme"
             //Para cerrar sesión
             .logout(logout -> logout
