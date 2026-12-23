@@ -74,8 +74,8 @@
 | CP-02 | Publicar inmueble | Alta persistente con fotos | Válido | Inmueble con datos correctos y con fotos | Se guarda el inmueble con las fotos asociadas y los archivos existen | Alta |
 | CP-03 | Publicar inmueble | Error controlado | Inválido | Imagen con formato no permitido | Se lanza una IllegalArgumentException y no se guarda el inmueble ni ningún archivo | Alta |
 | CP-04 | Redirección al home | Comportamiento funcional | Válido | Publicación de un inmueble mediante el controlador | El método devuelve `redirect:/` y se invoca el servicio de publicación | Alta |
-| CP-05 | Mostrar formulario | Acceso al formulario | Válido | Acceso al método `formulary()` | El controlador devuelve la vista `Formulary` | Media |
-| CP-06 | Gestión de errores | Tratamiento de excepciones | Inválido | Se proporciona una excepción al método `handleError()` | El controlador devuelve la vista `error` | Media |
+| CP-05 | Mostrar formulario | Acceso al formulario | — | — | Descartado: `formulary()` devuelve siempre la misma vista y no hay lógica que probar | — |
+| CP-06 | Gestión de errores | Tratamiento de excepciones | — | — | Descartado: `handleError()` devuelve siempre la misma vista y el test no provocaba ningún fallo | — |
 | CP-07 | Confirmar reserva | Persistencia tras pago simulado | Válido | Inquilino, inmueble existente y fechas válidas | Se guarda una reserva activa y pagada con el precio de las noches | Alta |
 | CP-08 | Validar fechas de reserva | Fechas coherentes | Inválido/Límite | La salida es igual o anterior a la entrada, o entrada en el pasado. Límite: Entrada hoy | Se rechaza la solicitud y no se guarda ninguna reserva | Alta |
 | CP-09 | Restringir reserva a inquilinos | Perfil habilitado | Inválido | Usuario autenticado sin perfil de inquilino | Se rechaza la reserva y no se persiste | Alta |
@@ -89,7 +89,7 @@
 | CP-17 | Lista de deseos | Vistas y navegación de favoritos | Válido | Lista vacía o con propiedades; visita de invitado a propiedades | Se muestra el estado correspondiente, controles de agregar/quitar y el enlace de registro con el inmueble seleccionado | Media |
 | CP-18 | Confirmar reserva | Rechazo de fechas o inmueble inválidos | Inválido | Fechas nulas o pasadas, o propiedad inexistente | Se rechaza la reserva y no se persiste | Alta |
 | CP-19 | Perfil | Consulta de reservas | Válido / Inválido | Usuario con perfil de inquilino, sin ese perfil o inexistente | Se devuelven las reservas del inquilino; en los demás casos se devuelve una lista vacía sin consultar reservas | Media |
-| CP-20 | Autenticación | Identificación por email y asignación de roles | Válido / Inválido | Email registrado, nombre de usuario, usuario sin perfiles o inexistente | Se carga la cuenta solo por email y se devuelven sus roles; el nombre de usuario no autentica, y cuentas sin perfil o inexistentes se rechazan | Alta |
+| CP-20 | Autenticación | Identificación por email y asignación de roles | Válido / Inválido | Email registrado, usuario sin perfiles o inexistente | Se carga la cuenta solo por email y se devuelven sus roles; cuentas sin perfil o inexistentes se rechazan | Alta |
 | CP-21 | Confirmar pago y redirigir | Resultado visible para el usuario | Válido | Reserva válida confirmada desde el controlador | Se guarda la reserva, se devuelve `redirect:/perfil` y se prepara el aviso de confirmación | Alta |
 | CP-22 | Confirmar con fechas ya ocupadas | Error controlado sin página 500 | Inválido | Otra persona reserva esas fechas entre el paso de pago y la confirmación | Vuelve al formulario con el mensaje de error y no se guarda la reserva | Alta |
 | CP-23 | Inmueble inexistente en la web | Error controlado | Inválido | `/reservar/{id}`, `/reservar/pago` o `/reservar/confirmar` con un id que no existe | Respuesta 404 y no se guarda nada | Media |
@@ -150,8 +150,8 @@
 | CP-02 | PropertyPublishServiceTest.java | Unitaria | Se guarda correctamente el inmueble con sus fotos asociadas | Implementada |
 | CP-03 | PropertyPublishServiceTest.java | Unitaria | No se guarda el inmueble si el formato de imagen es incorrecto | Implementada |
 | CP-04 | PropertyControllerRedirectTest.java | Unitaria | El método de publicación devuelve `redirect:/` e invoca al servicio | Implementada |
-| CP-05 | PropertyControllerRedirectTest.java | Unitaria | El método `formulary()` devuelve la vista `Formulary` | Implementada |
-| CP-06 | PropertyControllerRedirectTest.java | Unitaria | El método `handleError()` devuelve la vista `error` | Implementada |
+| CP-05 | — | — | Retirado: el método no tiene lógica que probar (ver sección 4, CP-05) | Descartado |
+| CP-06 | — | — | Retirado: el test no provocaba ningún fallo (ver sección 4, CP-06) | Descartado |
 | CP-07 | BookingServiceTest · `confirmarReservaValidaGuardaReservaPagadaYActivaConElPrecioDeLasNoches` | Unitaria | Se guarda una reserva activa y pagada con inmueble, inquilino, fechas y precio correctos | Implementada |
 | CP-08 | BookingServiceTest · `confirmarReservaConSalidaIgualALaEntrada…`, `…SalidaAnteriorALaEntrada…`, `…EntradaEnElPasado…`, `confirmarReservaConEntradaHoyEsValido`, `calcularTotalSinFechasSeRechaza` | Unitaria | Fechas incoherentes se rechazan sin guardar; la entrada de hoy es válida | Implementada |
 | CP-09 | BookingServiceTest · `usuarioSinPerfilDeInquilinoNoPuedeReservarYNoSeGuarda` | Unitaria | Un propietario no puede reservar | Implementada |
@@ -165,7 +165,7 @@
 | CP-17 | `PropertyListingIntegrationTest.cadaTarjetaEnlazaConElDetalleDelAlojamientoCorrespondiente`; `detalleMuestraInformacionDelAlojamientoYBotonReservar` | Integración / web | Los enlaces de tarjetas usan el ID del inmueble y la vista de detalle muestra información y el botón «Reservar» | Implementada |
 | CP-18 | `PropertyListingIntegrationTest.filtroReduceElListado`; `filtroDeFechasSoloIncluyeAlojamientosDisponiblesYNoReservados` | Integración / web | Cada filtro del formulario reduce resultados; las fechas consideran disponibilidad y reservas activas | Implementada (13 casos de filtros individuales y 1 de fechas) |
 | CP-19 | `PropertyListingIntegrationTest.listadoMuestraMensajeCuandoLosFiltrosNoEncuentranAlojamientos` | Integración / web | La plantilla muestra el mensaje de lista vacía cuando no hay coincidencias | Implementada |
-| CP-20 | `PropertyListingIntegrationTest.filtroCombinadoSoloIncluyeAlojamientosQueCumplenTodosLosCriterios` | Integración / web | La búsqueda combina ciudad, precio máximo, habitaciones mínimas y piscina, excluyendo al inmueble que no cumple todos los criterios | Implementada |
+| CP-20 | CustomUserDetailsServiceTest | Unitaria | Login por email; usuario inexistente rechazado; perfiles asociados y usuario sin perfil | Implementada |
 | CP-21 | BookingControllerTest · `confirmarReservaValidaGuardaYRedirigeAlPerfilConAviso` | Unitaria | Devuelve `redirect:/perfil`, guarda la reserva y prepara el aviso | Implementada |
 | CP-22 | BookingControllerTest · `confirmarCuandoLasFechasYaSeOcuparon…` | Unitaria | Vuelve al formulario con el mensaje y sin guardar (antes terminaba en error 500) | Implementada |
 | CP-23 | BookingControllerTest · `formularioDeUnInmuebleQueNoExiste…`, `pasoDePagoDeUnInmuebleQueNoExiste…`, `confirmarUnInmuebleQueNoExiste…` | Unitaria | Respuesta 404 y nada guardado | Implementada |
@@ -358,8 +358,6 @@ Las pruebas implementadas deberían, cuando resulte aplicable:
 - **Decisión:** Añadir pruebas unitarias.
 - **Cambio realizado:** Se ha creado la clase `PropertyControllerRedirectTest.java`, utilizando JUnit y Mockito. Se han añadido pruebas para comprobar que:
   - El método `publishProperty()` devuelve `redirect:/` y ejecuta el servicio de publicación.
-  - El método `formulary()` devuelve la vista `Formulary`.
-  - El método `handleError()` devuelve la vista `error`.
 - **Motivo:** Estos comportamientos forman parte de la responsabilidad del controlador y conviene comprobar que se mantienen correctamente ante futuros cambios.
 - **Resultado tras repetir `test` / `verify`:** 
   - ![alt text](image-12.png)
