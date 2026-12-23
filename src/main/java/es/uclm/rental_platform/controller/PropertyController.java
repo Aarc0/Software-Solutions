@@ -2,6 +2,7 @@ package es.uclm.rental_platform.controller;
 import java.security.Principal;
 import java.util.List;
 import java.util.Optional;
+import java.security.Principal;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,7 +71,8 @@ public class PropertyController {
     // Authentication contiene la identidad de la sesión; getName() devuelve el email autenticado.
     public String publishProperty(@ModelAttribute Property property, // Añadidas las etiquetas para poder solicitar bien las fotos
         BindingResult bindingResult,
-        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos, Model model){
+        @RequestParam(name = "fotos", required = false) List<MultipartFile> fotos, Model model,
+        Principal principal){
         java.util.Map<String, String> fieldErrors = new java.util.LinkedHashMap<>();
         if (property.getType() == null || property.getType().isBlank()) fieldErrors.put("type", "Selecciona un tipo de inmueble.");
         if (property.getCity() == null || property.getCity().isBlank()) fieldErrors.put("city", "La ciudad es obligatoria.");
@@ -86,7 +88,7 @@ public class PropertyController {
             return "Formulary";
         }
         try {
-            this.propertyService.crear(property, fotos);
+            this.propertyService.crear(property, fotos, principal.getName());
         } catch (IllegalArgumentException exception) {
             model.addAttribute("fieldErrors", java.util.Map.of());
             model.addAttribute("errorMessage", exception.getMessage());
