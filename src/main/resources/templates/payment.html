@@ -11,6 +11,7 @@
     <a href="/" class="font-semibold text-orange-800">Nano Inmobiliaria</a>
   </header>
   <main class="mx-auto max-w-xl px-4 py-10">
+    <p th:if="${paymentError}" th:text="${paymentError}" class="mb-4 rounded-lg border border-red-300 bg-red-100 p-4 text-red-800" role="alert"></p>
     <p class="text-sm font-semibold uppercase tracking-[.2em] text-orange-800">Pago de prueba</p>
     <h1 class="mt-2 font-display text-3xl font-bold text-stone-900">Introduce los datos de tu tarjeta</h1>
     <section class="mt-6 rounded-2xl bg-white/80 p-6 shadow-sm">
