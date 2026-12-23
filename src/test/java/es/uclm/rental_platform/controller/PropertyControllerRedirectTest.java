@@ -37,7 +37,7 @@ class PropertyControllerRedirectTest {
         when(principal.getName()).thenReturn("correo@correo.com");
 
         // Act
-        String resultado = controller.publishProperty(property, null, principal);
+        String resultado = controller.publishProperty(property, null, null, null, principal);
 
         // Assert
         assertEquals("redirect:/", resultado);
