@@ -12,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import es.uclm.rental_platform.domain.Booking;
-import es.uclm.rental_platform.domain.CancelPolicy;
 import es.uclm.rental_platform.domain.Property;
 import es.uclm.rental_platform.domain.Renter;
 import es.uclm.rental_platform.domain.User;
@@ -76,11 +75,8 @@ public class BookingService {
 
     @Transactional
     public Booking confirmPaidBooking(String email, Long propertyId, LocalDate startDate,
-            LocalDate endDate, CancelPolicy cancelPolicy) {
+            LocalDate endDate) {
         validateDates(startDate, endDate);
-        if (cancelPolicy == null) {
-            throw new IllegalArgumentException("Debes seleccionar una política de cancelación");
-        }
 
         Property property = findPropertyFromRepository(propertyId);
         ensureAvailable(propertyId, startDate, endDate);
@@ -92,7 +88,6 @@ public class BookingService {
         }
 
         Booking booking = new Booking(property, renter, startDate, endDate);
-        booking.setCancelPolicy(cancelPolicy);
         booking.setTotalPrice(calculateTotalForProperty(property, startDate, endDate));
         booking.setActive(true);
         booking.setPaid(true);

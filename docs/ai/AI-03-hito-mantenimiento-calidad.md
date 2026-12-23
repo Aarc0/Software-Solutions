@@ -2,530 +2,365 @@
 
 > **Ingeniería del Software II · Laboratorio 2026-2027**
 >
-> Esta ficha documenta el **Hito 3 de IA agéntica**, centrado en una intervención de mantenimiento de la calidad sobre código existente.
->
-> El hito parte de la **línea base de calidad y las incidencias priorizadas en S8**, se desarrolla principalmente durante **S9 (mantenimiento, evolución y refactorización)** y deja evidencias preparadas para su **auditoría y cierre en S10**.
->
-> El objetivo no es “poner Sonar en verde”, sino demostrar que el equipo **selecciona un problema real, realiza un diagnóstico humano previo, contrasta después la propuesta del agente, aprueba conscientemente una intervención, la verifica mediante regresión y compara evidencias antes/después**.
+> Esta ficha documenta una intervención de mantenimiento sobre código existente. Se evalúa la identificación humana del problema, el contraste con un agente, la aprobación del plan, la implementación supervisada y la verificación posterior.
+
+**Intervención:** corrección de seis incidencias `java:S1192` en `BookingController.java` y `DataInitializer.java`, issue #69.
 
 ---
 
 ## 1. Identificación
 
-- **Equipo / empresa:**  Software & Solutions
-- **Integrantes:**  
-  - Andrés Alejandro Rojas Cardona
-  - Mario Sierra Iniesta
-  - Aitor Vadillo Sanchez
-  - Miguel Romo Serrano
-  - Pablo Calderon Bermejo
-- **Repositorio:**  
-  - https://github.com/Aarc0/Software-Solutions
-- **Rama de trabajo:**  
-  - `Development` (rama donde se realizó la mayor parte del trabajo de la ficha; su edición se inició en `test/62-Analisis-calidad-sonar`).
-- **Commit / versión de partida:** 
-  - El trabajo con Sonar se inició en `3357619e3c27f8c5b754ac0b95bf60c664938822` (`Añadido analisis con Sonar`). El código correspondiente a la captura de la línea base está en `84408d5e42681ea9e534d0a80ae20d349fa7a863`.
-- **Problema de calidad / deuda / issue documentada:**
-  - `Java:S1192`, corregida en el issue [#69](https://github.com/Aarc0/Software-Solutions/issues/69). La incidencia `Java:S112` que aparecía en la línea base se conserva como antecedente: el equipo indica que su regla está desactivada y no se toma como candidata vigente.
-- **Regla Sonar, métrica o referencia asociada, si procede:**  
-  - `Java:S1192` — evitar duplicar literales de String.
-- **Quality Profile activo:**  
-  - Perfil_AlquilaYa
-  - Sonar way
-  
-- **Quality Gate aplicado:**  
-  - Software&Solutions
-- **Responsable principal del Hito 3:**  
-  - Andrés Alejandro Rojas Cardona
-- **Participantes y contribución de cada uno:**  
-
----
+- **Equipo:** Software & Solutions.
+- **Integrantes:** Andrés Alejandro Rojas Cardona; Mario Sierra Iniesta; Aitor Vadillo Sanchez; Miguel Romo Serrano; Pablo Calderon Bermejo.
+- **Repositorio:** https://github.com/Aarc0/Software-Solutions
+- **Rama de trabajo:** `Development`; la ficha comenzó a editarse en `test/62-Analisis-calidad-sonar`.
+- **Issue:** [#69](https://github.com/Aarc0/Software-Solutions/issues/69).
+- **Regla:** `java:S1192` — duplicación de literales String.
+- **Archivos:** `BookingController.java` y `DataInitializer.java`.
+- **Commit de corrección registrado:** `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9`.
+- **Quality Profile:** Java `Software&Solutions`; XML `Sonar way`.
+- **Quality Gate:** `Software&Solutions`.
+- **Responsable principal:** Mario Sierra Iniesta.
+- **Contribución individual restante:** pendiente de enlazar a registros del equipo.
 
 ## 2. Punto de partida y selección del objetivo
 
-> Completar antes de pedir al agente una propuesta de intervención.
-
 ### Evidencia de partida
 
-- **Referencia en `docs/quality/quality-plan.md`:**
-  - El plan recoge los objetivos de fiabilidad y mantenibilidad (secciones 3.1 y 3.2) y la línea base de S8.
-- **Línea base Sonar utilizada:**  
-  - El análisis se lanzó desde la rama local `Development`. En la interfaz web de Sonar, el análisis aparece bajo la rama `main`. Se registra esta diferencia tal como se observó; la rama mostrada por el dashboard no permite atribuir por sí sola el análisis a una rama Sonar distinta. La ficha se empezó en `test/62-Analisis-calidad-sonar` y se desarrolló principalmente en `Development`; esto describe la historia documental, no la rama que Sonar identifica.
-  - El commit del código correspondiente a la captura es `84408d5e42681ea9e534d0a80ae20d349fa7a863`, según la confirmación del equipo. `3357619e3c27f8c5b754ac0b95bf60c664938822` (`Añadido analisis con Sonar`) identifica el cambio donde se empezó a trabajar con Sonar, no el código de la captura.
-- **Fecha del análisis:**  
-  - `14/12/2026 a las 11:58`.
-- **Rama / commit analizado:**  
-  - Lanzamiento local: `Development`. Rama que muestra el dashboard: `main`. Commit del código de la captura: `84408d5e42681ea9e534d0a80ae20d349fa7a863`.
-- **Quality Profile activo:**  
-  - `Software&Solutions` para Java. Sonar también indica que el perfil recibió cambios el 15/12/2026.
-- **Regla asociada a la intervención documentada:**
-  - `Java:S1192`, registrada en el issue #69 y corregida en `BookingController.java` y `DataInitializer.java`. Esta incidencia ya está cerrada; no se presenta como trabajo pendiente.
-- **Quality Gate aplicado:**  
-  - `Software&Solutions`.
-- **Estado del Quality Gate:** FAIL  
-  - En la medición global documentada previamente constan tres condiciones fallidas. Una captura posterior de la pestaña `New Code` muestra una condición fallida; ver el registro actualizado en `docs/quality/quality-plan.md`.
-- **Condición(es) del Quality Gate relevantes para el análisis, si procede:**  
-  - Código nuevo: `6 New Issues > 0`, fallida.  
-  - Código global: `481 Code Smells > 5`, fallida.  
-  - Código global: `37.8% Condition Coverage < 70.0%`, fallida.
-  - Captura posterior, pestaña `New Code`: `2 New Blocker Issues > 0` (fallida); 7 New issues ≤ 50, coverage 87.8% ≥ 75.0%, duplications 0.0% ≤ 3.0% y 0 Security Hotspots. Estos valores corresponden a código nuevo y no sustituyen las métricas globales anteriores. La captura no muestra fecha absoluta, rama ni SHA, aunque el equipo la asocia al commit `84408d5e42681ea9e534d0a80ae20d349fa7a863`.
-  - La captura de configuración del gate muestra condiciones de *Clean as You Code* para código nuevo: Issues > 0; Security Hotspots Reviewed < 100 %; Coverage < 75,0 %; Duplicated Lines > 3,0 %; Maintainability Rating peor que A; Blocker Issues > 0; y Critical Issues > 0. Como no muestra fecha, no se puede confirmar si esa configuración corresponde a la medición anterior. La diferencia respecto a `7 New issues ≤ 50` queda anotada, sin asumir que ambas capturas usaron la misma configuración.
-- **Incidencia histórica de la línea base:**
-  - `Java:S112` en `SecurityConfig.java`, por declarar `throws Exception`. El equipo informa que la regla está desactivada en el perfil actual; por tanto, el hallazgo de aquella línea base no se usa como candidata actual. El proyecto mostraba aproximadamente `1.4k` líneas de código y `0.0%` de duplicación.
-- **Archivo / componente afectado:**  
-  - Para `Java:S1192`: `BookingController.java` y `DataInitializer.java`, según el issue #69.
+La línea base de S8 se registró el **14/12/2026 a las 11:58**. El historial Git sitúa el inicio del trabajo con Sonar (`3357619e`) ese mismo día a las 11:39, por lo que es compatible con ese registro, aunque no está confirmado que fuera la versión analizada. El análisis se lanzó desde `Development` y SonarQube lo muestra como `main`.
 
-- **Evidencia visual:** `docs/quality/image.png`; sus valores y límites visibles de `New Code` están registrados en `docs/quality/quality-plan.md`. El equipo asocia la captura al commit `84408d5e42681ea9e534d0a80ae20d349fa7a863`. La captura no muestra la rama ni fecha absoluta; Sonar muestra `main` en su interfaz.
+La captura `docs/quality/image.png` **no es la línea base**: se añadió al repositorio el 21/12/2026 y muestra la medición posterior. El equipo la asocia al commit `84408d5e42681ea9e534d0a80ae20d349fa7a863`, del 21/12/2026, que ya incluye la corrección `ba06175`.
 
-![alt text](image.png)
+### Análisis final posterior
+
+El análisis final S10, del **22/12/2026 a las 10:46:52 (hora española)**, presenta **Quality Gate `PASSED`**. El perfil Java `Software&Solutions` queda con **604 reglas activas, 42 inactivas y 0 sobrescritas**; las cifras 606/40 y el fallo del gate citados en esta sección son históricos. Las métricas y la configuración final se detallan en el [Plan de Calidad](../quality/quality-plan.md) (secciones 5.2 a 5.4).
+
+### Problema seleccionado
+
+| Archivo | Literal | Repeticiones | Estado posterior |
+|---|---|---:|---|
+| `BookingController.java` | `cancelPolicies` | 4 | Fixed |
+| `BookingController.java` | `reservation` | 4 | Fixed |
+| `BookingController.java` | `property` | 4 | Fixed |
+| `BookingController.java` | `errorMessage` | 3 | Fixed |
+| `DataInitializer.java` | `renter` | 3 | Fixed |
+| `DataInitializer.java` | `owner` | 3 | Fixed |
+
+Las seis incidencias figuran como Code Smell, Maintainability, Critical y Adaptability.
 
 ### Motivo de selección
 
-- **Qué problema se observa:**  
-  - En `BookingController.java` y `DataInitializer.java` se repetían literales String, patrón detectado por `Java:S1192`.
-- **Por qué es relevante para el producto:**  
-  - Centralizar esos valores evita divergencias accidentales y facilita mantener los nombres de vistas, campos o mensajes repetidos.
-- **Por qué se prioriza ahora:**  
-  - El issue #69 concreta las clases afectadas y el criterio de aceptación: crear constantes para los Strings repetidos.
-- **Qué impacto puede tener si no se trata:**  
-  - Mantener copias de un mismo literal puede provocar inconsistencias cuando se cambie un valor.
-- **Por qué su alcance es adecuado para el Hito 3:**  
-  - El issue #69 limita la intervención a constantes en las clases identificadas. Esta ficha registra el caso como corrección cerrada; las secciones de diagnóstico humano, análisis del agente y comparación deben completarse únicamente con evidencias reales de ese proceso.
+Problema real y localizado, riesgo de inconsistencias futuras, solución acotada y verificable sin añadir funcionalidad. El issue #69 identifica las dos clases y el objetivo de sustituir literales repetidos por constantes.
 
 ### Comprensión de Quality Profile y Quality Gate
 
-#### Reglas desactivadas por decisión del equipo
+Java utiliza `Software&Solutions` (**606 reglas activas, 40 inactivas, 0 sobrescritas**), perfil predeterminado que no hereda de `Sonar way`. XML utiliza `Sonar way`. El equipo registró la desactivación de `java:S1120`, `java:S1106`, `java:S1451` y `java:S112`, y activaciones de mantenibilidad el 15/12/2026; falta cotejar cada regla individualmente.
 
-El equipo decidió retirar estas reglas del Quality Profile para reducir el peso de avisos de formato y cabeceras en el triaje actual. Esto expresa una prioridad local del proyecto; no significa que las reglas sean inválidas ni que sus hallazgos carezcan de importancia en cualquier contexto. Si cambian las convenciones del proyecto o el objetivo de calidad, se puede revisar la decisión.
+El gate `Software&Solutions` tiene condiciones para código nuevo: **0 issues, 100 % hotspots revisados, ≥75 % cobertura, ≤3 % duplicación, rating A, 0 Blocker y 0 Critical**. En la medición del 21/12 fallaba por **2 Blocker** en contraseñas de prueba de `DataInitializer.java`, ajenos a `java:S1192`. La captura de medidas muestra ≤50 New Issues mientras la de configuración muestra 0: no se conoce la fecha efectiva de ese cambio. El detalle y las métricas generales se conservan en el [Plan de Calidad](../quality/quality-plan.md).
 
-| Regla | Aspecto que comprueba, según la configuración revisada | Motivo documentado por el equipo |
+| Regla desactivada | Qué comprueba | Motivo documentado |
 |---|---|---|
-| `java:S1120` | Indentación consistente del código fuente | Se decidió no priorizar estas incidencias de formato frente a otros problemas de calidad en el triaje actual. |
-| `java:S1106` | Posición de llaves `{` | Se decidió no priorizar estas incidencias de formato frente a otros problemas de calidad en el triaje actual. |
-| `java:S1451` | Presencia de cabecera de copyright/licencia en los archivos fuente | El equipo no considera necesaria esa cabecera para el alcance y las convenciones actuales del proyecto. |
+| `java:S1120` | Indentación | No priorizada en el triaje actual |
+| `java:S1106` | Posición de llaves | No priorizada en el triaje actual |
+| `java:S1451` | Cabecera de licencia | No necesaria para el alcance del proyecto |
+| `java:S112` | Excepciones genéricas | Hallazgo histórico en `SecurityConfig.java`; no se considera corregido |
 
-La captura/evidencia del perfil debe confirmar que estas reglas están desactivadas y la fecha efectiva del cambio. La línea base previa puede contener incidencias detectadas antes de la modificación del perfil.
+El 15/12/2026 se activaron reglas de mantenibilidad (complejidad de métodos, tamaño de lambdas y `switch`, `else` final, excepciones comprobadas, entre otras) para reforzar el objetivo de mantenibilidad del Plan de Calidad. Una versión anterior de esta ficha anotaba como perfil `Perfil_AlquilaYa`; se toma `Software&Solutions` como nombre vigente, pendiente de confirmarlo en SonarQube.
 
-> El equipo debe identificar y comprender la configuración de calidad que se está aplicando al proyecto. No es obligatorio modificar el Quality Profile ni el Quality Gate, pero sí saber interpretar su función y justificar cualquier cambio realizado.
+En los registros iniciales constan tres condiciones fallidas: 6 nuevas incidencias (máximo 0), 481 Code Smells globales (máximo 5) y 37,8 % de cobertura de condiciones (mínimo 70 %).
 
-- **Quality Profile activo:**  
-  - `Software&Solutions` para Java.
-- **Lenguaje(s) al que se aplica:**  
-  - Java.
-- **Regla relevante para la intervención documentada:**
-  - `Java:S1192`, aplicada a los literales repetidos del issue #69. La regla `Java:S112` de la línea base no se considera una regla activa del perfil actual, según la información del equipo.
-- **¿Se ha revisado alguna regla concreta del perfil?:** 
-  - Sí  
-- **Regla(s) revisada(s) y motivo:**  
-  - `Java:S1192`, para localizar literales repetidos en las clases incluidas en el issue #69 y centralizarlos en constantes.
-- **Quality Gate aplicado:**  
-  - `Software&Solutions`.
-- **Condición(es) principales del Quality Gate:**  
-  - Como máximo `0` nuevos issues; como máximo `5` Code Smells globales; cobertura de condiciones global mínima del `70.0%`.
-- **Estado del Quality Gate en la línea base:** FAIL  
-  - El dashboard muestra `Failed` con tres condiciones incumplidas en la medición consultada.
-- **¿Qué condición ha fallado, si procede?:**  
-  - Han fallado `6` nuevos issues frente al máximo `0`, `481` Code Smells frente al máximo `5` y `37.8%` de cobertura frente al mínimo `70.0%`.
-- **Interpretación del equipo:**  
-  - El Quality Profile determina las reglas activas; el Quality Gate evalúa si el código cumple sus condiciones. `Java:S1192` se documenta como una incidencia corregida. La desactivación de `Java:S112` y de las reglas enumeradas arriba se registra como una decisión de perfil y no como evidencia de que los problemas asociados hayan sido corregidos. El estado FAIL no debe resolverse modificando reglas o umbrales solo para obtener un resultado verde.
-- **¿Se ha modificado el Quality Profile o el Quality Gate?:** Si  
-- **Si se ha modificado, qué se ha cambiado y por qué:**  
-  - Perfil: el 15/12/2026 se activaron reglas de mantenibilidad (complejidad de métodos, tamaño de lambdas y `switch`, `else` final, excepciones comprobadas, entre otras), después del análisis de línea base. Motivo: reforzar el objetivo 3.2 del QUALITY_PLAN (métodos y clases con responsabilidades acotadas).
+### Adecuación de la intervención
 
-> **Recordatorio:** el **Quality Profile** define qué reglas se aplican al análisis; el **Quality Gate** define qué condiciones debe cumplir el resultado para considerarse aceptable. No deben modificarse únicamente para “obtener verde”.
-
-### Adecuación de la intervención documentada
-
-El issue #69 ya figura como cerrado. Se conserva como intervención de calidad completada; no como candidata pendiente. Esta ficha no debe afirmar que la intervención se realizó con IA agéntica hasta completar las secciones de diagnóstico humano, análisis del agente, decisión y evidencias con el registro real del trabajo.
-
-- [x] Está respaldado por una evidencia real de calidad.
-- [x] La causa puede localizarse y comprenderse.
-- [x] El cambio previsto tiene un alcance acotado.
-- [x] No exige añadir funcionalidad innecesaria.
-- [x] Requiere una decisión técnica justificable.
-- [x] Su efecto puede comprobarse mediante pruebas.
-- [x] Permite comparar evidencia de calidad antes/después.
-
----
+- [x] Incidencia real, localizada y priorizada.
+- [x] Alcance acotado y sin nueva funcionalidad.
+- [x] Solución verificable mediante Maven y SonarQube.
+- [x] Issue #69 cerrado y seis incidencias Fixed.
 
 ## 3. Diagnóstico humano previo
 
-> Esta sección debe completarse **antes de solicitar el análisis del agente**.
-
 ### Comprensión del problema
 
-- **Qué significa la issue / métrica / deuda:**  
-- **Causa probable:**  
-- **Código o responsabilidades implicadas:**  
-- **Comportamiento funcional que debe conservarse:**  
-- **Riesgo técnico actual:**  
-- **Impacto estimado en mantenibilidad / fiabilidad / seguridad / otro:**  
+El equipo detectó en SonarQube que un mismo literal String se repetía en distintos puntos de las clases afectadas. La causa probable era escribir los valores directamente en varias instrucciones en lugar de reutilizar constantes. El riesgo era cambiar unas apariciones y olvidar otras. El objetivo era **conservar exactamente los valores y el comportamiento funcional**, mejorando la mantenibilidad.
 
-### Alternativas consideradas por el equipo
+### Alternativas técnicas aplicables
 
-| Alternativa | Ventajas | Inconvenientes / riesgos | Verificación necesaria |
+| Alternativa | Ventaja | Riesgo | Verificación |
 |---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+| No intervenir | Sin cambios inmediatos | Mantiene la deuda | Incidencias persisten |
+| Constantes locales por clase | Cambio pequeño y claro | Sustitución incorrecta | Tests y Sonar |
+| Abstracción compartida mayor | Reutilización transversal | Amplía el alcance | Regresión más amplia |
+
+**Nota:** estas son alternativas técnicas razonables, no se dispone de prueba de que todas fueran debatidas formalmente antes del prompt.
 
 ### Propuesta humana inicial
 
-1.  
-2.  
-3.  
-
-**Alternativa preferida inicialmente:**  
-
-**Justificación:**  
-
----
+El equipo decidió pedir primero al agente que comprobara la veracidad de las incidencias y presentara un plan; no autorizó la modificación inmediata. El alcance se limitó al problema señalado en las clases del issue #69.
 
 ## 4. Contexto proporcionado al agente
 
-- [ ] Repositorio abierto.
-- [ ] Rama correcta.
-- [ ] `AGENTS.md` y skills aplicables.
-- [ ] `docs/quality/quality-plan.md`.
-- [ ] Evidencia de Sonar / issue / métrica seleccionada.
-- [ ] Quality Profile activo y reglas relevantes.
-- [ ] Quality Gate aplicado y condición(es) relevantes.
-- [ ] Código afectado y contexto necesario.
-- [ ] Pruebas existentes relacionadas.
-- [ ] Diagnóstico humano ya realizado.
-
-**Herramienta / agente:**  
-**Entorno:**  
-**Modelo, si procede:**  
+- **Información confirmada:** regla `java:S1192`, clases afectadas, hallazgo de SonarQube y petición de comprobación y plan.
+- **Herramienta/agente y modelo:** pendiente de identificar.
+- **AGENTS.md, skills, TEST_PLAN y QUALITY_PLAN proporcionados explícitamente:** no confirmado.
 
 ### Prompt principal
 
-```text
-[Incluir el prompt utilizado o una versión resumida fiel.]
-```
+**Reconstrucción fiel de la solicitud relatada por el equipo, no transcripción literal:**
 
-> El prompt debe pedir análisis y alternativas antes de modificar archivos, y debe exigir aprobación humana previa a cualquier implementación.
+> SonarQube ha detectado incumplimientos de `java:S1192` en `BookingController.java` y `DataInitializer.java`. Comprueba en el código si son reales y, si lo son, propón un plan para corregirlas. No implementes todavía: primero revisaré la propuesta.
 
----
+El equipo confirmó que revisó el plan antes de autorizar la implementación.
 
 ## 5. Análisis y propuesta del agente
 
 ### Interpretación del problema
 
-- **Qué regla / problema identifica:**  
-- **Por qué aparece según el agente:**  
-- **Impacto real que atribuye:**  
-- **Relación con el contexto del proyecto:**  
-- **Relación con `docs/quality/quality-plan.md`:**
-- **Relación con el Quality Profile y las reglas activas:**  
-- **Relación con el Quality Gate, si procede:**  
+El agente recibió la petición de contrastar el hallazgo con el código y presentar un plan. La solución que finalmente se aplicó consistió en centralizar literales repetidos mediante constantes. No se conserva aquí la respuesta original, por lo que **no se atribuyen al agente alternativas, riesgos o pruebas específicas no confirmadas**.
 
-### Alternativas propuestas
+### Recomendación aplicada
 
-| Alternativa propuesta por el agente | Ventajas | Riesgos / inconvenientes | Pruebas sugeridas |
-|---|---|---|---|
-|  |  |  |  |
-|  |  |  |  |
-|  |  |  |  |
+| Archivo | Cambio finalmente aplicado |
+|---|---|
+| `BookingController.java` | Constantes para `cancelPolicies`, `reservation`, `property` y `errorMessage` |
+| `DataInitializer.java` | Constantes para `renter` y `owner` |
 
-### Recomendación del agente
-
-- **Opción recomendada:**  
-- **Justificación:**  
-- **Archivos que propone modificar:**  
-- **Pruebas / regresión que propone ejecutar:**  
-
----
+Riesgos técnicos a controlar: alterar valores, nombres de vistas/modelo o datos iniciales, o introducir cambios fuera de alcance.
 
 ## 6. Comparación humano–agente y decisión aprobada
 
 ### Comparación de los análisis
 
-| Aspecto | Diagnóstico humano | Análisis del agente | Coincidencia / diferencia |
+| Aspecto | Diagnóstico humano | Intervención agéntica documentada | Conclusión |
 |---|---|---|---|
-| Causa |  |  |  |
-| Impacto |  |  |  |
-| Alternativas |  |  |  |
-| Riesgos |  |  |  |
-| Verificación |  |  |  |
+| Causa | Literales repetidos | Se solicitó confirmar el hallazgo | Se abordó el problema detectado |
+| Impacto | Mantenibilidad | Plan de corrección revisado | Objetivo compatible |
+| Alternativas | Centralizar valores era opción técnica | Detalle original pendiente | No se inventan propuestas |
+| Riesgos | Preservar valores y comportamiento | Cambios acotados a las clases | Revisión y regresión necesarias |
+| Verificación | Maven y Sonar | Reanálisis ejecutado | Seis Fixed |
 
-### Revisión humana de la propuesta
+### Revisión humana
 
-- [ ] Coincidimos con la propuesta del agente.
-- [ ] La modificamos antes de implementarla.
-- [ ] La rechazamos y elegimos otra alternativa.
-- [ ] Decidimos no intervenir y justificamos la deuda / posposición.
-
-**Qué se acepta:**  
-
-**Qué se modifica o rechaza:**  
-
-**Justificación de la decisión:**  
+El equipo revisó el plan recibido y **aprobó su ejecución antes de que el agente modificara el código**. Tras la integración, revisó también los cambios implementados. No se han comunicado propuestas rechazadas ni ajustes concretos; queda pendiente contrastar el historial original.
 
 ### Plan final aprobado
 
-1.  
-2.  
-3.  
-4.  
+1. Comprobar las incidencias de `java:S1192`.
+2. Centralizar los literales duplicados mediante constantes.
+3. Preservar valores y comportamiento de los métodos.
+4. Ejecutar `./mvnw clean verify sonar:sonar`.
+5. Revisar que las seis incidencias aparezcan como Fixed.
 
-### Límites de la intervención
+Este es un **resumen del procedimiento confirmado**, no copia literal del plan del agente.
 
-- **Qué archivos / componentes se pueden modificar:**  
-- **Qué queda fuera de alcance:**  
-- **Qué comportamiento debe permanecer inalterado:**  
-- **Qué comprobaciones son obligatorias antes de integrar:**  
+### Límites
 
----
+Archivos: `BookingController.java` y `DataInitializer.java`. Fuera de alcance: nuevas funcionalidades y cambios de reglas de negocio. Deben conservarse los valores de los literales.
 
 ## 7. Implementación o refactorización supervisada
 
 ### Tipo de mantenimiento
 
-- [ ] Preventivo.
-- [ ] Perfectivo.
-- [ ] Refactorización orientada a calidad interna.
-- [ ] Resolución de deuda técnica documentada.
-- [ ] Otro:  
+Mantenimiento **preventivo/perfectivo**, refactorización orientada a mantenibilidad y resolución de deuda técnica.
 
 ### Cambios realizados
 
-| Archivo / componente | Cambio realizado | Motivo |
+| Archivo | Cambio | Motivo |
 |---|---|---|
-|  |  |  |
-|  |  |  |
-|  |  |  |
+| `BookingController.java` | Constantes para cuatro literales repetidos | Resolver cuatro incidencias |
+| `DataInitializer.java` | Constantes para dos literales repetidos | Resolver dos incidencias |
+
+- **Commit registrado:** `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9`.
+- **Revisión humana:** plan aprobado antes de implementar; cambios revisados después de integrar.
+- **Diff:** el commit `ba06175` (19/12/2026) modifica `BookingController.java`, `DataInitializer.java` y documentación; no modifica tests.
+- **Ajustes concretos durante la implementación:** pendientes de documentar.
+- **Situación posterior:** `DataInitializer.java` se eliminó de `Development` en el commit `5a70b70` (21/12/2026). Las constantes de `BookingController.java` siguen presentes.
+- **Problemas durante implementación:** no comunicados; no se afirma que no existieran.
 
 ### Revisión del diff
 
-- [ ] El cambio corresponde al problema seleccionado.
-- [ ] No se ha ampliado innecesariamente el alcance.
-- [ ] No se ha añadido funcionalidad no solicitada.
-- [ ] El comportamiento observable esperado se mantiene.
-- [ ] El equipo comprende el cambio realizado.
-- [ ] No se han eliminado tests para facilitar el cambio.
-- [ ] No se han debilitado aserciones o requisitos.
-- [ ] No se han ocultado o suprimido issues solo para mejorar métricas.
-- [ ] No aparecen archivos generados, temporales o ajenos.
-
-### Problemas o ajustes durante la implementación
-
-| Problema detectado | Decisión / corrección |
-|---|---|
-|  |  |
-|  |  |
-
----
+- [x] El equipo confirmó una revisión humana posterior.
+- [x] Las incidencias seleccionadas aparecen Fixed.
+- [x] Archivos de código modificados comprobados en el diff de `ba06175`.
 
 ## 8. Pruebas de regresión y verificación
 
-### Riesgo de regresión identificado
+### Riesgo de regresión
 
-- **Qué podría romperse con la intervención:**  
-- **Qué comportamiento debe protegerse:**  
+Sustituir incorrectamente nombres de modelo/vistas, mensajes o valores usados por la inicialización de datos. Deben conservarse los valores y flujos originales.
 
 ### Pruebas existentes reutilizadas
 
--  
--  
+Se ejecutaron las verificaciones configuradas en Maven hasta la fase `verify`. No se dispone del listado exacto ni del número de pruebas; se debe recuperar de Surefire/JaCoCo si se requiere evidencia detallada.
 
 ### Pruebas añadidas o modificadas
 
-| Prueba | Qué protege | Motivo |
-|---|---|---|
-|  |  |  |
-|  |  |  |
+El commit `ba06175` no añade ni modifica pruebas.
 
 ### Ejecución reproducible
 
-```powershell
-.\mvnw.cmd test
-.\mvnw.cmd clean verify
-```
+`./mvnw clean verify sonar:sonar`
 
-- **Resultado de tests:**  
-- **Resultado del build:**  
-- **Número de tests, si procede:**  
-- **Fallos / errores:**  
-- **Observaciones:**  
+| Comprobación | Resultado |
+|---|---|
+| Maven `clean verify` | `BUILD SUCCESS`, confirmado por el equipo |
+| Análisis SonarQube | Ejecutado posteriormente |
+| Incidencias del issue #69 | 6 Fixed |
+| Revisión humana del código | Realizada después de integrar |
+| Número de pruebas | Pendiente de recuperar |
 
-### Evidencia de no regresión
-
-- **Caso funcional relevante comprobado:**  
-- **Resultado esperado:**  
-- **Resultado obtenido:**  
-- **Qué demuestra:**  
-
----
+**Alcance de la evidencia:** el build supera las verificaciones configuradas; esto no demuestra cobertura exhaustiva de todos los flujos.
 
 ## 9. Nuevo análisis de calidad y comparación antes/después
 
 ### Ejecución de Sonar
 
-```powershell
-.\mvnw.cmd clean verify sonar:sonar
-```
+Para el Hito 3, el equipo ejecutó `./mvnw clean verify sonar:sonar` después de implementar el cambio y confirmó `BUILD SUCCESS` y seis incidencias `Fixed`. El análisis final identificado a continuación es posterior en la evolución global del proyecto y no se atribuye exclusivamente al Hito 3.
+
+**Identificación del análisis global final:** ID `5e3ffa2b-f28d-4d1e-b417-1e6d83ad9464`; fecha `2026-12-22T09:46:52+0000` (22/12/2026, 10:46:52 hora española); revisión Git registrada por SonarQube `44c6b3b7d177be2b238177bfc8eb1d04a7d167f0`; versión `0.0.1-SNAPSHOT`; Quality Gate `PASSED`. SonarQube registró esa misma revisión en el análisis anterior de las 10:20:56.
+
+El análisis se ejecutó después de modificar el código de #102 y antes de crear el commit posterior `8fef487f5083bef77d6f0d468a14ad182b7faf1c`. El equipo confirma que había cambios locales sin confirmar al ejecutar SonarQube. La revisión `44c6b3b7d177be2b238177bfc8eb1d04a7d167f0` es el SHA registrado por el análisis, no el commit `8fef487`; ese SHA por sí solo no demuestra que el árbol analizado equivalga exactamente al commit ni que excluyera la corrección. La correspondencia exacta queda sin demostrar. El análisis refleja la evolución global, no solo el Hito 3.
+
+Entre los análisis de las 10:20:56 y 10:46:52, el Quality Profile registró la desactivación de dos reglas de mantenibilidad a las 10:32. Por ello, no se atribuye toda la variación de mantenibilidad a cambios del código ni a la intervención del agente.
 
 ### Comparación
 
 | Indicador | Antes | Después | Interpretación |
-|---|---:|---:|---|
-| Issue / regla seleccionada |  |  |  |
-| Maintainability / deuda |  |  |  |
-| Cobertura |  |  |  |
-| Duplicación |  |  |  |
-| Quality Profile |  |  |  |
-| Quality Gate |  |  |  |
-| Condición(es) relevantes del Quality Gate |  |  |  |
-| Otro indicador relevante |  |  |  |
+|---|---|---|---|
+| `java:S1192`, issue #69 | 6 incidencias | 6 Fixed | Objetivo cumplido |
+| Estructura del código | Literales repetidos | Constantes reutilizadas | Mejora de mantenibilidad |
+| Maven | Sin resultado previo individualizado | BUILD SUCCESS | Verificación posterior correcta |
+| Quality Gate | FAILED histórico y en la medición del 21/12 | **PASSED**, análisis `5e3ffa2b-f28d-4d1e-b417-1e6d83ad9464` del 22/12/2026, 10:46:52 | Evolución global del proyecto, no solo del Hito 3; revisión registrada `44c6b3b7d177be2b238177bfc8eb1d04a7d167f0` |
+| Cobertura | 80,9 % global; 87,8 % nuevo (21/12) | 79,9 % global; 87,1 % nuevo (final) | Ligero descenso; no atribuible al Hito 3 |
+| Duplicación | 0,0 % global y nuevo (21/12) | 0,0 % global y nuevo (final) | No mide específicamente literales |
+| Quality Profile | Historial con cambios | `Software&Solutions` | Contexto no idéntico confirmado |
+
+### Quality Gate final
+
+**Quality Gate `Software&Solutions`: `PASSED`.**
+
+Este resultado corresponde al análisis global de arriba, ejecutado antes del commit posterior `8fef487` de #102. No demuestra por sí solo el resultado de analizar directamente ese commit; tampoco permite establecer la equivalencia exacta entre el árbol de trabajo analizado y el contenido del commit.
+
+| Código nuevo | Valor final |
+|---|---:|
+| New Issues | 0 |
+| Coverage | 87,1 % |
+| Duplications | 0,0 % |
+| Security Hotspots | 0 |
+
+| Código global | Medición del 21/12 | Análisis final |
+|---|---:|---:|
+| Security Issues | 2 | 0 |
+| Reliability Issues | 0 | 0 |
+| Maintainability Issues | 37 | 31 (rating A) |
+| Coverage | 80,9 % | 79,9 % |
+| Duplications | 0,0 % | 0,0 % |
+| Security Hotspots | 0 | 0 |
+
+La mejora general corresponde a varias intervenciones y parte de la variación en mantenibilidad podría deberse a cambios del Quality Profile. **No debe atribuirse exclusivamente al Hito 3.** La evolución completa está en el [Plan de Calidad](../quality/quality-plan.md) (secciones 5.7 y 5.8).
 
 ### Consistencia de la comparación
 
-- **¿Se ha utilizado el mismo Quality Profile antes y después?:** Sí / No  
-- **¿Se ha utilizado el mismo Quality Gate antes y después?:** Sí / No  
-- **Si alguno ha cambiado, justificar el motivo y explicar cómo afecta a la comparación:**  
+No se ha demostrado que todas las capturas usen idénticos umbrales, perfil, rama y commit. Por ello, **la conclusión se limita a las seis incidencias concretas en estado Fixed** y al build satisfactorio, no a una mejora porcentual global atribuible al agente.
+
+- **¿Mismo Quality Profile antes y después?** No confirmado; consta una activación de reglas el 15/12/2026.
+- **¿Mismo Quality Gate antes y después?** No confirmado; las capturas muestran umbrales distintos (≤50 y 0 nuevas incidencias).
 
 ### Resultado sobre el problema seleccionado
 
-- [ ] Resuelto.
-- [ ] Mejorado parcialmente.
-- [ ] Se mantiene, pero la decisión queda justificada.
-- [ ] Ha aparecido un efecto no esperado que requiere revisión.
+- [x] Resuelto según SonarQube: seis incidencias Fixed.
+- [x] Se ha realizado verificación Maven.
 
-**Interpretación del cambio:**  
-
-**¿La mejora de la métrica corresponde realmente a una mejora del código?:** Sí / No / Parcial  
-
-**Justificación:**  
-
-> La comparación debe hacerse sobre el mismo proyecto y un contexto equivalente. Si cambia la rama, el commit, el alcance analizado o cualquier condición relevante, debe explicarse.
-
----
+En el proyecto hay **13 incidencias `java:S1192` Fixed** en cinco clases, pero **solo seis** corresponden al alcance documentado del issue #69. Las siete restantes se registran en el Plan de Calidad.
 
 ## 10. Actualización de documentación y deuda técnica
 
 ### `docs/quality/quality-plan.md`
 
-- [ ] Se ha actualizado la incidencia / deuda seleccionada.
-- [ ] Se ha registrado la decisión adoptada.
-- [ ] Se ha añadido la evidencia antes/después.
-- [ ] Se ha registrado el Quality Profile y Quality Gate utilizados cuando sean relevantes.
-- [ ] Se ha indicado el commit / fecha correspondiente.
-- [ ] Se han actualizado responsables o acciones, si procede.
+- [x] Regla, problema, decisión y resultado del issue #69 registrados.
+- [x] Perfiles, gate y métricas observadas documentados.
+- [x] Deuda abierta y justificaciones registradas.
 
 ### Deuda pendiente
 
-- **Qué queda pendiente después del Hito 3:**  
-- **Qué se acepta conscientemente:**  
-- **Motivo:**  
-- **Prioridad futura:**  
+El análisis final muestra **0 Security Issues** y **0 New Issues**, pero quedan **31 incidencias globales de mantenibilidad** (1 de impacto alto, 19 medio y 11 bajo). La deuda técnica no está cerrada.
 
----
+| Deuda pendiente | Acción |
+|---|---|
+| 31 incidencias de mantenibilidad | Clasificadas por impacto, regla y riesgo |
+| Contraseñas de prueba en el historial de Git | No reutilizarlas en ningún sistema real |
+| `8fef487` (#102) en `Release`, no en `Development` | Llevar el cambio a `Development` |
+| Otras correcciones sin estado `Fixed` confirmado | Comprobar en SonarQube |
+
+Las dos incidencias Blocker de `DataInitializer.java` (líneas 32 y 38) figuraban como `Confirmed` el 21/12. La clase se eliminó después (`5a70b70`), lo que es coherente con el resultado final de 0 Security Issues; no consta el estado individual de cada incidencia.
+
+**Última corrección del proyecto registrada:** `8fef487f5083bef77d6f0d468a14ad182b7faf1c`, issue #102, regla `java:S1541`, complejidad ciclomática de `HomeController.register`. Pertenece al mantenimiento general, **no al Hito 3 (issue #69)**. SonarQube ejecutó el análisis final antes de ese commit. El detalle está en el [Plan de Calidad](../quality/quality-plan.md).
 
 ## 11. Evidencias
 
-| Evidencia | Captura / enlace |
-|---|---|
-| Línea base Sonar / evidencia inicial |  |
-| Quality Profile y reglas relevantes |  |
-| Quality Gate y condiciones relevantes |  |
-| Problema / issue / deuda seleccionada |  |
-| Diagnóstico humano previo |  |
-| Prompt y análisis del agente |  |
-| Comparación humano–agente |  |
-| Plan final aprobado |  |
-| Diff / refactorización realizada |  |
-| Pruebas de regresión |  |
-| `clean verify` correcto |  |
-| Sonar antes/después |  |
-| `docs/quality/quality-plan.md` actualizado |  |
-| Pull Request / revisión |  |
-
----
+| Evidencia | Referencia | Estado |
+|---|---|---|
+| Línea base Sonar (14/12) | Valores anotados en la sección 2 | Falta captura |
+| Medición posterior | [`docs/quality/image.png`](../quality/image.png) | Captura añadida el 21/12 |
+| Perfil Java / XML | `Software&Solutions` / `Sonar way` | Identificados |
+| Quality Gate | `Software&Solutions` | Condiciones registradas |
+| Análisis final S10 | [Plan de Calidad, sección 5.4](../quality/quality-plan.md) | ID `5e3ffa2b-f28d-4d1e-b417-1e6d83ad9464`; 22/12/2026, 10:46:52; revisión registrada `44c6b3b7d177be2b238177bfc8eb1d04a7d167f0`; `PASSED`; capturas incluidas en el Plan |
+| Configuración final del perfil Java | [Plan de Calidad, sección 5.2](../quality/quality-plan.md) | 604 activas, 42 inactivas, 0 sobrescritas; capturas del perfil y de las reglas incluidas en el Plan |
+| Issue | [#69](https://github.com/Aarc0/Software-Solutions/issues/69) | Cerrado según equipo |
+| Diagnóstico humano | Identificación de `java:S1192` | Relato documentado |
+| Prompt | Reconstrucción en sección 4 | Falta original |
+| Propuesta del agente | Plan revisado y aprobado | Falta respuesta original |
+| Decisión humana | Aprobación antes de implementar | Confirmada por equipo |
+| Implementación | `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9` | Commit registrado |
+| Diff y revisión | Commit `ba06175`; revisión humana posterior comunicada | Registro confirmado por el equipo; nombre del revisor no consignado en esta ficha |
+| Maven | `BUILD SUCCESS` | Confirmado por equipo; falta log |
+| Sonar posterior del Hito 3 | 6 incidencias Fixed | Confirmado por consulta; fecha/SHA y evidencia individual por archivar |
+| Plan de Calidad | [docs/quality/quality-plan.md](../quality/quality-plan.md) | Actualizado |
+| PR | Sin PR específica; incluido después en la PR #97 (`Development` → `Release`) | Falta revisión documentada |
 
 ## 12. Pull Request, integración y revisión
 
-- **PR:**  
-- **Issue / deuda vinculada:**  
-- **Rama origen:**  
-- **Rama destino:**  
-- **Revisor/a:**  
-- **Estado:** Abierta / En revisión / Aprobada / Integrada  
+- **Issue:** [#69](https://github.com/Aarc0/Software-Solutions/issues/69).
+- **Rama de trabajo:** `Development`.
+- **Commit registrado:** `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9`.
+- **PR:** `ba06175` es un commit directo en `Development`; se incorporó a `Release` con la PR #97.
+- **Revisor:** Mario Sierra Iniesta.
+- **Integración:** el equipo confirma que los cambios se revisaron después de integrarse.
 
 ### Revisión de la PR
 
-- [ ] El problema de calidad está claramente identificado.
-- [ ] La intervención está justificada.
-- [ ] El alcance es correcto.
-- [ ] El diff es comprensible y acotado.
-- [ ] Las pruebas de regresión son suficientes.
-- [ ] Build y tests son correctos.
-- [ ] Existe evidencia Sonar antes/después.
-- [ ] El Quality Profile y Quality Gate utilizados están identificados y comprendidos.
-- [ ] Cualquier cambio de Quality Profile / Quality Gate está justificado y no busca únicamente mejorar métricas.
-- [ ] La documentación afectada está actualizada.
-- [ ] El uso de IA está declarado.
-- [ ] Las decisiones humanas relevantes son trazables.
+- [x] Problema identificado y corrección justificada.
+- [x] Plan aprobado antes de implementar.
+- [x] Revisión humana posterior comunicada.
+- [x] Build y Sonar ejecutados; seis incidencias Fixed.
+- [x] Registro del revisor.
 
 ### Observaciones del revisor
 
--  
--  
-
----
+No se consignan observaciones específicas del revisor en esta ficha.
 
 ## 13. Conclusión y defensa
 
 ### Conclusión
 
-- **Problema de calidad seleccionado:**  
-- **Por qué se priorizó:**  
-- **Qué diagnosticó inicialmente el equipo:**  
-- **Qué aportó el agente:**  
-- **En qué coincidieron o discreparon ambos análisis:**  
-- **Qué decisión humana fue más importante:**  
-- **Qué cambio se realizó:**  
-- **Cómo se protegió frente a regresiones:**  
-- **Qué cambió en Sonar / calidad:**  
-- **Qué Quality Profile y Quality Gate se utilizaron y cómo influyeron en el análisis:**  
-- **Qué deuda queda pendiente:**  
+El equipo seleccionó seis incidencias `java:S1192` detectadas por SonarQube en `BookingController.java` y `DataInitializer.java` (issue #69). Antes de modificar el código, pidió al agente comprobar el hallazgo y proponer un plan. El equipo revisó y aprobó dicho plan; posteriormente el agente implementó la centralización de literales mediante constantes. Tras integrar los cambios, el equipo los revisó y ejecutó `./mvnw clean verify sonar:sonar`, con `BUILD SUCCESS`. SonarQube registró las seis incidencias como `Fixed`.
+
+1. **Éxito del Hito 3:** seis incidencias `java:S1192` corregidas y `Fixed`, una mejora concreta de mantenibilidad.
+2. **Evolución global de SonarQube:** entre el 21/12 y el análisis final, las Security Issues pasaron de 2 a 0 y las de mantenibilidad de 37 a 31, mientras la cobertura global bajó de 80,9 % a 79,9 %. No se atribuye exclusivamente a este hito.
+3. **Quality Gate final:** `PASSED`. El fallo del 21/12 se debía a dos Blocker de contraseñas de prueba, ajenos a `java:S1192`.
+   El análisis global final se registró con la revisión `44c6b3b7d177be2b238177bfc8eb1d04a7d167f0` antes del commit posterior `8fef487` de #102; la equivalencia exacta del árbol analizado con ese commit no está demostrada.
+4. **Deuda pendiente:** quedan 31 incidencias de mantenibilidad, las contraseñas antiguas en el historial de Git y evidencias de trazabilidad por archivar.
 
 ### Estado final
 
-- [ ] Problema real de calidad seleccionado y justificado.
-- [ ] Diagnóstico humano realizado antes de usar IA.
-- [ ] Análisis agéntico documentado.
-- [ ] Comparación humano–agente realizada.
-- [ ] Plan aprobado explícitamente.
-- [ ] Cambio / refactorización revisado.
-- [ ] Pruebas de regresión ejecutadas.
-- [ ] Build completo correcto.
-- [ ] Sonar ejecutado antes y después.
-- [ ] Quality Profile identificado y reglas relevantes comprendidas.
-- [ ] Quality Gate identificado e interpretado correctamente.
-- [ ] Cualquier cambio de Quality Profile / Quality Gate está justificado.
-- [ ] Resultado interpretado, no solo capturado.
-- [ ] `docs/quality/quality-plan.md` actualizado.
-- [ ] Evidencias completadas.
-- [ ] PR revisable / integrada según corresponda.
-
-### Resumen breve para defensa
-
-**Problema seleccionado:**  
-**Evidencia inicial:**  
-**Diagnóstico humano:**  
-**Qué propuso el agente:**  
-**Qué aceptó / modificó / rechazó el equipo:**  
-**Cambio realizado:**  
-**Regresión ejecutada:**  
-**Resultado Sonar antes/después:**  
-**Quality Profile / Quality Gate utilizados:**  
-**Conclusión:**
+- [x] Problema real seleccionado y justificado.
+- [x] Diagnóstico humano inicial descrito.
+- [x] Solicitud de análisis al agente documentada.
+- [x] Plan revisado y aprobado antes de implementar.
+- [x] Implementación agéntica y revisión humana posterior.
+- [x] Maven `BUILD SUCCESS` y Sonar posterior.
+- [x] Seis incidencias Fixed.
+- [x] Perfil, gate y deuda interpretados.
+- [x] Plan de Calidad actualizado.
+- [x] Uso de IA en `java:S1192` registrado en `docs/ai/AI_USAGE.md`.
 
 ---
 
-### Regla final
-
-> **La IA puede analizar y proponer una intervención de mantenimiento, e incluso implementarla tras aprobación, pero no puede decidir por sí sola qué problema merece ser corregido ni validar su propio resultado.**
->
-> **El equipo debe seleccionar, diagnosticar, comparar, aprobar, verificar y justificar la intervención con evidencias de regresión y calidad antes/después.**

@@ -102,16 +102,15 @@ public class HomeController {
         model.addAttribute("next", safeNext(next));
         model.addAttribute("favoritePropertyId", favoritePropertyId);
 
-        if (username.isBlank() || email.isBlank() || password.isBlank() || confirmPassword.isBlank()) {
+        if (!hasRequiredRegistrationFields(username, email, password, confirmPassword)) {
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
             return REGISTER_VIEW;
         }
-        if (!password.equals(confirmPassword)) {
+        if (!passwordsMatch(password, confirmPassword)) {
             model.addAttribute(ERROR_ATTRIBUTE, "Las contraseñas no coinciden.");
             return REGISTER_VIEW;
         }
-        if (roles == null || roles.isEmpty()
-                || roles.stream().anyMatch(role -> !"OWNER".equals(role) && !"RENTER".equals(role))) {
+        if (!hasValidRoles(roles)) {
             model.addAttribute(ERROR_ATTRIBUTE, "Selecciona al menos un perfil válido.");
             return REGISTER_VIEW;
         }
@@ -162,6 +161,21 @@ public class HomeController {
     private String safeNext(String next) {
         return WISHLIST_PATH.equals(next) ? WISHLIST_PATH : "/";
     }
+
+    private boolean hasRequiredRegistrationFields(String username, String email, String password,
+            String confirmPassword) {
+        return !username.isBlank() && !email.isBlank() && !password.isBlank() && !confirmPassword.isBlank();
+    }
+
+    private boolean passwordsMatch(String password, String confirmPassword) {
+        return password.equals(confirmPassword);
+    }
+
+    private boolean hasValidRoles(List<String> roles) {
+        return roles != null && !roles.isEmpty()
+                && roles.stream().allMatch(role -> "OWNER".equals(role) || "RENTER".equals(role));
+    }
+
     @GetMapping("/List")
     public String List(@ModelAttribute("filters") PropertySearchCriteria filters, Model model,
             Authentication authentication){

@@ -60,3 +60,16 @@ las pruebas debían de ser aisladas.
 - **Cambios realizados:** Se añadieron `package-info.java` para `es.uclm.rental_platform` y para sus paquetes `controller`, `service`, `repository`, `domain` y `config`. Solo se incorporó documentación Javadoc; no se modificó código funcional.
 - **Verificación realizada:** `./mvnw -DskipTests compile` terminó con `BUILD SUCCESS`. No se ejecutaron tests porque el cambio solo añade documentación.
 - **Pendiente:** No se ha vuelto a ejecutar Sonar para confirmar que las seis incidencias se hayan cerrado. Tampoco se registraron en esta intervención el Quality Profile ni el Quality Gate activos; esos datos quedan pendientes de revisión humana si se completa la ficha AI-03.
+
+### Refactorización de literales duplicados en el issue #69
+
+- **Problema:** SonarQube detectó seis incidencias `java:S1192` en `BookingController.java` y `DataInitializer.java`.
+- **Uso del agente:** el equipo solicitó comprobar si las incidencias eran reales y recibir un plan de corrección antes de autorizar cambios. El equipo revisó y aprobó el plan, autorizó la implementación y revisó posteriormente los cambios.
+- **Cambio:** centralización mediante constantes de los literales repetidos identificados en ambas clases.
+- **Commit:** `ba06175bfeefd94133dca3fa726c9e9cd6dcfbf9`.
+- **Verificación:** el equipo confirmó `./mvnw clean verify sonar:sonar` con `BUILD SUCCESS`; SonarQube registró las seis incidencias del alcance como `Fixed`. El commit no añadió ni modificó pruebas.
+- **Límites de la evidencia:** no se conserva aquí el prompt ni la respuesta original del agente, no se ha identificado el agente/modelo y no se dispone del número de pruebas ejecutadas. El análisis global S10 se documenta por separado en el Plan de Calidad y no se atribuye exclusivamente a esta intervención.
+
+### Apoyo de IA en las subissues de calidad de SonarQube
+
+Se utilizó IA como apoyo para completar las subissues de calidad **#68, #69, #75, #80, #82, #83, #86, #93 y #102**, relacionadas con vulnerabilidades y las reglas `java:S1192`, `java:S1166`, `java:S1451`, `java:S6809`, `java:S4248`, `java:S5852`, `java:S1075` y `java:S1541`. Las nueve aparecen completadas en el tablero mostrado. El detalle disponible de #69 se registra arriba; no se conservan prompts ni registros individuales para todas las subissues.
